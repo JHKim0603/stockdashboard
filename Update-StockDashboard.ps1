@@ -409,12 +409,14 @@ function Test-ClickbaitTitle {
     $false
 }
 
+# 요즘 이슈(고도화 3단계, 2026-11-29): 종목마다 받은 최근 7일 기사 제목을 모두 모은다(화면에는 종목마다 4건만 남김).
+$script:newsPool = New-Object System.Collections.ArrayList
 function Get-NewsHeadlines {
     # Google News RSS 는 관련도순이고 기간을 묻지 않으면 기간을 따지지 않는다. 그래서 앞에서
     # N건을 자르면 "역대 가장 잘 맞는 기사"가 나온다 - work-dashboard 에서 322일, 1,569일 전
     # 기사가 "최근 이슈"로 올라온 원인이 이것이었다. 이 저장소는 인기 종목뿐이라 아직 드러나지
     # 않았을 뿐 같은 구조였다. 기간을 걸어 묻고, 받은 뒤 날짜로 거르고 최신순으로 자른다.
-    param($query, $lang, $max = 4, $withinDays = 21)
+    param($query, $lang, $max = 4, $withinDays = 21, $sym = "")
 
     $uri = Get-NewsUri -query $query -lang $lang -withinDays $withinDays
     # Google sheds load on the runner's shared IP with 503/429 in bursts. work-dashboard lost
@@ -475,10 +477,15 @@ function Get-NewsHeadlines {
         # 같은 기사를 여러 매체가 그대로 실으면(스페이스X 카드에 TradingView·Benzinga 의 같은 제목) 한 카드에 같은 제목이 두 줄 나온다.
         # 최신순으로 세운 뒤 제목이 같으면 가장 최근 것 하나만 둔다. 자르기 전에 걸러야 기사 수가 줄지 않는다(2026-11-28, work-dashboard 는 이미 거름).
         $seenTitle = @{}
-        $parsed = @($parsed | Sort-Object { $_.pubDate.UtcDateTime } -Descending | Where-Object {
+        $sortedAll = @($parsed | Sort-Object { $_.pubDate.UtcDateTime } -Descending | Where-Object {
             $tk = ($_.title -replace '\s+', ' ').Trim().ToLowerInvariant()
             if ($seenTitle.ContainsKey($tk)) { $false } else { $seenTitle[$tk] = 1; $true }
-        } | Select-Object -First $max)
+        })
+        $poolCut = (Get-Date).ToUniversalTime().AddDays(-7)
+        foreach ($p in $sortedAll) {
+            if ($p.pubDate.UtcDateTime -ge $poolCut) { [void]$script:newsPool.Add([PSCustomObject]@{ sym = $sym; title = [string]$p.title; date = $p.pubDate.ToString("yyyy-MM-dd"); lang = $lang }) }
+        }
+        $parsed = @($sortedAll | Select-Object -First $max)
         if ($parsed.Count -eq 0) { Write-Host "    (최근 ${withinDays}일 내 '$query' 기사 없음)" }
 
         # 여기서는 번역하지 않는다. 종목마다 요청을 내면 20회가 되고, 그 20회가 러너 IP 에서
@@ -755,16 +762,38 @@ if (Test-Path $earningsCachePath) {
 }
 $script:earningsCacheOriginal = if (Test-Path $earningsCachePath) { [System.IO.File]::ReadAllText($earningsCachePath) } else { "" }
 
+function Get-EarningsPast {
+    # 지난 실적 발표일(최근 4번). Nasdaq 공개 엔드포인트의 실적 서프라이즈 표에 발표일(dateReported)이 있다(인증키 없음, 2026-11-29 확인).
+    param($symbol)
+    $nasdaqHeaders = @{ "User-Agent" = $headers["User-Agent"]; "Accept" = "application/json, text/plain, */*"; "Accept-Language" = "en-US,en;q=0.9" }
+    $resp = Invoke-RestMethod -Uri "https://api.nasdaq.com/api/company/$([uri]::EscapeDataString($symbol))/earnings-surprise" -Headers $nasdaqHeaders -TimeoutSec 15
+    @(foreach ($r in @($resp.data.earningsSurpriseTable.rows)) {
+        $m = [regex]::Match([string]$r.dateReported, '^(\d{1,2})/(\d{1,2})/(\d{4})$')
+        if ($m.Success) { "{0}-{1:00}-{2:00}" -f [int]$m.Groups[3].Value, [int]$m.Groups[1].Value, [int]$m.Groups[2].Value }
+    })
+}
+
 function Get-EarningsDateCached {
+    # 다음 발표일과 함께 지난 발표일(past, 최근 12번까지)을 쌓는다. '실적 발표 전후 이틀' 반응(과거와 비교, 일정의 볼 점)에 쓴다(2026-11-29).
     param($symbol)
     $hit = $script:earningsCache[$symbol]
-    if ($hit -and $hit.fetched -eq $todayKstStr) { return $hit.data }
+    $hasPast = $hit -and $hit.PSObject.Properties['past']
+    if ($hit -and $hit.fetched -eq $todayKstStr -and $hasPast) { return $hit.data }
+    $past = @(if ($hasPast) { @($hit.past) })
+    try { $past = @(@($past) + @(Get-EarningsPast -symbol $symbol) | Where-Object { $_ } | Sort-Object -Unique | Select-Object -Last 12) }
+    catch { Write-Warning "지난 실적 발표일 '$symbol' 을 받지 못했습니다: $($_.Exception.Message)" }
+    if ($hit -and $hit.fetched -eq $todayKstStr) {
+        # 다음 발표일은 오늘 이미 받았고 지난 발표일만 처음 받는 경우(이 기능을 넣은 날)
+        $script:earningsCache[$symbol] = [PSCustomObject]@{ fetched = $hit.fetched; data = $hit.data; past = $past }
+        return $hit.data
+    }
     try {
         $data = Get-EarningsDate -symbol $symbol
-        $script:earningsCache[$symbol] = [PSCustomObject]@{ fetched = $todayKstStr; data = $data }
+        $script:earningsCache[$symbol] = [PSCustomObject]@{ fetched = $todayKstStr; data = $data; past = $past }
         return $data
     } catch {
         Write-Warning "Earnings date fetch failed for '$symbol': $($_.Exception.Message)"
+        if ($hit) { $script:earningsCache[$symbol] = [PSCustomObject]@{ fetched = $hit.fetched; data = $hit.data; past = $past } }
         if ($hit -and $hit.data -and [string]$hit.data.date -ge $todayKstStr) { return $hit.data }
         return $null
     }
@@ -922,7 +951,7 @@ function Get-StockSnapshot {
     $dipMaSteps = if ($cfg.HasDipMA) { $cfg.DipMA } elseif ($cfg.IsIndex) { $buyRules.dip.indexMaSteps } else { $buyRules.dip.maSteps }
 
     $newsQuery = if ($cfg.NewsQuery) { $cfg.NewsQuery } else { $name }
-    $news = Get-NewsHeadlines -query $newsQuery -lang $cfg.NewsLang
+    $news = Get-NewsHeadlines -query $newsQuery -lang $cfg.NewsLang -sym $cfg.Symbol
     $finance = Get-FinanceSnapshot -mode $cfg.FinanceMode -code $cfg.FinanceCode
     $consensus = Get-ConsensusSnapshot -mode $cfg.FinanceMode -code $cfg.FinanceCode
     $pageUrl = Get-StockPageUrl -cfg $cfg
@@ -2489,6 +2518,412 @@ foreach ($st in $stocks) {
 }
 $scheduleItems = @($scheduleItems | Sort-Object date)
 
+# --- 고도화 1~3단계(2026-11-29): 시장 국면, 과거와 비교, 요즘 이슈와 일정의 볼 점 ------------------------------
+# 사용자 요청: "주식대시보드도 이런 계획을 기반으로 … 고도화가 가능한지 검토" 뒤 "1단계부터 3단계까지 순차적으로 다 적용"(ROADMAP.md).
+# 부동산 대시보드 고도화와 같은 틀이다(방향 → 근거 → 이슈). 계산은 모두 이 구역 한 곳에서 하고, 화면(REGIME, HISTORY, TOPICS,
+# SCHEDULE 의 why)과 메일이 같은 값과 같은 문장을 쓴다. 앞날을 단정하지 않고 지금 값과 지난 기록만 적는다. 매매 권유가 아니다.
+# 이 구역이 실패해도 나머지 화면과 메일은 그대로 나가게 단계마다 try 로 감싼다($ErrorActionPreference 가 Stop 이다).
+$invC = [Globalization.CultureInfo]::InvariantCulture
+# 변화율(공통 규칙 4): 10% 이상은 정수, 그 밖은 소수 첫째 자리, 0.0%는 '보합'. -pair 는 나란히 적는 값이라 소수 첫째 자리로 맞춘다.
+function Format-Pct1 {
+    param($v, [switch]$pair)
+    if ($null -eq $v) { return "–" }
+    $x = [double]$v
+    if ([math]::Round($x, 1) -eq 0) { return "보합" }
+    $a = [math]::Abs($x)
+    $t = if ($a -ge 9.95 -and -not $pair) { [math]::Round($a).ToString("0", $invC) } else { $a.ToString("0.0", $invC) }
+    "$(if ($x -gt 0) { '+' } else { '−' })$t%"
+}
+$stripMap = @{}
+foreach ($x in @($marketStrip)) { $stripMap[[string]$x.symbol] = $x }
+function Get-StripMonth {
+    # 맨 위 시장 칸의 작은 그래프(최근 1개월) 첫 값과 지금 값의 차이. -bp 는 금리(0.01%p), 아니면 %.
+    param([string]$sym, [switch]$bp)
+    $x = $stripMap[$sym]
+    if (-not $x -or @($x.spark).Count -lt 2) { return $null }
+    $a = [double]@($x.spark)[0]; $b = [double]$x.last
+    if ($bp) { [math]::Round(($b - $a) * 100) } elseif ($a) { [math]::Round(($b / $a - 1) * 100, 2) } else { $null }
+}
+function Get-SmaAt {
+    # i 번째 날까지 n 일 단순 평균(앞 자료가 모자라면 $null). pre 는 누적 합(pre[k] = 0..k-1 합).
+    param($pre, [int]$i, [int]$n)
+    if ($i + 1 -lt $n) { return $null }
+    ($pre[$i + 1] - $pre[$i + 1 - $n]) / $n
+}
+function Get-PrefixSum { param([double[]]$a) $p = New-Object double[] ($a.Count + 1); for ($i = 0; $i -lt $a.Count; $i++) { $p[$i + 1] = $p[$i] + $a[$i] }; , $p }
+# 국면: 52주 고점 대비 하락률(dd, 양수 %)과 종가가 200일선 위인지. 고점보다 10% 낮으면 조정, 20% 낮으면 약세장이라고 부르는 증권가 관례를 따른다.
+# 고점 근처(10% 안)에서 200일선 아래면 횡보장이다. 기준값은 미리 정한 이것 하나이고 과거 성적을 보고 고르지 않았다.
+$REG_W = @{ bull = "상승장"; side = "횡보장"; corr = "조정"; bear = "약세장" }
+function Get-RegimeKey { param([double]$dd, [bool]$above200) if ($dd -ge 20) { "bear" } elseif ($dd -ge 10) { "corr" } elseif ($above200) { "bull" } else { "side" } }
+
+# ---- 1단계: 시장 국면(나스닥, S&P 500, 코스피) ----
+$regimes = @()
+try {
+    $fgScore = if ($fearGreed) { [double]$fearGreed.score } else { $null }
+    $vixNow = if ($stripMap.ContainsKey("^VIX")) { [double]$stripMap["^VIX"].last } else { $null }
+    $tnx1m = Get-StripMonth "^TNX" -bp
+    $dxy1m = Get-StripMonth "DX-Y.NYB"
+    $krw1m = Get-StripMonth "KRW=X"
+    $regimes = @(foreach ($ri in @(@{ sym = "^IXIC"; name = "나스닥" }, @{ sym = "^GSPC"; name = "S&P 500" }, @{ sym = "^KS11"; name = "코스피" })) {
+        $s0 = @($stocks | Where-Object { $_.symbol -eq $ri.sym })[0]
+        if (-not $s0 -or @($s0.series).Count -lt 260) { continue }
+        [double[]]$ser = @($s0.series | ForEach-Object { [double]$_ })
+        $ds = @($s0.dates)
+        $n = $ser.Count; $cl = $ser[$n - 1]
+        $pre = Get-PrefixSum $ser
+        $m200 = Get-SmaAt $pre ($n - 1) 200; $m20 = Get-SmaAt $pre ($n - 1) 20; $m60 = Get-SmaAt $pre ($n - 1) 60
+        $dd = [double]$s0.ddNow
+        $d200 = ($cl / $m200 - 1) * 100
+        $key = Get-RegimeKey $dd ($cl -ge $m200)
+        # 함께 보는 지표: 오르는 쪽(1), 내리는 쪽(-1), 중립(0). 기준은 미리 정한 값이다(README '시장 국면').
+        $F = New-Object System.Collections.ArrayList
+        $dir200 = if ($d200 -gt 1) { 1 } elseif ($d200 -lt -1) { -1 } else { 0 }
+        [void]$F.Add([PSCustomObject]@{ g = "추세"; label = $(if ($dir200 -gt 0) { "200일선 위" } elseif ($dir200 -lt 0) { "200일선 아래" } else { "200일선 근처" }); dir = $dir200
+            t = "종가가 200일선보다 $([math]::Abs($d200).ToString('0.0', $invC))% $(if ($d200 -ge 0) { '위' } else { '아래' })" })
+        $dirMa = if ($m20 -ge $m60) { 1 } else { -1 }
+        [void]$F.Add([PSCustomObject]@{ g = "추세"; label = $(if ($dirMa -gt 0) { "단기 상승세" } else { "단기 하락세" }); dir = $dirMa
+            t = "20일선이 60일선보다 $(if ($dirMa -gt 0) { '위' } else { '아래' })" })
+        if ($null -ne $vixNow) {
+            $dv = if ($vixNow -lt 20) { 1 } elseif ($vixNow -gt 30) { -1 } else { 0 }
+            [void]$F.Add([PSCustomObject]@{ g = "심리"; label = $(if ($dv -gt 0) { "VIX 낮음" } elseif ($dv -lt 0) { "VIX 높음" } else { "VIX 보통" }); dir = $dv
+                t = "VIX $($vixNow.ToString('0.0', $invC))(20 아래는 안정, 30 위는 불안)" })
+        }
+        if ($null -ne $fgScore) {
+            $df = if ($fgScore -ge 55) { 1 } elseif ($fgScore -lt 45) { -1 } else { 0 }
+            [void]$F.Add([PSCustomObject]@{ g = "심리"; label = $(if ($df -gt 0) { "탐욕" } elseif ($df -lt 0) { "공포" } else { "공포·탐욕 중립" }); dir = $df
+                t = "CNN 공포·탐욕지수 $([int]$fgScore)(55 이상 탐욕, 45 미만 공포)" })
+        }
+        if ($null -ne $tnx1m) {
+            $dt = if ($tnx1m -ge 25) { -1 } elseif ($tnx1m -le -25) { 1 } else { 0 }
+            $bpT = if ($tnx1m -eq 0) { "1개월 변화 없음" } else { "1개월 $(if ($tnx1m -gt 0) { '+' } else { '−' })$([math]::Abs($tnx1m))bp" }
+            [void]$F.Add([PSCustomObject]@{ g = "금리·환율"; label = $(if ($dt -lt 0) { "금리 상승" } elseif ($dt -gt 0) { "금리 하락" } else { "금리 보합" }); dir = $dt
+                t = "미국 10년물 금리 $bpT(±25bp 넘으면 반영)" })
+        }
+        if ($null -ne $dxy1m) {
+            $dx = if ($dxy1m -ge 2) { -1 } elseif ($dxy1m -le -2) { 1 } else { 0 }
+            [void]$F.Add([PSCustomObject]@{ g = "금리·환율"; label = $(if ($dx -lt 0) { "달러 강세" } elseif ($dx -gt 0) { "달러 약세" } else { "달러 보합" }); dir = $dx
+                t = "달러인덱스 1개월 $(Format-Pct1 $dxy1m)(±2% 넘으면 반영)" })
+        }
+        if ($ri.sym -eq "^KS11" -and $null -ne $krw1m) {
+            $dk = if ($krw1m -ge 2) { -1 } elseif ($krw1m -le -2) { 1 } else { 0 }
+            [void]$F.Add([PSCustomObject]@{ g = "금리·환율"; label = $(if ($dk -lt 0) { "원화 약세" } elseif ($dk -gt 0) { "원화 강세" } else { "환율 보합" }); dir = $dk
+                t = "원/달러 환율 1개월 $(Format-Pct1 $krw1m)(±2% 넘으면 반영)" })
+        }
+        $nU = @($F | Where-Object { $_.dir -gt 0 }).Count; $nD = @($F | Where-Object { $_.dir -lt 0 }).Count; $nF = $F.Count - $nU - $nD
+        $sumTxt = "지표 $($F.Count)개 중 상승 요인 ${nU}개, 하락 요인 ${nD}개입니다$(if ($nF) { "(중립 ${nF}개)" })."
+        $pos = "$(if ($dd -lt 0.05) { '52주 고점과 같고' } else { "52주 고점보다 $($dd.ToString('0.0', $invC))% 낮고" }), 200일선보다 $([math]::Abs($d200).ToString('0.0', $invC))% $(if ($d200 -ge 0) { '위' } else { '아래' })입니다."
+        $hi = [double]$s0.rangeHigh
+        $toLv = { param([double]$lv) ($hi * (1 - $lv / 100) / $cl - 1) * 100 }
+        $p10 = & $toLv 10; $p20 = & $toLv 20
+        $f1 = { param([double]$v) [math]::Abs($v).ToString("0.0", $invC) }
+        $nextTxt = switch ($key) {
+            "bull" { "$(& $f1 $p10)% 더 내리면 조정 기준(고점 대비 −10%)입니다." }
+            "side" { "$(& $f1 $d200)% 오르면 200일선 위로 올라서고, $(& $f1 $p10)% 더 내리면 조정 기준(고점 대비 −10%)입니다." }
+            "corr" { "$(& $f1 $p20)% 더 내리면 약세장 기준(고점 대비 −20%)이고, $(& $f1 $p10)% 오르면 조정 기준 위로 돌아갑니다." }
+            "bear" { "$(& $f1 $p20)% 오르면 약세장 기준(고점 대비 −20%) 위로 돌아갑니다." }
+        }
+        # 그림: 최근 1년 종가, 200일선, 고점 대비 −10%·−20% 선
+        $k0 = [math]::Max(0, $n - 252)
+        $sm = @(for ($i = $k0; $i -lt $n; $i++) { $v = Get-SmaAt $pre $i 200; if ($null -ne $v) { [math]::Round($v, 2) } else { $null } })
+        [PSCustomObject]@{
+            sym = $ri.sym; name = $ri.name; key = $key; word = $REG_W[$key]
+            tone = $(switch ($key) { "bull" { "up" } "side" { "flat" } default { "down" } })
+            dd = [math]::Round($dd, 1); d200 = [math]::Round($d200, 1); hi = $hi; last = $cl; date = [string]$ds[-1]
+            pos = $pos; next = $nextTxt; sum = $sumTxt; nU = $nU; nD = $nD; nF = $nF; factors = @($F)
+            dates = @($ds[$k0..($n - 1)]); closes = @($ser[$k0..($n - 1)] | ForEach-Object { [math]::Round($_, 2) }); sma200 = $sm
+            past = ""
+        }
+    })
+    Write-Host "시장 국면: $((@($regimes | ForEach-Object { "$($_.name) $($_.word)" })) -join ', ')"
+} catch {
+    Write-Warning "시장 국면을 계산하지 못했습니다: $($_.Exception.Message)"
+    $regimes = @()
+}
+
+# ---- 2단계: 과거와 비교(2001년 이후 일별 시세, FOMC 발표일, 실적 발표일) ----
+function Get-LongDaily {
+    # 2000-01-01 부터 일봉(종가, 고가). range=max 는 월봉으로 줄여 주므로 period1/period2 로 묻는다(인증키 없음, 2026-11-29 확인).
+    param([string]$sym)
+    try {
+        $p2 = [DateTimeOffset]::UtcNow.ToUnixTimeSeconds() + 86400
+        $r = (Invoke-RestMethod -Uri "https://query1.finance.yahoo.com/v8/finance/chart/$([uri]::EscapeDataString($sym))?interval=1d&period1=946684800&period2=$p2" -Headers $headers -TimeoutSec 40).chart.result[0]
+        $off = [TimeSpan]::FromSeconds([int]$r.meta.gmtoffset)
+        $q = $r.indicators.quote[0]; $ts = @($r.timestamp); $qc = @($q.close); $qh = @($q.high)
+        $d = New-Object System.Collections.Generic.List[string]
+        $c = New-Object System.Collections.Generic.List[double]
+        $h = New-Object System.Collections.Generic.List[double]
+        for ($i = 0; $i -lt $ts.Count; $i++) {
+            if ($null -eq $qc[$i]) { continue }
+            $d.Add([DateTimeOffset]::FromUnixTimeSeconds([long]$ts[$i]).ToOffset($off).ToString("yyyy-MM-dd"))
+            $c.Add([double]$qc[$i])
+            $h.Add($(if ($null -ne $qh[$i]) { [double]$qh[$i] } else { [double]$qc[$i] }))
+        }
+        $pos = @{}; for ($i = 0; $i -lt $d.Count; $i++) { $pos[$d[$i]] = $i }
+        [PSCustomObject]@{ dates = $d.ToArray(); close = $c.ToArray(); high = $h.ToArray(); pos = $pos }
+    } catch {
+        Write-Warning "과거 시세 '$sym' 을 받지 못했습니다: $($_.Exception.Message)"
+        $null
+    }
+}
+function Get-RegimeSeries {
+    # 날마다 52주(252거래일) 최고가 대비 하락률과 200일선으로 국면을 다시 매긴다(Get-RegimeKey 와 같은 규칙, 맨 위 카드와 같음).
+    param($L)
+    $n = $L.close.Count; $keys = New-Object string[] $n
+    $pre = Get-PrefixSum $L.close
+    $dq = New-Object System.Collections.Generic.LinkedList[int]   # 최근 252일 고가 최댓값 자리(단조 감소)
+    for ($i = 0; $i -lt $n; $i++) {
+        while ($dq.Count -gt 0 -and $L.high[$dq.Last.Value] -le $L.high[$i]) { $dq.RemoveLast() }
+        [void]$dq.AddLast($i)
+        if ($dq.First.Value -le $i - 252) { $dq.RemoveFirst() }
+        if ($i -lt 251) { continue }
+        $dd = (1 - $L.close[$i] / $L.high[$dq.First.Value]) * 100
+        $keys[$i] = Get-RegimeKey $dd ($L.close[$i] -ge (Get-SmaAt $pre $i 200))
+    }
+    , $keys
+}
+function Get-FwdStats {
+    # idxs 날 종가에서 h 거래일 뒤 수익률: 오른 비율(%), 보통(가운데 값), 날 수. 20일보다 적으면 비움.
+    param([double[]]$close, $idxs, [int]$h)
+    $r = New-Object System.Collections.Generic.List[double]
+    foreach ($i in $idxs) { if ($i + $h -lt $close.Count) { $r.Add(($close[$i + $h] / $close[$i] - 1) * 100) } }
+    if ($r.Count -lt 20) { return $null }
+    $arr = $r.ToArray(); [Array]::Sort($arr)
+    $m = [int][math]::Floor($arr.Count / 2)
+    $med = if ($arr.Count % 2) { $arr[$m] } else { ($arr[$m - 1] + $arr[$m]) / 2 }
+    $up = 0; foreach ($x in $arr) { if ($x -gt 0) { $up++ } }
+    # 보통 수익률은 같은 줄·같은 문장에서 다른 값과 나란히 놓이므로 소수 첫째 자리로 맞춘다(10% 이상도).
+    [PSCustomObject]@{ n = $arr.Count; up = [int][math]::Round($up / $arr.Count * 100); med = [math]::Round($med, 1); medT = (Format-Pct1 $med -pair) }
+}
+$history = $null
+$fomcWhy = ""
+$earnRx = @{}
+try {
+    $long = @{}
+    foreach ($sy in @("^IXIC", "^GSPC", "^KS11", "^VIX")) { $L = Get-LongDaily $sy; if ($L -and $L.close.Count -gt 600) { $long[$sy] = $L } }
+    $hFail = @(@("^IXIC", "^GSPC", "^KS11", "^VIX") | Where-Object { -not $long.ContainsKey($_) })
+    $vixL = $long["^VIX"]
+    $vb = $null; $vbT = ""
+    if ($null -ne $vixNow) { $vb = if ($vixNow -lt 20) { 0 } elseif ($vixNow -le 30) { 1 } else { 2 }; $vbT = @("20 아래", "20~30", "30 넘음")[$vb] }
+    $fromY = ""
+    $hIdx = @(foreach ($rg in $regimes) {
+        $L = $long[$rg.sym]; if (-not $L) { continue }
+        $keys = Get-RegimeSeries $L
+        $n = $L.close.Count
+        # 첫 판정일(자료 시작 뒤 252거래일)이 2000년 12월이라 '2001년 이후'로 적는다(그해 12월이면 다음 해).
+        if (-not $fromY) { $fy = [int]$L.dates[251].Substring(0, 4); if ([int]$L.dates[251].Substring(5, 2) -eq 12) { $fy++ }; $fromY = [string]$fy }
+        $same = New-Object System.Collections.Generic.List[int]; $all = New-Object System.Collections.Generic.List[int]; $vsame = New-Object System.Collections.Generic.List[int]
+        for ($i = 251; $i -lt $n; $i++) {
+            $all.Add($i)
+            if ($keys[$i] -eq $rg.key) { $same.Add($i) }
+            # VIX 구간: 미국 지수만(같은 날 미국 종가). 코스피는 시각이 달라 넣지 않는다.
+            if ($vixL -and $null -ne $vb -and $rg.sym -ne "^KS11" -and $vixL.pos.ContainsKey($L.dates[$i])) {
+                $v = $vixL.close[$vixL.pos[$L.dates[$i]]]
+                if (($(if ($v -lt 20) { 0 } elseif ($v -le 30) { 1 } else { 2 })) -eq $vb) { $vsame.Add($i) }
+            }
+        }
+        if ($keys[$n - 1] -ne $rg.key) { Write-Warning "$($rg.name): 맨 위 국면($($rg.word))과 과거 자료 마지막 날 국면($($REG_W[$keys[$n - 1]]))이 다릅니다(52주 고점 값 차이)." }
+        $rows = @(foreach ($hz in @(@{ d = 21; t = "1개월" }, @{ d = 63; t = "3개월" }, @{ d = 252; t = "1년" })) {
+            [PSCustomObject]@{ t = $hz.t; same = (Get-FwdStats $L.close $same $hz.d); vix = $(if ($vsame.Count) { Get-FwdStats $L.close $vsame $hz.d } else { $null }); all = (Get-FwdStats $L.close $all $hz.d) }
+        })
+        $y1 = $rows[2]
+        $line = ""
+        if ($y1.same -and $y1.all) {
+            $line = "${fromY}년 이후 '$($rg.word)'이었던 $($y1.same.n.ToString('N0', $invC))거래일 가운데 1년 뒤 오른 때가 $($y1.same.up)%, 보통 $($y1.same.medT)였습니다. 모든 날은 $($y1.all.up)%, 보통 $($y1.all.medT)입니다."
+            if ($y1.same.n -lt 120) { $line += " 날이 적어 참고용입니다." }
+        }
+        $rg.past = $line
+        [PSCustomObject]@{ sym = $rg.sym; name = $rg.name; key = $rg.key; word = $rg.word; rows = $rows; line = $line; vixOn = [bool]$vsame.Count }
+    })
+    # FOMC 발표일 반응: market-calendar.json 의 fomcHistory(연준 일정 페이지에서 모은 2015년 이후 발표일)와 이미 지난 일정의 FOMC.
+    $fomc = @()
+    if ($cal) {
+        $fomc = @(@($cal.fomcHistory) + @($cal.events | Where-Object { $_.kind -eq "금리" -and $_.market -eq "미국" -and [string]$_.title -match 'FOMC' } | ForEach-Object { [string]$_.date }) |
+            Where-Object { $_ -and $_ -lt $nowKst.ToString("yyyy-MM-dd") } | Sort-Object -Unique)
+    }
+    $fomcRows = @()
+    if ($fomc.Count -ge 10) {
+        foreach ($sy in @("^IXIC", "^GSPC", "^KS11")) {
+            $L = $long[$sy]; if (-not $L) { continue }
+            $nm = @{ "^IXIC" = "나스닥"; "^GSPC" = "S&P 500"; "^KS11" = "코스피" }[$sy]
+            $mv = New-Object System.Collections.Generic.List[double]
+            foreach ($fd in $fomc) {
+                # 미국 지수는 발표일(현지 14시 발표) 하루, 코스피는 발표 뒤 첫 거래일(한국 시각 새벽 발표).
+                if ($sy -eq "^KS11") { $j = [Array]::BinarySearch($L.dates, $fd, [StringComparer]::Ordinal); $j = if ($j -ge 0) { $j + 1 } else { -bnot $j } }
+                else { $j = if ($L.pos.ContainsKey($fd)) { $L.pos[$fd] } else { -1 } }
+                if ($j -ge 1 -and $j -lt $L.close.Count) { $mv.Add(($L.close[$j] / $L.close[$j - 1] - 1) * 100) }
+            }
+            if ($mv.Count -lt 10) { continue }
+            $j0 = [Array]::BinarySearch($L.dates, $fomc[0], [StringComparer]::Ordinal); if ($j0 -lt 0) { $j0 = -bnot $j0 }
+            $sumAll = 0.0; $cntAll = 0
+            for ($i = [math]::Max(1, $j0); $i -lt $L.close.Count; $i++) { $sumAll += [math]::Abs($L.close[$i] / $L.close[$i - 1] - 1) * 100; $cntAll++ }
+            $absSum = 0.0; $nUpF = 0; foreach ($x in $mv) { $absSum += [math]::Abs($x); if ($x -gt 0) { $nUpF++ } }
+            $fomcRows += [PSCustomObject]@{ sym = $sy; name = $nm; n = $mv.Count; avg = [math]::Round($absSum / $mv.Count, 2); normal = [math]::Round($sumAll / $cntAll, 2); up = $nUpF; next = ($sy -eq "^KS11") }
+        }
+    }
+    $fomcLines = @()
+    $fN = @($fomcRows | Where-Object { $_.sym -eq "^IXIC" })[0]; $fK = @($fomcRows | Where-Object { $_.sym -eq "^KS11" })[0]
+    if ($fN) {
+        $fomcLines += "$($fomc[0].Substring(0, 4))년 이후 FOMC 발표일 $($fN.n)번, 나스닥의 발표일 하루 등락 폭은 평균 $($fN.avg.ToString('0.0', $invC))%였습니다(평소 하루 $($fN.normal.ToString('0.0', $invC))%). 오른 날은 $($fN.up)번입니다."
+    }
+    if ($fK) { $fomcLines += "코스피는 발표 다음 날 등락 폭이 평균 $($fK.avg.ToString('0.0', $invC))%였습니다(평소 $($fK.normal.ToString('0.0', $invC))%)." }
+    $fomcWhy = $fomcLines -join " "
+    # 실적 발표 전후 이틀(발표 전날 종가 → 발표 다음 날 종가). 장 시작 전·마감 후 발표를 모두 담는다. 발표일은 Nasdaq 이 주는 최근 4번을 earnings-cache.json 에 쌓는다.
+    $earnList = @()
+    foreach ($st in @($stocks | Where-Object { $_.kind -eq "us" })) {
+        $ce = $script:earningsCache[$st.symbol]
+        $past = @(if ($ce -and $ce.PSObject.Properties['past']) { @($ce.past) })
+        $dts = @($st.dates); [double[]]$srs = @($st.series | ForEach-Object { [double]$_ })
+        $rx = @(foreach ($ed in @($past | Sort-Object)) {
+            $j = [Array]::BinarySearch([string[]]$dts, [string]$ed, [StringComparer]::Ordinal); $a = if ($j -ge 0) { $j + 1 } else { -bnot $j }; $b = if ($j -ge 0) { $j - 1 } else { (-bnot $j) - 1 }
+            if ($b -ge 0 -and $a -lt $srs.Count) { [PSCustomObject]@{ d = [string]$ed; pct = [math]::Round(($srs[$a] / $srs[$b] - 1) * 100, 1) } }
+        })
+        if (-not $rx.Count) { continue }
+        $rx = @($rx | Select-Object -Last 8)
+        $avgA = 0.0; foreach ($x in $rx) { $avgA += [math]::Abs($x.pct) }; $avgA = $avgA / $rx.Count
+        $mx = @($rx | Sort-Object { [math]::Abs($_.pct) } -Descending)[0]
+        $mxD = "$($mx.d.Substring(0, 4)).$([int]$mx.d.Substring(5, 2))"
+        $why = "지난 $($rx.Count)번 실적 발표 전후 이틀 등락 폭은 평균 $($avgA.ToString('0.0', $invC))%였고, 가장 컸던 때는 $mxD $(Format-Pct1 $mx.pct -pair)입니다."
+        $earnRx[$st.symbol] = $why
+        $earnList += [PSCustomObject]@{ sym = $st.symbol; name = $st.name; list = $rx; avg = [math]::Round($avgA, 1); why = $why
+            next = $(if ($st.earnings -and $st.earnings.date) { [string]$st.earnings.date } else { "" }) }
+    }
+    $history = [PSCustomObject]@{
+        from = $fromY; vixNow = $vixNow; vixBand = $vbT; idx = $hIdx
+        fomc = [PSCustomObject]@{ n = $fomc.Count; from = $(if ($fomc.Count) { $fomc[0].Substring(0, 4) } else { "" }); rows = $fomcRows; lines = $fomcLines }
+        earn = $earnList
+        fail = $(if ($hFail.Count) { "$($hFail -join ', ') 과거 시세를 받지 못해 그 부분은 비었습니다." } else { "" })
+    }
+    Write-Host "과거와 비교: 지수 $($hIdx.Count)개, FOMC $($fomc.Count)번, 실적 반응 $($earnList.Count)종목"
+} catch {
+    Write-Warning "과거와 비교를 계산하지 못했습니다: $($_.Exception.Message)"
+}
+
+# ---- 3단계: 요즘 이슈(뉴스 주제와 관련 지수), 일정의 볼 점 ----
+# 관심 종목 기사(최근 7일, 종목마다 받은 기사 전체)를 제목 단어로 주제에 붙인다. 영문 기사는 번역 전 원문 제목으로 센다.
+# 날마다 주제별 비율을 news-topic-cache.json 에 남기고(봇이 커밋), 8~28일 전 기록의 평균과 견줘 늘어난 주제를 먼저 보인다.
+$topicDefs = @(
+    @{ key = "ai";       name = "AI·데이터센터";     kw = '(?<![A-Za-z])(AI|GPU|capex)(?![A-Za-z])|인공지능|데이터 ?센터|data ?cent(er|re)|가속기|블랙웰|Blackwell|루빈|Rubin|OpenAI|오픈AI|xAI|그록|Grok|Gemini|제미나이|클라우드|cloud|hyperscal|설비투자' }
+    @{ key = "memory";   name = "메모리 가격";       kw = '메모리|D램|디램|낸드|플래시|(?<![A-Za-z])(DRAM|NAND|HBM|SSD|DDR[45])(?![A-Za-z])|memory|flash' }
+    @{ key = "earnings"; name = "실적·전망";         kw = '실적|매출|영업이익|순이익|어닝|가이던스|earnings|revenue|guidance|(?<![A-Za-z])EPS(?![A-Za-z])|quarterly|profit|outlook' }
+    @{ key = "target";   name = "목표주가·투자의견"; kw = '목표가|목표주가|투자의견|price target|upgrade|downgrade|(?<![A-Za-z])(overweight|outperform|underperform)(?![A-Za-z])|analyst' }
+    @{ key = "rates";    name = "금리·연준";         kw = '금리|연준|파월|국채|인플레|물가|(?<![A-Za-z])(Fed|FOMC|CPI)(?![A-Za-z])|Powell|treasury|yield|inflation|rate cut|rate hike' }
+    @{ key = "policy";   name = "관세·규제";         kw = '관세|수출 ?(규제|통제)|제재|반독점|규제|소송|tariff|export (control|curb|ban|restriction)|sanction|antitrust|regulator|lawsuit' }
+    @{ key = "fx";       name = "환율·달러";         kw = '환율|원/달러|원·달러|원달러|달러 ?(강세|약세)|외환|(?<![A-Za-z])dollar(?![A-Za-z])' }
+    @{ key = "flow";     name = "수급(외국인·개인)"; kw = '외국인|기관|개인 ?투자자|순매수|순매도|빚투|신용융자|예탁금|공매도|개미|short sell|inflow|outflow' }
+    @{ key = "crypto";   name = "코인 시장";         kw = '비트코인|이더리움|코인|가상자산|스테이블|(?<![A-Za-z])(Bitcoin|Ethereum|BTC|ETH|crypto)(?![A-Za-z])' }
+)
+$topics = $null
+try {
+    $pool = @($script:newsPool)
+    $tot = $pool.Count
+    if ($tot -ge 20) {
+        $cnt = @{}; $bySym = @{}
+        foreach ($t in $topicDefs) { $cnt[$t.key] = 0; $bySym[$t.key] = @{} }
+        foreach ($p in $pool) {
+            foreach ($t in $topicDefs) {
+                if ([regex]::IsMatch([string]$p.title, $t.kw, 'IgnoreCase')) {
+                    $cnt[$t.key]++
+                    if ($p.sym) { $bySym[$t.key][$p.sym] = 1 + [int]$bySym[$t.key][$p.sym] }
+                }
+            }
+        }
+        # 날짜별 기록(최근 60일). 같은 날 여러 번 돌면 그날 값을 덮어쓴다.
+        $topicCachePath = Join-Path $root "news-topic-cache.json"
+        $tc = [ordered]@{}
+        if (Test-Path $topicCachePath) {
+            try { $rawTc = Get-Content -Path $topicCachePath -Raw -Encoding UTF8 | ConvertFrom-Json; foreach ($pp in $rawTc.PSObject.Properties) { $tc[$pp.Name] = $pp.Value } } catch { Write-Warning "news-topic-cache.json 을 읽지 못했습니다: $($_.Exception.Message)" }
+        }
+        $todayK = $nowKst.ToString("yyyy-MM-dd")
+        $rec = [ordered]@{ total = $tot }; foreach ($t in $topicDefs) { $rec[$t.key] = $cnt[$t.key] }
+        $tc[$todayK] = [PSCustomObject]$rec
+        $keepFrom = $nowKst.AddDays(-60).ToString("yyyy-MM-dd")
+        $tcOut = [ordered]@{}; foreach ($k in @($tc.Keys | Where-Object { $_ -ge $keepFrom } | Sort-Object)) { $tcOut[$k] = $tc[$k] }
+        $tcJson = ConvertTo-Json -InputObject $tcOut -Depth 4
+        $tcOld = if (Test-Path $topicCachePath) { [System.IO.File]::ReadAllText($topicCachePath) } else { "" }
+        if ($tcJson -ne $tcOld) { [System.IO.File]::WriteAllText($topicCachePath, $tcJson, (New-Object System.Text.UTF8Encoding $false)) }
+        # 견줄 기록: 8~28일 전(오늘 값은 최근 7일 기사라 겹치지 않게).
+        $bFrom = $nowKst.AddDays(-28).ToString("yyyy-MM-dd"); $bTo = $nowKst.AddDays(-8).ToString("yyyy-MM-dd")
+        $base = @($tcOut.Keys | Where-Object { $_ -ge $bFrom -and $_ -le $bTo } | ForEach-Object { $tcOut[$_] } | Where-Object { [int]$_.total -gt 0 })
+        $symName = @{}; foreach ($s in $stocks) { $symName[[string]$s.symbol] = [string]$s.name }
+        $rowsT = @(foreach ($t in $topicDefs) {
+            $sh = $cnt[$t.key] / $tot * 100
+            $bs = if ($base.Count -ge 3) { $acc = 0.0; foreach ($b in $base) { $acc += [double]$b.($t.key) / [double]$b.total * 100 }; $acc / $base.Count } else { $null }
+            [PSCustomObject]@{ key = $t.key; name = $t.name; n = $cnt[$t.key]; share = [math]::Round($sh, 1); dv = $(if ($null -ne $bs) { [math]::Round($sh - $bs, 1) } else { $null })
+                syms = @($bySym[$t.key].GetEnumerator() | Sort-Object Value -Descending | Select-Object -First 2 | ForEach-Object { $_.Key }) }
+        })
+        $rise = @($rowsT | Where-Object { $null -ne $_.dv -and $_.dv -ge 5 } | Sort-Object dv -Descending)
+        $pick = @(@($rise) + @($rowsT | Where-Object { $_.n -gt 0 -and $rise -notcontains $_ } | Sort-Object n -Descending) | Select-Object -First 3)
+        $nextFomc = @($scheduleItems | Where-Object { $_.kind -eq "금리" -and $_.market -eq "미국" } | Select-Object -First 1)[0]
+        $dowK = "일월화수목금토"
+        $md = { param([string]$d) $dt = [datetime]::ParseExact($d, "yyyy-MM-dd", $invC); "$($dt.Month)/$($dt.Day)($($dowK[[int]$dt.DayOfWeek]))" }
+        # 예시 기사: 화면에 보이는 종목 기사 중 그 주제 단어가 든 국내 기사(번역 제목은 '…전략적 AI 입력으로 전환했습니다'처럼 뜻이 어색해 쓰지 않음).
+        # 카드마다 다른 기사를 쓰고, 후보가 적은 주제부터 고른다(AI 카드가 'AI 메모리' 기사를 먼저 가져가 메모리 카드에 어색한 번역 기사가 붙었음).
+        $exOf = @{}; $usedEx = @{}
+        $koNews = @(foreach ($s in $stocks) { foreach ($nw in @($s.news)) { if ($nw -and $nw.title -and -not $nw.titleOriginal) { $nw } } })
+        $candOf = @{}
+        foreach ($r in $pick) { $kw0 = @($topicDefs | Where-Object { $_.key -eq $r.key })[0].kw; $candOf[$r.key] = @($koNews | Where-Object { [regex]::IsMatch([string]$_.title, $kw0, 'IgnoreCase') } | Sort-Object date -Descending) }
+        foreach ($r in @($pick | Sort-Object { @($candOf[$_.key]).Count })) {
+            $e0 = @($candOf[$r.key] | Where-Object { -not $usedEx.ContainsKey([string]$_.title) })[0]
+            if ($e0) { $usedEx[[string]$e0.title] = 1; $exOf[$r.key] = $e0 }
+        }
+        $items = @(foreach ($r in $pick) {
+            $idx = New-Object System.Collections.ArrayList
+            $addI = { param($nn, $vv, $ss, $mm) if ($vv) { [void]$idx.Add([PSCustomObject]@{ n = $nn; v = $vv; s = $ss; m = $mm }) } }
+            switch ($r.key) {
+                "ai" { $x = Get-StripMonth "^SOX"; if ($null -ne $x) { & $addI "필라델피아 반도체지수" (Format-Pct1 $x) "1개월" "필라델피아 반도체지수 1개월 $(Format-Pct1 $x)" } }
+                "memory" {
+                    $m5 = @(@($indicators.memory) | Where-Object { $_ -and $_.key -eq "ddr5chip" })[0]
+                    if ($m5 -and $m5.valueText) { & $addI "DDR5 현물가" ([string]$m5.valueText) "$([string]$m5.chgText) $([string]$m5.basis), $([string]$m5.dateText)" "DDR5 현물가 $($m5.valueText)($([string]$m5.basis) $([string]$m5.chgText))" }
+                }
+                "rates" {
+                    if ($stripMap.ContainsKey("^TNX")) { $tv = ([double]$stripMap["^TNX"].last).ToString("0.00", $invC); & $addI "미국 10년물 금리" "$tv%" $(if ($null -ne $tnx1m) { "1개월 $(if ($tnx1m -gt 0) { '+' } elseif ($tnx1m -lt 0) { '−' })$([math]::Abs($tnx1m))bp" } else { "" }) "미국 10년물 금리 $tv%" }
+                    if ($nextFomc) { & $addI "다음 FOMC" (& $md ([string]$nextFomc.date)) "" "다음 FOMC $(& $md ([string]$nextFomc.date))" }
+                }
+                "fx" {
+                    if ($stripMap.ContainsKey("KRW=X")) { $kv = ([double]$stripMap["KRW=X"].last).ToString("N2", $invC); & $addI "원/달러 환율" "${kv}원" $(if ($null -ne $krw1m) { "1개월 $(Format-Pct1 $krw1m)" } else { "" }) "원/달러 환율 ${kv}원" }
+                    if ($null -ne $dxy1m) { & $addI "달러인덱스" (Format-Pct1 $dxy1m) "1개월" "달러인덱스 1개월 $(Format-Pct1 $dxy1m)" }
+                }
+                "crypto" { $cf = $indicators.coinFg; if ($cf -and $cf.valueText) { & $addI "코인 공포·탐욕지수" ([string]$cf.valueText) ([string]$cf.unit) "코인 공포·탐욕지수 $($cf.valueText)($([string]$cf.unit))" } }
+                "earnings" {
+                    $ne = @($scheduleItems | Where-Object { $_.kind -eq "실적" -and $r.syms -contains [string]$_.symbol } | Select-Object -First 1)[0]
+                    if (-not $ne) { $ne = @($scheduleItems | Where-Object { $_.kind -eq "실적" } | Select-Object -First 1)[0] }
+                    if ($ne) { $nn0 = [string]$ne.title -replace ' 실적 발표$', ''; & $addI "다음 실적" "$nn0 $(& $md ([string]$ne.date))" "" "다음 실적 $nn0 $(& $md ([string]$ne.date))" }
+                }
+            }
+            # 주제 기사를 많이 낸 관심 종목(지수 제외)과 그 1개월 수익률
+            foreach ($sy in @($r.syms)) {
+                $st = @($stocks | Where-Object { $_.symbol -eq $sy -and $_.kind -ne "index" })[0]
+                if ($st -and $st.perf -and $null -ne $st.perf.m1) { & $addI $st.name (Format-Pct1 $st.perf.m1) "1개월" "$($st.name) 1개월 $(Format-Pct1 $st.perf.m1)" }
+            }
+            $ex = $exOf[$r.key]
+            $dvTxt = if ($null -eq $r.dv) { "" } elseif ($r.dv -ge 1) { "로 8~28일 전 기록 평균보다 $([math]::Round($r.dv))%p 늘었습니다." } elseif ($r.dv -le -1) { "로 8~28일 전 기록 평균보다 $([math]::Round(-$r.dv))%p 줄었습니다." } else { "로 8~28일 전 기록 평균과 비슷합니다." }
+            $shareTxt = "기사 비중이 $([math]::Round($r.share))%$(if ($dvTxt) { $dvTxt } else { '입니다.' })"
+            $symTxt = if (@($r.syms).Count) { " 주로 $((@($r.syms) | ForEach-Object { $symName[$_] }) -join '·') 기사입니다." } else { "" }
+            [PSCustomObject]@{
+                key = $r.key; name = $r.name; n = $r.n; share = $r.share; dv = $r.dv; rise = ($rise -contains $r)
+                text = "$shareTxt$symTxt"
+                idx = @($idx)
+                idxLine = $(if ($idx.Count) { "관련 지수는 $((@($idx) | ForEach-Object { $_.m }) -join ', ')입니다." } else { "" })
+                ex = $(if ($ex) { [PSCustomObject]@{ title = [string]$ex.title; link = [string]$ex.link; source = [string]$ex.source; date = [string]$ex.date } } else { $null })
+            }
+        })
+        $topics = [PSCustomObject]@{ total = $tot; days = 7; baseDays = $base.Count; items = $items }
+        Write-Host "요즘 이슈: 기사 $tot 건, 주제 $((@($items | ForEach-Object { $_.name })) -join ', ')"
+    } else { Write-Warning "요즘 이슈: 최근 7일 기사가 $tot 건뿐이라 주제를 세지 않습니다." }
+} catch {
+    Write-Warning "요즘 이슈를 계산하지 못했습니다: $($_.Exception.Message)"
+}
+# 일정의 볼 점: 실적은 그 종목의 지난 발표 전후 이틀 반응, FOMC 는 2015년 이후 발표일 반응. 나머지 일정(CPI, 금통위, 휴장)은
+# 공개 자료로 과거 발표일을 모으지 못해 비워 둔다(BLS 일정 페이지는 자동 조회를 막음, 2026-11-29).
+# FOMC 문장은 회의마다 같아 가장 가까운 회의에만 붙인다(120일 목록에 두 번 나왔음).
+$fomcDone = $false
+foreach ($ev in @($scheduleItems)) {
+    $why = ""
+    if ($ev.kind -eq "실적" -and $ev.symbol -and $earnRx.ContainsKey([string]$ev.symbol)) { $why = $earnRx[[string]$ev.symbol] }
+    elseif ($ev.kind -eq "금리" -and $ev.market -eq "미국" -and $fomcWhy -and -not $fomcDone) { $why = $fomcWhy; $fomcDone = $true }
+    $ev | Add-Member -NotePropertyName why -NotePropertyValue $why -Force
+}
+
 # 오늘의 브리핑(페이지 한눈 요약 맨 위, 메일 맨 위). 증권 앱의 AI 시장 요약처럼 오늘 상황을 항목별로 한두 문장씩 정리한다.
 # AI 를 부르지 않고 이 스크립트가 계산한 값으로 문장을 만든다(같은 데이터면 늘 같은 문장이고 숫자가 틀릴 일이 없다).
 # 항목: 시장(코스피·나스닥), 관심 종목(오른 수·내린 수, 가장 크게 움직인 종목), 매수 신호(분할 매수 단계, 이평선 도달),
@@ -2773,6 +3208,9 @@ $fetchedAt = $nowKst.ToString("yyyy-MM-ddTHH:mm:ss") + "+09:00"  # $nowKst's Dat
 $template = Get-Content -Path (Join-Path $root "template.html") -Raw -Encoding UTF8
 $output = $template.Replace("__STOCKS_JSON__", $stocksJson).Replace("__USDKRW_JSON__", $usdKrwJson).Replace("__USDKRW_SERIES_JSON__", $usdKrwSeriesJson).Replace("__FEARGREED_JSON__", $fearGreedJson).Replace("__FETCHED_AT__", $fetchedAt).Replace("__HIGHLIGHTS_JSON__", $highlightsJson).Replace("__SCHEDULE_JSON__", $scheduleJson).Replace("__STRIP_JSON__", $stripJson).Replace("__BRIEF_JSON__", $briefJson).Replace("__SIGNAL_LOG_JSON__", $signalLogJson).Replace("__HEADLINE_JSON__", $headlineJson).Replace("__INDICATORS_JSON__", $indicatorsJson).Replace("__KR_INTRADAY__", $(if ($krIntraday) { $krTimeTxt } else { "" }))
 
+# 고도화 1~3단계(2026-11-29): 시장 국면, 과거와 비교, 요즘 이슈
+$output = $output.Replace("__REGIME_JSON__", (ConvertTo-JsonOrNull -InputObject @($regimes) -Depth 6)).Replace("__HISTORY_JSON__", (ConvertTo-JsonOrNull -InputObject $history -Depth 8)).Replace("__TOPICS_JSON__", (ConvertTo-JsonOrNull -InputObject $topics -Depth 6))
+
 $outPath = Join-Path $root "dashboard.html"
 Set-Content -Path $outPath -Value $output -Encoding UTF8
 
@@ -3024,6 +3462,34 @@ function Get-MailLabel { param([string]$t) "<div style='margin:22px 0 7px;font-s
 $mailBriefHtml = if ($briefRows.Count -or $mailHeadHtml) { "$(Get-MailLabel '오늘의 브리핑')<div style='$mailCard'>$mailHeadHtml<table cellpadding=0 cellspacing=0 style='border-collapse:collapse;'>$($briefRows -join '')</table></div>" } else { "" }
 $mailHlHtml = "$(Get-MailLabel '지금 주목할 점')<div style='$mailCard'><div style='font-size:12.5px;color:#0b0b0b;line-height:1.65;'>$($mailHlLines -join '<br>')</div></div>"
 
+# 시장 국면(고도화 1·2단계, 2026-11-29): 화면 '시장 국면' 카드와 같은 문장. 지수마다 국면, 위치, 다음 기준, 지표, 과거 비교 한 줄.
+# 세 지수의 상태가 달라 상자 띠 대신 지수마다 왼쪽 3px 띠로 나타낸다.
+function ConvertTo-MailText { param($s) [System.Net.WebUtility]::HtmlEncode([string]$s) }
+$regMailHtml = ""
+if (@($regimes).Count) {
+    $regRows = @(foreach ($rg in $regimes) {
+        $rc = switch ($rg.tone) { "up" { "#c62828" } "down" { "#1f5fcc" } default { "#6e6c66" } }
+        $chips = (@($rg.factors | ForEach-Object {
+            $c2 = if ($_.dir -gt 0) { "#c62828" } elseif ($_.dir -lt 0) { "#1f5fcc" } else { "#6e6c66" }
+            $ar = if ($_.dir -gt 0) { "▲" } elseif ($_.dir -lt 0) { "▼" } else { "–" }
+            "<font color=$c2>$ar $(ConvertTo-MailText $_.label)</font>"
+        })) -join ", "
+        "<div style='border-left:3px solid $rc;padding:1px 0 1px 10px;margin:0 0 12px;'>" +
+        "<div><b style='font-size:13.5px;color:#0b0b0b;'>$(ConvertTo-MailText $rg.name)</b> <b style='font-size:15px;color:$rc;'>$(ConvertTo-MailText $rg.word)</b></div>" +
+        "<div style='font-size:12.5px;color:#0b0b0b;line-height:1.6;'>$(ConvertTo-MailText $rg.pos) $(ConvertTo-MailText $rg.next)</div>" +
+        "<div style='font-size:12.5px;line-height:1.6;'>$chips</div>" +
+        "<div style='font-size:12.5px;color:#52514e;line-height:1.6;'>$(ConvertTo-MailText $rg.sum)</div>" +
+        $(if ($rg.past) { "<div style='font-size:12.5px;color:#52514e;line-height:1.6;'><b style='color:#0b0b0b;'>과거 비교</b> $(ConvertTo-MailText $rg.past)</div>" } else { "" }) + "</div>"
+    })
+    $regMailHtml = "$(Get-MailLabel '시장 국면')<div style='$mailCard'>$($regRows -join '')<div style='font-size:12px;color:#898781;line-height:1.5;'>국면은 52주 고점 대비 하락률(10%면 조정, 20%면 약세장)과 200일선으로 정합니다. ▲는 상승 요인, ▼는 하락 요인입니다. 과거 비교는 지난 흐름이며 앞으로도 같다는 뜻은 아닙니다.</div></div>"
+}
+# 요즘 이슈(고도화 3단계): 화면 '요즘 이슈' 카드와 같은 주제·문장·관련 지수
+$topicMailHtml = ""
+if ($topics -and @($topics.items).Count) {
+    $tl = @(foreach ($it in $topics.items) { "<div style='margin:0 0 7px;font-size:12.5px;color:#0b0b0b;line-height:1.6;'><b>$(ConvertTo-MailText $it.name)</b> $(ConvertTo-MailText $it.text) $(ConvertTo-MailText $it.idxLine)</div>" })
+    $topicMailHtml = "$(Get-MailLabel '요즘 이슈')<div style='$mailCard'>$($tl -join '')<div style='font-size:12px;color:#898781;line-height:1.5;'>최근 7일 관심 종목 기사 $($topics.total)건을 제목 단어로 주제에 붙여 센 결과입니다. 한 기사가 여러 주제에 들 수 있습니다.</div></div>"
+}
+
 # 오늘의 매수 단계. 분할 매수 3, 2, 1단계와 이평선 도달(매수 기준) 종목을 한 상자에 모은다. 페이지에서는 카드와 표에
 # 흩어져 있는 표시라, 메일에서는 오늘 살 구간인 종목을 한눈에 보이게 한다.
 $ladderLines = @(foreach ($lvl in 3, 2, 1) {
@@ -3169,7 +3635,9 @@ $schedLines = @(foreach ($ev in $scheduleItems) {
     $dTxt = if ($left -lt 0) { "진행 중" } elseif ($left -eq 0) { "오늘" } else { "D-$left" }
     $when = "$($d0.Month)/$($d0.Day)($($dayNames[[int]$d0.DayOfWeek]))$(if ($dEnd -gt $d0) { "~$($dEnd.Month)/$($dEnd.Day)" })"
     $evNote = if ($ev.note) { " <font style='font-size:12px' color=#898781>$([System.Net.WebUtility]::HtmlEncode([string]$ev.note))</font>" } else { "" }
-    "<tr><td nowrap valign=top>$when</td><td nowrap valign=top><font color=#6e6c66>$dTxt</font></td><td><font color=#6e6c66>[$($ev.kind)]</font> $([System.Net.WebUtility]::HtmlEncode([string]$ev.title))$evNote</td></tr>"
+    # 일정의 볼 점(고도화 3단계, 2026-11-29): 실적은 지난 발표 전후 이틀 반응, FOMC 는 2015년 이후 발표일 반응
+    $evWhy = if ($ev.why) { "<br><font style='font-size:12px' color=#52514e>$([System.Net.WebUtility]::HtmlEncode([string]$ev.why))</font>" } else { "" }
+    "<tr><td nowrap valign=top>$when</td><td nowrap valign=top><font color=#6e6c66>$dTxt</font></td><td><font color=#6e6c66>[$($ev.kind)]</font> $([System.Net.WebUtility]::HtmlEncode([string]$ev.title))$evNote$evWhy</td></tr>"
 })
 $scheduleMailHtml = if ($schedLines.Count) { @"
 $(Get-MailLabel '다가오는 일정 (14일)')
@@ -3288,8 +3756,10 @@ $emailHtml = @"
     <a href="$dashboardUrl" style="display:inline-block;background:#0f766e;color:#ffffff;font-size:13px;font-weight:bold;text-decoration:none;padding:10px 18px;border-radius:6px;">📊 대시보드 열기 →</a>
   </div>
   $mailBriefHtml
+  $regMailHtml
   <div style="margin-top:22px;"><!--MAIL_CHARTS--></div>
   $mailHlHtml
+  $topicMailHtml
   <!--FALLBACK_START-->$ladderHtml
   $fgBlockHtml<!--FALLBACK_END-->
   $perfHtml
@@ -3320,7 +3790,9 @@ $fgSubject = if ($fearGreed) {
 # 에서 뒤에 두면 정작 알려야 할 내용이 통째로 잘려 나간다. 없는 날은 예전과 똑같은 제목이 된다.
 $topHighlights = @($highlights | Sort-Object priority -Descending | Select-Object -First 3 -ExpandProperty text)
 $highlightSubject = if ($topHighlights.Count -gt 0) { " · ⚠ " + ($topHighlights -join ", ") } else { "" }
-[System.IO.File]::WriteAllText((Join-Path $root "email-subject.txt"), "JH 투자 DASHBOARD - $emailDateStr$highlightSubject$fgSubject", $utf8NoBom)
+# 시장 국면(2026-11-29): 나스닥과 코스피의 국면을 특이사항 뒤, 공포·탐욕지수 앞에 둔다.
+$regSubject = if (@($regimes).Count) { " · " + ((@($regimes | Where-Object { $_.sym -eq "^IXIC" -or $_.sym -eq "^KS11" } | ForEach-Object { "$($_.name) $($_.word)" })) -join ", ") } else { "" }
+[System.IO.File]::WriteAllText((Join-Path $root "email-subject.txt"), "JH 투자 DASHBOARD - $emailDateStr$highlightSubject$regSubject$fgSubject", $utf8NoBom)
 $emailKb = [math]::Round($utf8NoBom.GetByteCount($emailHtml) / 1KB, 1)
 Write-Host "Email summary written: email-summary.html ($emailKb KB)"
 # work-dashboard 와 같은 경고. Gmail 은 본문이 102KB 를 넘으면 뒷부분을 '[메시지 잘림]'으로 접는다(이 메일에서는

@@ -719,6 +719,82 @@
   .acct-s { font-size: 13px; }
   .acct-go { margin-left: auto; font: inherit; font-size: 12.5px; padding: 3px 10px; border: 1px solid var(--border); border-radius: 6px; background: transparent; color: var(--ink-secondary); cursor: pointer; }
 
+  /* 시장 국면(2026-11-29 고도화 1단계): 지수마다 카드 하나. 왼쪽 띠와 큰 글자 색은 상승장 빨강, 조정·약세장 파랑, 횡보장 회색. */
+  .reg-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 12px; }
+  @media (max-width: 1100px) { .reg-grid { grid-template-columns: minmax(0, 1fr); } }
+  .reg-card { border: 1px solid var(--border); border-left: 4px solid var(--ink-muted); border-radius: 10px; padding: 10px 12px; background: var(--surface); min-width: 0; display: flex; flex-direction: column; gap: 5px; }
+  .reg-card.up { border-left-color: var(--rise); }
+  .reg-card.down { border-left-color: var(--fall); }
+  .reg-head { display: flex; justify-content: space-between; align-items: baseline; gap: 8px; }
+  .reg-name { font-size: 13px; font-weight: 700; color: var(--ink-secondary); }
+  .reg-date { font-size: 12px; color: var(--ink-muted); white-space: nowrap; }
+  .reg-word { font-size: 22px; font-weight: 800; letter-spacing: -0.02em; color: var(--ink-primary); line-height: 1.2; }
+  .reg-card.up .reg-word { color: var(--rise); }
+  .reg-card.down .reg-word { color: var(--fall); }
+  .reg-pos, .reg-sum { font-size: 13.5px; line-height: 1.55; color: var(--ink-primary); }
+  .reg-next { font-size: 13px; line-height: 1.55; color: var(--ink-secondary); }
+  .reg-sig { display: flex; flex-wrap: wrap; gap: 4px 6px; }
+  .reg-chip { font-size: 12px; font-weight: 650; padding: 1px 7px; border-radius: 999px; background: var(--surface-raised); color: var(--ink-secondary); white-space: nowrap; cursor: help; }
+  .reg-chip.up { color: var(--rise); background: var(--rise-wash); }
+  .reg-chip.down { color: var(--fall); background: var(--fall-wash); }
+  .reg-past { font-size: 13px; line-height: 1.55; color: var(--ink-secondary); border-top: 1px dashed var(--gridline); padding-top: 6px; margin-top: 2px; }
+  .reg-past b { color: var(--ink-primary); margin-right: 6px; }
+  .reg-past a { color: var(--accent); white-space: nowrap; }
+  .reg-chart { min-width: 0; }
+  .reg-chart svg { display: block; width: 100%; }
+  .reg-chart .rp { fill: none; stroke: var(--ink-primary); stroke-width: 1.6; }
+  .reg-chart .rm { fill: none; stroke: var(--warn); stroke-width: 1.3; stroke-dasharray: 4 3; }
+  .reg-chart .rl { stroke: var(--ink-muted); stroke-width: 1; stroke-dasharray: 2 3; }
+  .reg-chart .rz1 { fill: var(--fall-wash); opacity: .55; }
+  .reg-chart .rz2 { fill: var(--fall-wash); }
+  .reg-chart .rd { fill: var(--ink-primary); }
+  .reg-chart text { font-size: 12px; fill: var(--ink-muted); }
+  .reg-lg { font-size: 12px; color: var(--ink-muted); line-height: 1.5; margin-top: 8px; }
+  .reg-lg i { display: inline-block; width: 14px; height: 0; border-top: 2px solid var(--ink-primary); vertical-align: middle; margin: 0 4px 0 0; }
+  .reg-lg i.m { border-top: 2px dashed var(--warn); }
+  .reg-lg i.z { height: 9px; border: 0; background: var(--fall-wash); }
+  /* 요즘 이슈(고도화 3단계): 주제 카드 3장 */
+  .iss-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 10px; }
+  @media (max-width: 960px) { .iss-grid { grid-template-columns: minmax(0, 1fr); } }
+  .iss-card { border: 1px solid var(--border); border-radius: 10px; padding: 10px 12px; background: var(--surface-raised); display: flex; flex-direction: column; gap: 4px; min-width: 0; }
+  .iss-k { font-size: 12px; font-weight: 700; color: var(--ink-muted); }
+  .iss-n { font-size: 16px; font-weight: 800; color: var(--ink-primary); }
+  .iss-t { font-size: 13px; line-height: 1.55; color: var(--ink-secondary); }
+  .iss-x { border-top: 1px dashed var(--gridline); padding-top: 6px; margin-top: 2px; display: flex; flex-direction: column; gap: 2px; }
+  .iss-xk { font-size: 12px; font-weight: 700; color: var(--ink-muted); }
+  .iss-xr { display: flex; flex-wrap: wrap; align-items: baseline; gap: 0 6px; font-size: 13px; color: var(--ink-secondary); line-height: 1.5; }
+  .iss-xr b { color: var(--ink-primary); font-variant-numeric: tabular-nums; }
+  .iss-xr em { font-style: normal; font-size: 12px; color: var(--ink-muted); }
+  .iss-ex { display: block; font-size: 13px; line-height: 1.5; color: var(--ink-primary); text-decoration: none; border-top: 1px dashed var(--gridline); padding-top: 6px; margin-top: 2px; }
+  .iss-ex:hover { color: var(--accent); text-decoration: underline; }
+  .iss-ex small { font-size: 12px; color: var(--ink-muted); }
+  /* 과거와 비교(고도화 2단계) */
+  .his-h { font-size: 14px; font-weight: 700; color: var(--ink-primary); margin: 12px 0 2px; cursor: pointer; }
+  .his-d[open] > .his-h { margin-bottom: 4px; }
+  .reg-more > summary { cursor: pointer; }
+  .reg-more[open] > summary { margin-bottom: 5px; }
+  .reg-more > .reg-sig { margin-bottom: 5px; }
+  .his-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 10px 18px; }
+  @media (max-width: 1100px) { .his-grid { grid-template-columns: minmax(0, 1fr); } }
+  .his-t, .his-e { width: 100%; border-collapse: collapse; font-size: 13px; }
+  .his-t th, .his-e th { text-align: right; font-size: 12px; font-weight: 650; color: var(--ink-muted); padding: 5px 6px; border-bottom: 1px solid var(--border); white-space: nowrap; }
+  .his-t th:first-child, .his-e th:first-child { text-align: left; color: var(--ink-primary); font-size: 13px; padding-left: 0; }
+  .his-t td, .his-e td { padding: 6px; border-bottom: 1px solid var(--gridline); text-align: right; vertical-align: top; color: var(--ink-primary); font-variant-numeric: tabular-nums; }
+  .his-t td:first-child, .his-e td:first-child { text-align: left; color: var(--ink-secondary); padding-left: 0; }
+  .his-t td small { display: block; font-size: 12px; color: var(--ink-muted); }
+  .his-t tr.all td { color: var(--ink-muted); }
+  .his-t .dim { color: var(--ink-muted); }
+  .his-e td.his-rx, .his-e th:nth-child(2) { text-align: left; }
+  .his-e td.his-rx span { display: inline-block; margin: 0 10px 2px 0; white-space: nowrap; }
+  .his-e td.his-rx span.up { color: var(--rise); }
+  .his-e td.his-rx span.down { color: var(--fall); }
+  .his-e tr[data-sym] { cursor: pointer; }
+  .his-e tr[data-sym]:hover td:first-child { color: var(--accent); }
+  .his-p { font-size: 13.5px; line-height: 1.6; color: var(--ink-primary); margin: 2px 0 0; }
+  .his-fail { font-size: 12.5px; color: var(--warn); margin-top: 8px; }
+  @media (max-width: 640px) { .his-e th:nth-child(4), .his-e td:nth-child(4) { display: none; } }
+  .sch-why { display: block; font-size: 12.5px; line-height: 1.5; color: var(--ink-secondary); margin-top: 2px; }
+
   /* 그림으로 보기(매수 단계 지도, 하락폭과 최근 흐름, 시장 심리) */
   .vis-box { max-width: var(--page-max); margin: 0 auto 18px; background: var(--surface); border: 1px solid var(--border); border-radius: 14px; padding: 14px 18px 12px; scroll-margin-top: 64px; }
   .vis-box h3 { font-size: 15px; font-weight: 700; color: var(--ink-primary); margin: 0 0 4px; }
@@ -1570,11 +1646,14 @@
   <nav class="jump-nav" id="jump-nav" aria-label="구역 바로가기"></nav>
   <div class="acct" id="acct" hidden></div>
   <div class="mkt-strip" id="mkt-strip" hidden></div>
+  <div class="vis-box reg-box" id="regime" hidden></div>
   <div class="overview" id="overview" hidden></div>
   <!-- 수익률 비교는 한눈 요약 바로 아래(2026-11-28, 사용자 요청: 수익률과 그래프를 한눈에) -->
   <div class="compare-box" id="compare" hidden></div>
   <div class="vis-box" id="visual" hidden></div>
+  <div class="vis-box" id="issues" hidden></div>
   <div class="vis-box ind-box" id="indicators" hidden></div>
+  <div class="vis-box" id="history" hidden></div>
   <details class="hold-box" id="holdings" hidden><summary>내 보유와 분할 매수 계획 <span class="sl-start">(이 브라우저에만 저장)</span></summary><div id="holdBody"></div></details>
   <div class="siglog-box" id="siglog" hidden></div>
   <div class="schedule-box" id="schedule" hidden></div>
@@ -1668,6 +1747,9 @@
   const BRIEF = __BRIEF_JSON__;
   const SIGNAL_LOG = __SIGNAL_LOG_JSON__;
   const HEADLINE = __HEADLINE_JSON__;
+  const REGIME = __REGIME_JSON__;     // 시장 국면(나스닥, S&P 500, 코스피). 2026-11-29 고도화 1단계
+  const HISTORY = __HISTORY_JSON__;   // 과거와 비교(같은 국면·VIX 구간 뒤 흐름, FOMC·실적 발표 반응). 2단계
+  const TOPICS = __TOPICS_JSON__;     // 요즘 이슈(뉴스 주제와 관련 지수). 3단계
   const INDICATORS = __INDICATORS_JSON__;   // 관련 지표(메모리 가격, 증시 자금, 외국인 매매, VIX, 코인 공포·탐욕)
   // 카드 그래프 기간. 2026-11-28 부터 모두 달력 기준이다. 표의 기간별 등락, 수익률 비교와 같게 '30·91·182·365일 전 그날 또는
   // 그 전 마지막 거래일'을 첫 점으로 둔다. 전에는 1개월이 22거래일이라, 카드에 기간 수익률을 적으면 표의 1개월과 값이 달랐다.
@@ -5238,7 +5320,7 @@
       const when = dd < 0 ? "진행 중" : dd === 0 ? "오늘" : "D-" + dd;
       return '<div class="sch-row"' + (x.symbol ? ' data-sym="' + esc(x.symbol) + '"' : "") + '>' +
         '<span class="sch-name"><span class="sch-kind ' + (KIND[x.kind] || "") + '">' + esc(x.kind) + '</span>' + esc(x.title) +
-        (x.note ? '<span class="sch-note">' + esc(x.note) + '</span>' : "") + '</span>' +
+        (x.note ? '<span class="sch-note">' + esc(x.note) + '</span>' : "") + (x.why ? '<span class="sch-why">' + esc(x.why) + '</span>' : "") + '</span>' +
         '<span class="sch-when' + (dd <= 7 ? " soon" : "") + '">' + range + '<span class="sch-dd">' + when + '</span></span></div>';
     };
     const rest = items.slice(nSoon);
@@ -5252,13 +5334,129 @@
     host.hidden = false;
   })();
 
+  // ---- 고도화 1~3단계(2026-11-29): 시장 국면, 요즘 이슈, 과거와 비교 ----------------------------------------
+  // 값과 문장은 Update-StockDashboard.ps1 이 만들고(메일과 같은 문장) 여기서는 그리기만 한다.
+  const regMd = d => d && d.length >= 10 ? (+d.slice(5, 7)) + "/" + (+d.slice(8, 10)) : "";
+  const regYm = d => d && d.length >= 7 ? d.slice(0, 4) + "." + (+d.slice(5, 7)) : "";
+  const pct1z = v => Math.abs(v) < 0.05 ? "보합" : (v > 0 ? "+" : "−") + Math.abs(v).toFixed(1) + "%";
+  // 지수 카드 그림: 최근 1년 종가(검은 선), 200일선(주황 점선), 52주 고점 대비 −10%·−20% 선과 그 아래 바탕(조정·약세장 구간)
+  function regChart(r, W) {
+    const c = r.closes || [], s = r.sma200 || [], n = c.length;
+    if (n < 2 || !r.hi) return "";
+    W = Math.max(220, Math.round(W));
+    const H = 126, PL = 2, PR = 86, PT = 8, PB = 8;
+    const l10 = r.hi * 0.9, l20 = r.hi * 0.8;
+    const sv = s.filter(v => v !== null && v !== undefined);
+    const vals = c.concat(sv, [r.hi, l10]);
+    const show20 = r.key === "corr" || r.key === "bear" || Math.min(...c) < r.hi * 0.86;
+    if (show20) vals.push(l20);
+    let lo = Math.min(...vals), hi = Math.max(...vals); const pad = (hi - lo) * 0.06; lo -= pad; hi += pad;
+    const X = i => PL + i / (n - 1) * (W - PL - PR), Y = v => PT + (hi - v) / (hi - lo) * (H - PT - PB);
+    const cl = y => Math.max(PT, Math.min(H - PB, y));
+    let g = "";
+    const y10 = cl(Y(l10)), y20 = cl(Y(l20)), yB = H - PB;
+    if (show20) {
+      g += '<rect class="rz1" x="' + PL + '" y="' + y10.toFixed(1) + '" width="' + (W - PL - PR) + '" height="' + Math.max(0, y20 - y10).toFixed(1) + '"/>';
+      g += '<rect class="rz2" x="' + PL + '" y="' + y20.toFixed(1) + '" width="' + (W - PL - PR) + '" height="' + Math.max(0, yB - y20).toFixed(1) + '"/>';
+    } else g += '<rect class="rz1" x="' + PL + '" y="' + y10.toFixed(1) + '" width="' + (W - PL - PR) + '" height="' + Math.max(0, yB - y10).toFixed(1) + '"/>';
+    const lab = [[r.hi, "52주 고점"], [l10, "−10% 조정"]].concat(show20 ? [[l20, "−20% 약세장"]] : []);
+    // 선은 제자리에, 이름표는 14px 넘게 벌려 놓는다(고점에서 많이 내려온 지수는 세 선이 몰려 이름표가 겹쳤음).
+    let ly = -1e9;
+    lab.forEach(([v, t]) => { const y = Y(v); if (y < PT - 1 || y > H - PB + 1) return;
+      const ty = Math.max(y + 4, ly + 14); ly = ty;
+      g += '<line class="rl" x1="' + PL + '" x2="' + (W - PR) + '" y1="' + y.toFixed(1) + '" y2="' + y.toFixed(1) + '"/>' +
+        '<text x="' + (W - PR + 5) + '" y="' + ty.toFixed(1) + '">' + t + '</text>'; });
+    let pm = "", pen = false;
+    s.forEach((v, i) => { if (v === null || v === undefined) { pen = false; return; } pm += (pen ? "L" : "M") + X(i).toFixed(1) + "," + Y(v).toFixed(1); pen = true; });
+    if (pm) g += '<path class="rm" d="' + pm + '"/>';
+    g += '<path class="rp" d="' + c.map((v, i) => (i ? "L" : "M") + X(i).toFixed(1) + "," + Y(v).toFixed(1)).join("") + '"/>';
+    g += '<circle class="rd" cx="' + X(n - 1).toFixed(1) + '" cy="' + Y(c[n - 1]).toFixed(1) + '" r="3"/>';
+    return '<svg viewBox="0 0 ' + W + ' ' + H + '" height="' + H + '" role="img" aria-label="' + esc(r.name) + ' 최근 1년 종가와 200일선">' + g + '</svg>';
+  }
+  (function buildRegime() {
+    const host = document.getElementById("regime");
+    const R = (REGIME || []).filter(r => r && r.word);
+    if (!R.length) return;
+    const ARW = d => d > 0 ? "▲" : d < 0 ? "▼" : "–";
+    // 휴대폰에서는 지표 칩과 과거 비교를 접어 둔다(세 카드가 길어 브리핑이 1,700px 아래로 밀렸음). 접어도 지표 수 문장은 보인다.
+    const wide = window.innerWidth >= 700;
+    host.innerHTML = '<h3>시장 국면</h3><div class="vis-sub">52주 고점보다 10% 낮으면 조정, 20% 낮으면 약세장이라고 부르는 증권가 관례에 200일선을 더해 정합니다. ' +
+      '고점 근처(10% 안)에서 200일선 아래면 횡보장입니다. 지표 칩에 마우스를 올리면 기준이 보입니다(휴대폰은 지표 문장을 누르면 펼쳐짐). 매매 권유가 아닙니다.</div>' +
+      '<div class="reg-grid">' + R.map((r, i) => '<div class="reg-card ' + esc(r.tone || "flat") + '">' +
+        '<div class="reg-head"><span class="reg-name">' + esc(r.name) + '</span><span class="reg-date">' + esc(regMd(r.date)) + ' 종가</span></div>' +
+        '<div class="reg-word">' + esc(r.word) + '</div>' +
+        '<div class="reg-pos">' + esc(r.pos) + '</div>' +
+        '<div class="reg-chart" data-i="' + i + '"></div>' +
+        '<div class="reg-next">' + esc(r.next) + '</div>' +
+        '<details class="reg-more"' + (wide ? " open" : "") + '><summary class="reg-sum">' + esc(r.sum) + '</summary>' +
+        '<div class="reg-sig">' + (r.factors || []).map(f => '<span class="reg-chip ' + (f.dir > 0 ? "up" : f.dir < 0 ? "down" : "flat") + '" title="' + esc(f.t) + '">' + ARW(f.dir) + ' ' + esc(f.label) + '</span>').join("") + '</div>' +
+        (r.past ? '<div class="reg-past"><b>과거 비교</b>' + esc(r.past) + ' <a href="#history">자세히</a></div>' : "") + '</details>' +
+      '</div>').join("") + '</div>' +
+      '<div class="reg-lg"><i></i>최근 1년 종가 <i class="m" style="margin-left:10px"></i>200일선 <i class="z" style="margin-left:10px"></i>조정(고점 대비 −10~−20%)과 약세장(−20% 아래) 구간. ▲는 상승 요인, ▼는 하락 요인입니다.</div>';
+    host.hidden = false;
+    const draw = () => host.querySelectorAll(".reg-chart").forEach(el => { el.innerHTML = regChart(R[+el.dataset.i], el.clientWidth || 300); });
+    draw();
+    let rt = null;
+    window.addEventListener("resize", () => { clearTimeout(rt); rt = setTimeout(draw, 150); });
+  })();
+  (function buildIssues() {
+    const host = document.getElementById("issues");
+    const T = TOPICS;
+    if (!T || !(T.items || []).length) return;
+    host.innerHTML = '<h3>요즘 이슈</h3><div class="vis-sub">최근 7일 관심 종목 기사 ' + Number(T.total).toLocaleString("ko-KR") + '건을 제목 단어로 주제에 붙여 센 결과입니다. ' +
+      '한 기사가 여러 주제에 들 수 있고, 영문 기사는 원문 제목으로 셉니다.' + (T.baseDays >= 3 ? ' 8~28일 전 기록 평균보다 5%p 넘게 늘어난 주제를 먼저 둡니다.' : '') + '</div>' +
+      '<div class="iss-grid">' + T.items.map(it => '<div class="iss-card"><div class="iss-k">' + (it.rise ? "많이 늘어난 주제" : "많이 나온 주제") + '</div>' +
+        '<div class="iss-n">' + esc(it.name) + '</div><div class="iss-t">' + esc(it.text) + '</div>' +
+        ((it.idx || []).length ? '<div class="iss-x"><div class="iss-xk">관련 지수</div>' + it.idx.map(o => '<div class="iss-xr"><span>' + esc(o.n) + '</span><b>' + esc(o.v) + '</b>' +
+          (o.s ? '<em>' + esc(o.s) + '</em>' : "") + '</div>').join("") + '</div>' : "") +
+        (it.ex ? '<a class="iss-ex" href="' + esc(it.ex.link) + '" target="_blank" rel="noopener">' + esc(it.ex.title) + ' <small>' + esc(it.ex.source || "") +
+          (it.ex.date ? ', ' + esc(regMd(it.ex.date)) : "") + '</small></a>' : "") + '</div>').join("") + '</div>';
+    host.hidden = false;
+  })();
+  (function buildHistory() {
+    const host = document.getElementById("history");
+    const H = HISTORY;
+    if (!H || (!(H.idx || []).length && !(H.earn || []).length && !((H.fomc || {}).lines || []).length)) return;
+    const cell = s => s ? '<b>' + s.up + '%</b><small>' + esc(s.medT) + '</small>' : '<span class="dim">–</span>';
+    // 묶음마다 접는 칸. 넓은 화면은 펼치고 휴대폰은 접는다(표 세 개와 실적 표가 휴대폰에서 1,200px 넘었음).
+    const wide = window.innerWidth >= 700;
+    const fold = (t, body) => '<details class="his-d"' + (wide ? " open" : "") + '><summary class="his-h">' + t + '</summary>' + body + '</details>';
+    let h = '<h3>과거와 비교</h3><div class="vis-sub">' + esc(H.from || "2001") + '년 이후 Yahoo Finance 일별 시세로 센 결과입니다. 과거 흐름이며 앞으로도 같다는 뜻은 아닙니다.</div>';
+    if ((H.idx || []).length) {
+      h += fold('같은 국면, 같은 VIX 구간 뒤 흐름', '<div class="vis-sub">칸의 위 숫자는 그 기간 뒤 오른 때의 비율, 아래 숫자는 보통(가운데 값) 수익률입니다. 그날 종가에 샀다고 보고 셉니다.' +
+        (H.vixBand ? ' VIX 줄은 VIX가 지금처럼 ' + esc(H.vixBand) + '이었던 날입니다(미국 지수만).' : '') + '</div>' +
+        '<div class="his-grid">' + H.idx.map(x => '<table class="his-t"><thead><tr><th>' + esc(x.name) + '</th>' + x.rows.map(r => '<th>' + esc(r.t) + ' 뒤</th>').join("") + '</tr></thead><tbody>' +
+          '<tr><td>지금과 같은 ' + esc(x.word) + '</td>' + x.rows.map(r => '<td>' + cell(r.same) + '</td>').join("") + '</tr>' +
+          (x.vixOn ? '<tr><td>VIX ' + esc(H.vixBand) + '</td>' + x.rows.map(r => '<td>' + cell(r.vix) + '</td>').join("") + '</tr>' : "") +
+          '<tr class="all"><td>모든 날</td>' + x.rows.map(r => '<td>' + cell(r.all) + '</td>').join("") + '</tr></tbody></table>').join("") + '</div>');
+    }
+    const F = H.fomc || {};
+    if ((F.lines || []).length) h += fold('FOMC 발표 뒤', '<p class="his-p">' + F.lines.map(esc).join(" ") + '</p>' +
+      '<div class="vis-sub">미국 지수는 발표일(현지 14시 발표) 하루, 코스피는 발표 뒤 첫 거래일 등락입니다. 발표일은 연준 일정 페이지에서 모았고, 미국 장이 열리지 않은 날의 발표는 미국 지수에서 뺍니다.</div>');
+    if ((H.earn || []).length) {
+      h += fold('실적 발표 전후 이틀', '<div class="vis-sub">발표 전날 종가에서 발표 다음 날 종가까지의 등락입니다. 장 시작 전 발표와 마감 뒤 발표를 모두 담습니다. ' +
+        '발표일은 Nasdaq 이 주는 최근 4번부터 쌓아 갑니다. 줄을 누르면 그 종목 카드로 갑니다.</div>' +
+        '<table class="his-e"><thead><tr><th>종목</th><th>지난 발표</th><th>평균 폭</th><th>다음 발표</th></tr></thead><tbody>' +
+        H.earn.map(e => '<tr data-sym="' + esc(e.sym) + '"><td>' + esc(e.name) + '</td><td class="his-rx">' + (e.list || []).map(r => '<span class="' + (r.pct >= 0.05 ? "up" : r.pct <= -0.05 ? "down" : "") + '">' +
+          esc(regYm(r.d)) + ' ' + esc(pct1z(r.pct)) + '</span>').join("") + '</td><td>' + Number(e.avg).toFixed(1) + '%</td><td>' + (e.next ? esc(regMd(e.next)) : "–") + '</td></tr>').join("") + '</tbody></table>');
+    }
+    if (H.fail) h += '<div class="his-fail">' + esc(H.fail) + '</div>';
+    host.innerHTML = h;
+    host.hidden = false;
+    host.addEventListener("click", e => { const r = e.target.closest("tr[data-sym]"); if (r) { const i = idxOfSymbol(r.dataset.sym); if (i >= 0) goCard(i); } });
+  })();
+
   // ---- 구역 바로가기 ----------------------------------------------------------------------
   (function buildNav() {
     const nav = document.getElementById("jump-nav");
-    const links = [["overview", "한눈 요약"]];
+    const links = [];
+    if (!document.getElementById("regime").hidden) links.push(["regime", "시장 국면"]);
+    links.push(["overview", "한눈 요약"]);
     if (!document.getElementById("compare").hidden) links.push(["compare", "수익률 비교"]);
     if (!document.getElementById("visual").hidden) links.push(["visual", "그림"]);
+    if (!document.getElementById("issues").hidden) links.push(["issues", "요즘 이슈"]);
     if (!document.getElementById("indicators").hidden) links.push(["indicators", "관련 지표"]);
+    if (!document.getElementById("history").hidden) links.push(["history", "과거와 비교"]);
     if (!document.getElementById("holdings").hidden) links.push(["holdings", "내 보유"]);
     if (!document.getElementById("siglog").hidden) links.push(["siglog", "신호 기록"]);
     if (!document.getElementById("schedule").hidden) links.push(["schedule", "일정"]);
