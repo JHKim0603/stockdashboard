@@ -295,27 +295,12 @@
       "maxLevel": 3,
       "end": null
     },
-    "MSFT": {
-      "start": "2026-11-19",
-      "maxLevel": 1,
+    "BTC-KRW": {
+      "start": "2026-11-08",
+      "maxLevel": 2,
       "end": null
     },
-    "SPCX": {
-      "start": "2026-11-27",
-      "maxLevel": 3,
-      "end": null
-    },
-    "QLD": {
-      "start": "2026-11-06",
-      "maxLevel": 3,
-      "end": null
-    },
-    "^KS11": {
-      "start": "2026-11-06",
-      "maxLevel": 3,
-      "end": null
-    },
-    "PLTR": {
+    "005930.KS": {
       "start": "2026-11-06",
       "maxLevel": 3,
       "end": null
@@ -325,12 +310,17 @@
       "maxLevel": 1,
       "end": null
     },
+    "^GSPC": {
+      "start": "2026-11-20",
+      "maxLevel": 1,
+      "end": "2026-11-25"
+    },
     "SNDK": {
       "start": "2026-11-06",
       "maxLevel": 3,
       "end": null
     },
-    "GOOGL": {
+    "PLTR": {
       "start": "2026-11-06",
       "maxLevel": 3,
       "end": null
@@ -340,29 +330,39 @@
       "maxLevel": 2,
       "end": null
     },
-    "NVDA": {
-      "start": "2026-11-06",
-      "maxLevel": 3,
-      "end": null
-    },
-    "^GSPC": {
-      "start": "2026-11-20",
-      "maxLevel": 1,
-      "end": "2026-11-25"
-    },
-    "BTC-KRW": {
-      "start": "2026-11-08",
-      "maxLevel": 2,
-      "end": null
-    },
     "000660.KS": {
       "start": "2026-11-06",
       "maxLevel": 3,
       "end": null
     },
-    "005930.KS": {
+    "GOOGL": {
       "start": "2026-11-06",
       "maxLevel": 3,
+      "end": null
+    },
+    "QLD": {
+      "start": "2026-11-06",
+      "maxLevel": 3,
+      "end": null
+    },
+    "NVDA": {
+      "start": "2026-11-06",
+      "maxLevel": 3,
+      "end": null
+    },
+    "^KS11": {
+      "start": "2026-11-06",
+      "maxLevel": 3,
+      "end": null
+    },
+    "SPCX": {
+      "start": "2026-11-27",
+      "maxLevel": 3,
+      "end": null
+    },
+    "MSFT": {
+      "start": "2026-11-19",
+      "maxLevel": 1,
       "end": null
     }
   }
