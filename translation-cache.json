@@ -187,6 +187,10 @@
     "ko": "10월 13일에 21개 ETF가 Palantir(PLTR) Holdings에 추가되었습니다.",
     "seen": "2026-10-16"
   },
+  "220% Upside for Sandisk? Rosenblatt Thinks So, and Here’s How": {
+    "ko": "샌디스크의 상승 여력은 220%? Rosenblatt는 그렇게 생각하며 그 방법은 다음과 같습니다.",
+    "seen": "2026-12-02"
+  },
   "3 big reasons Micron and other chip stocks fell hard on Thursday": {
     "ko": "마이크론과 기타 칩 주가가 목요일에 크게 하락한 3가지 큰 이유",
     "seen": "2026-10-23"
@@ -1113,7 +1117,7 @@
   },
   "Analyst Reiterates Buy Rating for Nvidia Stock and Sets NVDA’s 12-month Price Target": {
     "ko": "분석가는 Nvidia 주식에 대한 매수 등급을 유지하고 NVDA의 12개월 목표 가격 설정",
-    "seen": "2026-12-01"
+    "seen": "2026-12-02"
   },
   "Analyst Warns Samsung, SK Hynix Stocks Face Crash": {
     "ko": "애널리스트, 삼성·SK하이닉스 주가 폭락 경고",
@@ -1441,7 +1445,7 @@
   },
   "Bloom Energy Rockets On Huge SpaceX AI Data Center Order": {
     "ko": "대규모 SpaceX AI 데이터 센터 주문으로 에너지 로켓 개화",
-    "seen": "2026-12-01"
+    "seen": "2026-12-02"
   },
   "Bloom Energy spikes late as SpaceX said to use company's systems at large Texas data center": {
     "ko": "SpaceX가 대규모 텍사스 데이터 센터에서 회사 시스템을 사용한다고 말하면서 Bloom Energy가 늦게 급등했습니다.",
@@ -2119,6 +2123,10 @@
     "ko": "극단적인 투기 단계",
     "seen": "2026-11-15"
   },
+  "Factbox-Major brokerages expect S&P 500 index to extend gains in 2027": {
+    "ko": "Factbox-주요 증권사들은 S&P 500 지수가 2027년에 상승세를 이어갈 것으로 예상합니다.",
+    "seen": "2026-12-02"
+  },
   "Factbox-Major brokerages see S&P 500 index extending gains in 2027": {
     "ko": "Factbox-주요 증권사들은 2027년 S&P 500 지수 상승폭을 확대할 것으로 보고 있습니다.",
     "seen": "2026-12-01"
@@ -2150,6 +2158,10 @@
   "Fed Blames High Stock Prices Partly on “Enthusiasm for Super Intelligence.” Microsoft Has More to Lose Than Nvidia": {
     "ko": "연준은 \"슈퍼 인텔리전스에 대한 열정\"에 부분적으로 높은 주가를 비난합니다. 마이크로소프트는 엔비디아보다 잃을 것이 더 많다",
     "seen": "2026-11-27"
+  },
+  "Fidelity OTC Portfolio Q3 2026 Commentary (FOCPX)": {
+    "ko": "Fidelity OTC 포트폴리오 2026년 3분기 해설(FOCPX)",
+    "seen": "2026-12-02"
   },
   "Financial Advisers Say Recent Market Swings Offer a Big Lesson": {
     "ko": "재무 자문가들은 최근 시장 변동이 큰 교훈을 제공한다고 말합니다.",
@@ -3798,6 +3810,10 @@
   "Memory Mania Has Micron Back Near $1,000": {
     "ko": "메모리 매니아의 Micron은 1,000달러 가까이 돌아왔습니다.",
     "seen": "2026-10-29"
+  },
+  "Memory Stocks Micron, SanDisk, and SK Hynix Are Falling in Pre-Market Today — Here’s Why": {
+    "ko": "메모리 주식 Micron, SanDisk 및 SK Hynix가 오늘 시장 전 하락세를 보이고 있습니다. 그 이유는 다음과 같습니다.",
+    "seen": "2026-12-02"
   },
   "Meta And Microsoft Reportedly Trim Anthropic Reliance as Internal AI Tools Take Center Stage": {
     "ko": "Meta와 Microsoft는 내부 AI 도구가 중심이 되면서 인류 의존도를 줄인 것으로 알려졌습니다.",
@@ -5828,9 +5844,13 @@
     "seen": "2026-11-25"
   },
   "Musk Will Give Every U.S. Child a SpaceX Share “Every Year.” That’s About $9 Billion a Year at Today’s Price": {
+    "fix": 1,
     "seen": "2026-11-28",
-    "ko": "머스크는 모든 미국 어린이에게 “매년” SpaceX 주식을 제공할 것입니다. 현재 가격으로 환산하면 연간 약 90억 달러에 달합니다.",
-    "fix": 1
+    "ko": "머스크는 모든 미국 어린이에게 “매년” SpaceX 주식을 제공할 것입니다. 현재 가격으로 환산하면 연간 약 90억 달러에 달합니다."
+  },
+  "Nasdaq 100 and S&P500: E-mini Futures Slip as Traders Await ADP Jobs Report": {
+    "ko": "Nasdaq 100 및 S&P500: 트레이더들이 ADP 채용 보고서를 기다리면서 E-mini 선물 하락",
+    "seen": "2026-12-02"
   },
   "Nasdaq 100 and S&P500: PCE Inflation Forecast Puts Fed Rate Outlook in Focus": {
     "ko": "Nasdaq 100 및 S&P500: PCE 인플레이션 예측으로 연준 금리 전망에 초점",
@@ -6308,6 +6328,10 @@
     "ko": "나스닥, 하루 만에 2조 5천억 달러 손실로 기록적인 폭락",
     "seen": "2026-11-06"
   },
+  "Nasdaq Surges Over 300 Points Amid AI Strength: Investor Sentiment Improves, But Greed Index Remains In": {
+    "ko": "나스닥은 AI의 힘으로 300포인트 이상 급등: 투자자 심리는 개선되지만 탐욕 지수는 여전히 남아 있음",
+    "seen": "2026-12-02"
+  },
   "Nasdaq today: Composite closes 12.57% below yearly high": {
     "ko": "오늘 나스닥: 종합지수는 연간 최고치보다 12.57% 낮은 수준으로 마감",
     "seen": "2026-11-29"
@@ -6502,7 +6526,7 @@
   },
   "NVDA Stock Alert: What to Know as Nvidia Places New Compliance Chief Under Jensen Huang": {
     "ko": "NVDA 주식 알림: Nvidia가 Jensen Huang에 새로운 규정 준수 책임자를 임명함에 따라 알아야 할 사항",
-    "seen": "2026-12-01"
+    "seen": "2026-12-02"
   },
   "NVDA Stock Alert: Why Baird Just Slashed Its Nvidia Price Target from $500 to $200": {
     "ko": "NVDA 주식 알림: Baird가 Nvidia 목표 가격을 500달러에서 200달러로 대폭 낮춘 이유",
@@ -6791,6 +6815,10 @@
   "Nvidia (NVDA) Stock Fair Value Falls After Analysts Reassess Leadership And Regulatory Risks": {
     "ko": "분석가들이 리더십과 규제 위험을 재평가한 후 엔비디아(NVDA) 주식 공정 가치가 하락",
     "seen": "2026-11-27"
+  },
+  "Nvidia (NVDA) Stock Fell Again — and It's Fallen by 34% Over the Past 3 Months. Is It Finally a Bargain?": {
+    "ko": "엔비디아(NVDA) 주가가 다시 하락했으며 지난 3개월 동안 34% 하락했습니다. 드디어 특가인가요?",
+    "seen": "2026-12-02"
   },
   "NVIDIA (NVDA) Stock Forecast: SEC Probe, CEO Uncertainty and Key Levels to Watch": {
     "ko": "NVIDIA(NVDA) 주식 예측: SEC 조사, CEO 불확실성 및 주목해야 할 주요 수준",
@@ -9840,6 +9868,10 @@
     "ko": "Sandisk: 더 풍부한 가치 평가로 균형을 이루는 훌륭한 장기 거래 보장(업그레이드)(SNDK)",
     "seen": "2026-10-03"
   },
+  "Sandisk: Long-Term Supply Deals Cushion The 2027 NAND Glut, HBF Adds Upside (NASDAQ:SNDK)": {
+    "ko": "Sandisk: 장기 공급 거래 쿠션 2027년 NAND 과잉, HBF 추가 상승 (NASDAQ:SNDK)",
+    "seen": "2026-12-02"
+  },
   "Sandisk: Priced For The AI Apocalypse (NASDAQ:SNDK)": {
     "ko": "Sandisk: AI 종말에 대한 가격(NASDAQ:SNDK)",
     "seen": "2026-11-04"
@@ -10119,6 +10151,10 @@
   "South Korea’s KOSPI stock index falls below 5,000 points — Korea Herald": {
     "ko": "한국 코스피 지수가 5,000포인트 아래로 떨어졌다 — 코리아헤럴드",
     "seen": "2026-11-17"
+  },
+  "South Korea’s stock index rises 1.22% — Korea Herald": {
+    "ko": "한국 주가지수 1.22% 상승 - 코리아헤럴드",
+    "seen": "2026-12-02"
   },
   "Sovereign AI Deal Might Change The Case For Investing In Palantir (PLTR)": {
     "ko": "소버린 AI 거래로 Palantir(PLTR) 투자 사례가 바뀔 수 있음",
@@ -10919,6 +10955,10 @@
   "The Stock Market Will Make a Big Move in the Next 6 Months if History Repeats Itself": {
     "ko": "역사가 반복된다면 주식시장은 향후 6개월 안에 큰 움직임을 보일 것이다",
     "seen": "2026-11-03"
+  },
+  "The Stock Picker Who Wanted Most People in Index Funds": {
+    "ko": "인덱스 펀드에 가장 많은 사람을 투자하기를 원하는 주식 선택자",
+    "seen": "2026-12-02"
   },
   "The Top 15 Stocks in the S&P 500 Are Now 47% of the Value. In 2000 Bubble, It Was 27%": {
     "ko": "S&P 500의 상위 15개 주식은 이제 가치의 47%를 차지합니다. 2000년 버블 당시에는 27%였습니다.",
@@ -11792,6 +11832,10 @@
     "ko": "화요일 Sandisk 주식에 무슨 일이 일어나고 있나요?",
     "seen": "2026-12-02"
   },
+  "What's Going On With Sandisk Stock Wednesday?": {
+    "ko": "수요일 Sandisk 주식에 무슨 일이 일어나고 있나요?",
+    "seen": "2026-12-02"
+  },
   "What’s Going To Happen With Micron Stock Soon?": {
     "ko": "곧 마이크론 주식에 무슨 일이 일어날까요?",
     "seen": "2026-10-08"
@@ -11955,6 +11999,10 @@
   "Why Is Micron Technology (MU) Betting More On AI Memory Than Smartphones?": {
     "ko": "마이크론 테크놀로지(MU)가 스마트폰보다 AI 메모리에 더 많이 투자하는 이유는 무엇입니까?",
     "seen": "2026-10-20"
+  },
+  "Why Is Micron Technology Stock Falling Wednesday?": {
+    "ko": "마이크론 테크놀로지 주식이 수요일에 하락하는 이유는 무엇입니까?",
+    "seen": "2026-12-02"
   },
   "Why Is Micron Technology Stock Rising Today?": {
     "ko": "오늘 마이크론 테크놀로지 주식이 상승하는 이유는 무엇입니까?",
@@ -12143,6 +12191,10 @@
   "Why Nvidia stock is down over 4% on Thursday?": {
     "ko": "Nvidia 주식이 목요일에 4% 이상 하락한 이유는 무엇입니까?",
     "seen": "2026-10-23"
+  },
+  "Why Nvidia Stock Is Falling After Huang’s Congress Appearance": {
+    "ko": "황의 의회 출석 후 Nvidia 주식이 하락하는 이유",
+    "seen": "2026-12-02"
   },
   "Why Nvidia Stock Is Falling Again": {
     "ko": "Nvidia 주식이 다시 하락하는 이유",
