@@ -3203,6 +3203,10 @@
     "ko": "중국 메모리 경쟁이 마이크론 주식(MU)에 대한 투자 사례를 바꾸고 있습니까?",
     "seen": "2026-10-16"
   },
+  "Is Gemini Neon Behind Alphabet's (NASDAQ:GOOGL) Sharp Share Gain?": {
+    "ko": "Gemini Neon은 Alphabet(NASDAQ:GOOGL)의 급격한 주가 상승 뒤에 있습니까?",
+    "seen": "2026-12-02"
+  },
   "Is Google Losing Search Momentum To AI? Analysts Weigh In As Management Blames Currency Headwinds, FIFA World Cup": {
     "ko": "Google은 AI에 대한 검색 모멘텀을 잃고 있습니까? 분석가들은 경영진이 FIFA 월드컵의 통화 역풍을 비난함에 따라 무게를 두고 있습니다.",
     "seen": "2026-10-29"
@@ -4635,6 +4639,10 @@
     "ko": "마이크론 기술: 정점은 아니지만 적어도 아직은 아님(NASDAQ:MU)",
     "seen": "2026-10-07"
   },
+  "Micron Technology’s $35.16 Billion Buyback Takes Effect Dec. 9: Is MU Stock Worth Buying Ahead?": {
+    "ko": "Micron Technology의 351억 6천만 달러 규모의 자사주 매입이 12월 9일부터 발효됩니다. MU 주식을 미리 매수할 가치가 있나요?",
+    "seen": "2026-12-02"
+  },
   "Micron Technology(MU.US) Officer Sells US$25.69 Million in Common Stock": {
     "ko": "Micron Technology(MU.US) 임원, 보통주 2,569만 달러 매각",
     "seen": "2026-10-21"
@@ -4730,6 +4738,10 @@
   "Micron: The Market Still Doesn’t Get It (NASDAQ:MU)": {
     "ko": "마이크론: 시장은 여전히 이해하지 못하고 있습니다(NASDAQ:MU)",
     "seen": "2026-10-07"
+  },
+  "Micron: The Memory Boom Is Worth Much More Than This Price (NASDAQ:MU)": {
+    "ko": "마이크론: 메모리 붐은 이 가격보다 훨씬 더 가치가 있습니다(NASDAQ:MU)",
+    "seen": "2026-12-02"
   },
   "Micron: The Memory Cycle Won't Last Forever (NASDAQ:MU)": {
     "ko": "마이크론: 메모리 사이클은 영원히 지속되지 않을 것입니다(NASDAQ:MU)",
@@ -5178,6 +5190,10 @@
   "Microsoft Just Unveiled a Brand-New AI Chip. Could It Be the \"Nvidia Killer\" Everyone's Been Looking For?": {
     "ko": "마이크로소프트가 새로운 AI 칩을 공개했습니다. 모두가 찾고 있던 \"Nvidia Killer\"가 될 수 있을까요?",
     "seen": "2026-10-15"
+  },
+  "Microsoft Layoffs 2026: 60,000 Eligible, MSFT Stock": {
+    "ko": "2026년 Microsoft 정리해고: 60,000명 적격, MSFT 주식",
+    "seen": "2026-12-02"
   },
   "Microsoft MSFT Stock Drops From Highs on Excel Challenge Following Anthropic Workplace Software Announcement": {
     "ko": "Microsoft MSFT 주식은 Anthropic Workplace 소프트웨어 발표 이후 Excel 챌린지에서 최고치에서 하락했습니다.",
@@ -5844,9 +5860,9 @@
     "seen": "2026-11-25"
   },
   "Musk Will Give Every U.S. Child a SpaceX Share “Every Year.” That’s About $9 Billion a Year at Today’s Price": {
-    "fix": 1,
     "seen": "2026-11-28",
-    "ko": "머스크는 모든 미국 어린이에게 “매년” SpaceX 주식을 제공할 것입니다. 현재 가격으로 환산하면 연간 약 90억 달러에 달합니다."
+    "ko": "머스크는 모든 미국 어린이에게 “매년” SpaceX 주식을 제공할 것입니다. 현재 가격으로 환산하면 연간 약 90억 달러에 달합니다.",
+    "fix": 1
   },
   "Nasdaq 100 and S&P500: E-mini Futures Slip as Traders Await ADP Jobs Report": {
     "ko": "Nasdaq 100 및 S&P500: 트레이더들이 ADP 채용 보고서를 기다리면서 E-mini 선물 하락",
@@ -5927,6 +5943,10 @@
   "NASDAQ Composite (^IXIC) Seasonal Returns Chart": {
     "ko": "NASDAQ 종합(^IXIC) 계절별 수익률 차트",
     "seen": "2026-10-30"
+  },
+  "NASDAQ Composite (IXIC) Today: Live Chart & Performance": {
+    "ko": "NASDAQ Composite (IXIC) 오늘: 라이브 차트 및 실적",
+    "seen": "2026-12-02"
   },
   "Nasdaq Composite 23,586: Erases Most of a 4.6% Intraday Drop": {
     "ko": "Nasdaq Composite 23,586: 장중 4.6% 하락의 대부분을 지움",
@@ -7200,6 +7220,10 @@
     "ko": "엔비디아 주가는 시간외 1.64% 하락",
     "seen": "2026-10-30"
   },
+  "Nvidia Shares Fall After Report of DOJ Subpoenas as Lawmakers Prepare Wider Chip Export Investigation": {
+    "ko": "국회의원들이 광범위한 칩 수출 조사를 준비함에 따라 엔비디아 주가는 법무부 소환장 보고 후 하락",
+    "seen": "2026-12-02"
+  },
   "NVIDIA Shares Jump 3.13% in Premarket Trading": {
     "ko": "NVIDIA 주가는 프리마켓 거래에서 3.13% 상승",
     "seen": "2026-11-18"
@@ -7564,6 +7588,10 @@
     "ko": "Nvidia의 위기로 인해 경쟁 주식이 상승했습니다.",
     "seen": "2026-11-19"
   },
+  "Nvidia's deals with Israel, Qatar for GPUs signals wider adoption: Wedbush (NVDA:NASDAQ)": {
+    "ko": "Nvidia와 이스라엘, 카타르와의 GPU 거래 계약은 GPU 채택 확대 신호: Wedbush(NVDA:NASDAQ)",
+    "seen": "2026-12-02"
+  },
   "Nvidia's Huang tries to project 'business as usual' in return to office after affair revelation": {
     "ko": "Nvidia의 Huang은 불륜 폭로 후 사무실에 복귀하여 '평상시와 같은 비즈니스'를 계획하려고 합니다.",
     "seen": "2026-11-11"
@@ -7659,6 +7687,10 @@
   "One Number That Makes Palantir A Buy": {
     "ko": "Palantir를 구매하게 만드는 하나의 숫자",
     "seen": "2026-11-20"
+  },
+  "One S&P 500 Stock Dominated 2026 — And It's Not Sandisk Or Micron": {
+    "ko": "S&P 500 주식 하나가 2026년을 지배했습니다 — 그리고 그것은 Sandisk나 Micron이 아닙니다",
+    "seen": "2026-12-02"
   },
   "Only 2 Novembers Since 1950 Have Started Worse for the S&P 500 Than This One. Here's What Followed the Other Weak Starts.": {
     "ko": "1950년 이후 11월 2일만이 S&P 500의 상황이 올해보다 악화되기 시작했습니다. 다른 약한 시작에 따른 결과는 다음과 같습니다.",
@@ -10212,6 +10244,14 @@
     "ko": "Elon Musk가 이끄는 회사가 Nvidia 칩 구매를 위해 400억 달러를 모색함에 따라 SpaceX 주식은 영업 시간 이후 하락합니다.",
     "seen": "2026-10-07"
   },
+  "SpaceX Stock Falls as Ukraine Groups Challenge Musk's Starlink Deal With the FCC": {
+    "ko": "우크라이나 그룹이 FCC와 머스크의 스타링크 거래에 도전하면서 SpaceX 주가 하락",
+    "seen": "2026-12-02"
+  },
+  "SpaceX Stock Premarket Today: SPCX Slips As FCC Petition Targets Spectrum Deal": {
+    "ko": "오늘 SpaceX 주식 프리마켓: FCC 청원이 스펙트럼 거래를 목표로 함에 따라 SPCX 하락",
+    "seen": "2026-12-02"
+  },
   "SpaceX Stock Rises: Baron Sees AI Opportunity, Moffett Challenges Wireless Narrative": {
     "ko": "SpaceX 주가 상승: Baron은 AI 기회를 보고 Moffett는 무선 내러티브에 도전합니다.",
     "seen": "2026-11-28"
@@ -10288,9 +10328,17 @@
     "ko": "S&P 500 선물 상위 7,300위로 주식 선물이 추수감사절 밤에 찢어졌습니다.",
     "seen": "2026-11-27"
   },
+  "Stock Futures Turn Mixed As AI Stocks Retreat — MU, MRVL, NVDA, AMD In Focus": {
+    "ko": "AI 주식이 후퇴함에 따라 주식 선물이 혼합됨 — MU, MRVL, NVDA, AMD 집중",
+    "seen": "2026-12-02"
+  },
   "Stock Index Futures Rally Boosts SanDisk (SNDK) Shares by 11.48% on November 27, 2026": {
     "ko": "주가지수 선물 랠리로 인해 2026년 11월 27일 SanDisk(SNDK) 주가가 11.48% 상승했습니다.",
     "seen": "2026-11-27"
+  },
+  "Stock Index Predictions: Forecasts & Outlook for 2026-2027": {
+    "ko": "주가지수 예측: 2026-2027년 예측 및 전망",
+    "seen": "2026-12-02"
   },
   "Stock Indexes Settle Mostly Lower as Chipmakers Slide": {
     "ko": "주가 지수는 칩 제조업체의 하락으로 대부분 하락세를 보임",
@@ -10315,6 +10363,10 @@
   "Stock Market Guides Nasdaq, S&P 500 To New Highs, But This Sector Gets A Bloody Nose": {
     "ko": "주식 시장은 Nasdaq, S&P 500을 새로운 최고점으로 안내했지만 이 부문은 피를 흘리게 됩니다",
     "seen": "2026-10-07"
+  },
+  "Stock Market Indices Today: Live Charts & Performance": {
+    "ko": "오늘의 주식 시장 지수: 라이브 차트 및 성과",
+    "seen": "2026-12-02"
   },
   "Stock Market Midday, Nov. 25: Nasdaq Plunges 4% as AI Sell-Off Deepens and Inflation Remains Stubborn": {
     "ko": "11월 25일 정오: AI 매도세가 심화되고 인플레이션이 여전히 완고해지면서 나스닥은 4% 급락",
@@ -10675,6 +10727,10 @@
   "Tech Stocks See Worst Day Since June, Pressuring Broader Market": {
     "ko": "기술 주식은 6월 이후 최악의 날을 맞이하여 더 넓은 시장을 압박하고 있습니다.",
     "seen": "2026-10-31"
+  },
+  "Tesla and SpaceX Are Reportedly in Merger Talks. Here's Which Stock I'd Rather Own Ahead of a Deal.": {
+    "ko": "Tesla와 SpaceX가 합병 협상을 진행 중인 것으로 알려졌습니다. 거래에 앞서 내가 보유하고 싶은 주식은 다음과 같습니다.",
+    "seen": "2026-12-02"
   },
   "Tesla And SpaceX Merger: Makes Perfect Sense (NASDAQ:TSLA)": {
     "ko": "Tesla와 SpaceX 합병: 완벽한 이해(NASDAQ:TSLA)",
@@ -12030,6 +12086,10 @@
   },
   "Why Is Nvidia (NVDA) Stock Up Today? SpaceX Partnership and Kyber Galaxy Explained": {
     "ko": "오늘 Nvidia(NVDA) 주식이 상승하는 이유는 무엇입니까? SpaceX 파트너십과 Kyber Galaxy 설명",
+    "seen": "2026-12-02"
+  },
+  "Why Is NVIDIA Stock Falling Wednesday?": {
+    "ko": "NVIDIA 주식이 수요일에 하락하는 이유는 무엇입니까?",
     "seen": "2026-12-02"
   },
   "Why Is NVIDIA Stock Gaining Thursday?": {
