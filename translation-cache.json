@@ -123,10 +123,6 @@
     "ko": "$S&P 500 지수 (.SPX.US)$",
     "seen": "2026-10-20"
   },
-  "$S&P 500 Index (.SPX.US)$ 0DTE Vertical spread.": {
-    "ko": "$S&P 500 지수 (.SPX.US)$ 0DTE 수직 스프레드.",
-    "seen": "2026-10-02"
-  },
   "$S&P 500 Index (.SPX.US)$ Sold too early again, as usual[Disappointment]": {
     "ko": "$S&P 500 Index (.SPX.US)$ 평소처럼 너무 일찍 매도되었습니다.[실망]",
     "seen": "2026-10-17"
@@ -198,10 +194,6 @@
   "3 Magnificent AI Chip Stocks That Could Help Set You Up for Life": {
     "ko": "당신의 인생을 준비하는 데 도움이 될 수 있는 3가지 훌륭한 AI 칩 주식",
     "seen": "2026-10-24"
-  },
-  "3 Reasons Investors Love Nvidia (NVDA)": {
-    "ko": "투자자들이 Nvidia(NVDA)를 좋아하는 3가지 이유",
-    "seen": "2026-10-02"
   },
   "3 Reasons to Buy Alphabet Stock Right Now": {
     "ko": "지금 당장 알파벳 주식을 구매해야 하는 3가지 이유",
@@ -398,10 +390,6 @@
   "After a grant of 395 stock units, a Sandisk (SNDK) director reported holding 5,309 shares directly.": {
     "ko": "395주를 부여받은 후 Sandisk(SNDK) 이사는 5,309주를 직접 보유하고 있다고 보고했습니다.",
     "seen": "2026-11-20"
-  },
-  "After a stock award, Palantir (PLTR) CFO David A. Glazer holds 468,150 shares directly.": {
-    "ko": "주식 상장 후 Palantir(PLTR) CFO David A. Glazer는 468,150주를 직접 보유하고 있습니다.",
-    "seen": "2026-10-02"
   },
   "After an 8-for-1 split, 12,554 shares were withheld from Sandisk (SNDK) CEO Goeckeler to cover taxes on vesting.": {
     "ko": "8대 1 분할 후 베스팅에 대한 세금을 충당하기 위해 Sandisk(SNDK) CEO Goeckeler로부터 12,554주가 원천징수되었습니다.",
@@ -937,7 +925,7 @@
   },
   "Alphabet: If The AI Trade Cracks, You Still Own Search, YouTube, And Cloud (NASDAQ:GOOG)": {
     "ko": "알파벳: AI 거래가 실패하더라도 여전히 검색, YouTube 및 클라우드를 소유하고 있습니다(NASDAQ:GOOG)",
-    "seen": "2026-12-01"
+    "seen": "2026-12-02"
   },
   "Alphabet: Meta Wins In Ads, But Google's AI Cloud Is More Profitable": {
     "ko": "Alphabet: 광고에서는 Meta가 승리하지만 Google의 AI Cloud가 더 수익성이 높습니다",
@@ -1535,6 +1523,10 @@
     "ko": "Microsoft 보안 점검이 MSFT에 더 많은 압력을 가할 수 있습니까?",
     "seen": "2026-11-26"
   },
+  "Can Microsoft Stock Hit $680?": {
+    "ko": "Microsoft 주식이 680달러에 도달할 수 있습니까?",
+    "seen": "2026-12-02"
+  },
   "Can Microsoft Stock Sustain Margins as AI Data Center Spending Climbs?": {
     "ko": "AI 데이터 센터 지출이 증가함에 따라 Microsoft 주식이 마진을 유지할 수 있습니까?",
     "seen": "2026-11-28"
@@ -1645,7 +1637,7 @@
   },
   "China Is Claiming More of the Memory Market. What That Means for Micron Stock.": {
     "ko": "중국, 메모리 시장 더 많이 점유하고 있다. Micron 주식에 대한 의미",
-    "seen": "2026-12-01"
+    "seen": "2026-12-02"
   },
   "China's Competitive Threat To Micron Called 'Paper Tiger'": {
     "ko": "마이크론에 대한 중국의 경쟁 위협은 '종이 호랑이'",
@@ -1947,6 +1939,10 @@
     "ko": "지속적인 성장으로 Microsoft Corporation(MSFT)의 투자 논제 강화",
     "seen": "2026-10-24"
   },
+  "E-mini S&P 500 futures rebound 1% as JOLTS openings top 7.7M.": {
+    "ko": "E-mini S&P 500 선물은 JOLTS 시가가 770만 달러를 돌파하면서 1% 반등했습니다.",
+    "seen": "2026-12-02"
+  },
   "E-mini S&P 500 futures rebound 7% from November 20 lows.": {
     "ko": "E-mini S&P 500 선물은 11월 20일 저점에서 7% 반등했습니다.",
     "seen": "2026-12-01"
@@ -2094,10 +2090,6 @@
   "Evercore raises Alphabet estimates on potential TPU hardware sales (GOOG:NASDAQ)": {
     "ko": "Evercore, 잠재적인 TPU 하드웨어 판매에 대한 Alphabet 추정치를 높였습니다(GOOG:NASDAQ)",
     "seen": "2026-10-17"
-  },
-  "Everyone in AI Is Quietly Copying Palantir's Playbook": {
-    "ko": "AI의 모든 사람들이 Palantir의 플레이북을 조용히 복사하고 있습니다.",
-    "seen": "2026-10-02"
   },
   "Everyone Is Talking About $NVDA's Stock Price. I'm More Interested in What the Market Is Worried About.": {
     "ko": "모두가 $NVDA의 주가에 대해 이야기하고 있습니다. 나는 시장이 무엇을 걱정하는지에 더 관심이 있다.",
@@ -2255,6 +2247,10 @@
     "ko": "FY27 1분기 - 보도 자료",
     "seen": "2026-11-04"
   },
+  "Gary Black Says Tesla Should Buy SpaceX, Not The Other Way Around: ‘Only Deal That Makes Sense Mathematically’": {
+    "ko": "게리 블랙(Gary Black)은 테슬라가 SpaceX를 구매해야 하며 그 반대가 아니라 '수학적으로 이해가 되는 유일한 거래'라고 말합니다.",
+    "seen": "2026-12-02"
+  },
   "Gene Munster Admits Focusing On AI Fundamentals Was A Mistake, But Believes Investors Buying NVDA Stock Now Could Be Rewarded": {
     "ko": "Gene Munster는 AI 기초에 초점을 맞춘 것이 실수였다고 인정하지만 이제 NVDA 주식을 구매하는 투자자가 보상을 받을 수 있다고 믿습니다.",
     "seen": "2026-11-28"
@@ -2363,10 +2359,6 @@
     "ko": "GOOGL은 3분기 수익 이후 13% 하락: 주식을 매수, 매도 또는 보유하시겠습니까?",
     "seen": "2026-10-31"
   },
-  "GOOGL Stock Dips Premarket After Breakout Week: Analyst Says Google Developing Next-Gen AI Chip With MediaTek": {
-    "ko": "GOOGL 주가는 브레이크아웃 주간 이후 시판 전 하락: 애널리스트는 Google이 MediaTek을 통해 차세대 AI 칩을 개발하고 있다고 말합니다.",
-    "seen": "2026-10-02"
-  },
   "GOOGL Stock Inches Higher On Buzz Around OpenAI Eying TPUs": {
     "ko": "OpenAI Eying TPU 주변의 버즈로 GOOGL 주가가 더 높아졌습니다.",
     "seen": "2026-10-28"
@@ -2377,7 +2369,7 @@
   },
   "GOOGL Stock News: AI Rally Lifts Alphabet as Capex Spending Concerns Remain": {
     "ko": "GOOGL 주식 뉴스: AI Rally, Capex 지출 우려가 남아 있는 가운데 알파벳 상승",
-    "seen": "2026-12-01"
+    "seen": "2026-12-02"
   },
   "GOOGL Stock Price Today (NASDAQ: GOOGL) — Live Chart & Levels": {
     "ko": "오늘의 Google 주가(NASDAQ: GOOGL) — 라이브 차트 및 레벨",
@@ -2390,10 +2382,6 @@
   "GOOGL Stock Recovers but Faces $300 as Google Commits $10 Billion to Anthropic": {
     "ko": "Google이 Anthropic에 100억 달러를 투자함에 따라 GOOGL 주가는 회복되었지만 300달러에 직면했습니다.",
     "seen": "2026-11-13"
-  },
-  "GOOGL Stock Rises After Gemini 4 Argon Launch, But JPMorgan Says Google Must Reclaim AI Leadership": {
-    "ko": "Gemini 4 Argon 출시 후 GOOGL 주식은 상승했지만 JPMorgan은 Google이 AI 리더십을 되찾아야한다고 말합니다.",
-    "seen": "2026-10-02"
   },
   "GOOGL Stock Slumps 11% After-Hours: Alphabet’s Surge in AI Spending Pressures Third-Quarter Profits And Cash Flows": {
     "ko": "GOOGL 주가 시간 외 11% 하락: 알파벳의 AI 지출 급증으로 3분기 이익 및 현금 흐름 압박",
@@ -2421,7 +2409,7 @@
   },
   "GOOGL: Alphabet Stock Soars 7.4% as Wall Street Bets the AI Selloff Is Over": {
     "ko": "GOOGL: 월스트리트가 AI 매각이 끝났다고 판단함에 따라 알파벳 주가는 7.4% 급등",
-    "seen": "2026-12-01"
+    "seen": "2026-12-02"
   },
   "Google (Alphabet) Stock Falls to $285.36 on AI Spending Fears; Holding $272 Keeps the $320 Upside Target Alive": {
     "ko": "Google(알파벳) 주가는 AI 지출 우려로 285.36달러로 하락; $272를 보유하면 $320의 상승 목표가 유지됩니다.",
@@ -2509,7 +2497,7 @@
   },
   "Google Stock (GOOGL) Rises 7.3% as AI Stocks Rebound (Nov 30)": {
     "ko": "AI 주식 반등으로 구글 주식(GOOGL) 7.3% 상승(11월 30일)",
-    "seen": "2026-12-01"
+    "seen": "2026-12-02"
   },
   "Google Stock Eyes $400 as Alphabet Bets $15B on Malaysia AI Boom": {
     "ko": "Google 주식, 알파벳이 말레이시아 AI 붐에 150억 달러 베팅함에 따라 400달러 전망",
@@ -2683,10 +2671,6 @@
     "ko": "역사에 따르면 12월에는 Vanguard S&P 500 ETF가 탄생할 것이라고 합니다.",
     "seen": "2026-12-01"
   },
-  "Here’s who’s joining the S&P 500 in the index’s latest shakeup": {
-    "ko": "이번 지수 개편에서 S&P 500에 합류한 인물은 다음과 같습니다.",
-    "seen": "2026-10-02"
-  },
   "Here's Why I Bought Nvidia While The Market Cried In Fear (Rating Upgrade) (NASDAQ:NVDA)": {
     "ko": "시장이 두려움에 떨고 있는 동안 내가 Nvidia를 구입한 이유는 다음과 같습니다(등급 업그레이드)(NASDAQ:NVDA)",
     "seen": "2026-11-07"
@@ -2694,10 +2678,6 @@
   "Here's Why I'm Still Investing in the S&P 500, Even if a Bear Market Is Coming": {
     "ko": "약세장이 다가오고 있음에도 불구하고 내가 여전히 S&P 500에 투자하는 이유는 다음과 같습니다.",
     "seen": "2026-11-08"
-  },
-  "Here’s Why Investors Keep Buying Nvidia (NVDA)": {
-    "ko": "투자자들이 Nvidia(NVDA)를 계속 구매하는 이유는 다음과 같습니다.",
-    "seen": "2026-10-02"
   },
   "Here's Why Micron (MU) Fell More Than Broader Market": {
     "ko": "마이크론(MU)이 더 넓은 시장보다 더 하락한 이유는 다음과 같습니다.",
@@ -2766,6 +2746,10 @@
   "How AI Factory Expansion Will Impact NVIDIA (NVDA) Investors": {
     "ko": "AI 공장 확장이 NVIDIA(NVDA) 투자자에게 미치는 영향",
     "seen": "2026-10-30"
+  },
+  "How AI Storage Demand Will Impact Sandisk Stock Investors": {
+    "ko": "AI 스토리지 수요가 Sandisk 주식 투자자에게 미치는 영향",
+    "seen": "2026-12-02"
   },
   "How Are Dow, S&P 500, Nasdaq Futures Trading After META, TSLA Earnings?": {
     "ko": "META, TSLA 수익 이후 다우, S&P 500, 나스닥 선물 거래는 어떻게 되나요?",
@@ -2850,10 +2834,6 @@
   "How major US stock indexes fared Monday 11/2/2026": {
     "ko": "2026년 11월 2일 월요일 미국 주요 주가 지수의 흐름",
     "seen": "2026-11-03"
-  },
-  "How major US stock indexes fared Thursday 10/1/2026": {
-    "ko": "2026년 10월 1일 목요일 미국 주요 주가 지수의 흐름",
-    "seen": "2026-10-02"
   },
   "How major US stock indexes fared Thursday 10/15/2026": {
     "ko": "2026년 10월 15일 목요일 미국 주요 주가 지수의 흐름",
@@ -3067,10 +3047,6 @@
     "ko": "Palantir 주식이 비싸 보인다면 이 글을 읽어보세요",
     "seen": "2026-10-14"
   },
-  "If The S&P 500 Doesn’t Hit 10,000, This ETF Is Going To Zero": {
-    "ko": "S&P 500이 10,000에 도달하지 못하면 이 ETF는 0이 됩니다.",
-    "seen": "2026-10-02"
-  },
   "If the Tech Stock Sell-Off Turns Into a Bear Market, History Says This Investing Strategy Has Never Failed": {
     "ko": "기술주 매도세가 약세장으로 바뀌면 역사는 이 투자 전략이 결코 실패한 적이 없다고 말합니다.",
     "seen": "2026-11-11"
@@ -3194,10 +3170,6 @@
   "Is Alphabet Stock a Buy After Its Post-Earnings Drop?": {
     "ko": "알파벳 주식은 실적 하락 후 매수인가?",
     "seen": "2026-10-30"
-  },
-  "Is Alphabet's Argon AI Model Benchmaxxed? Probably, But The Stock Remains A Buy (GOOG)": {
-    "ko": "Is Alphabet's Argon AI Model Benchmaxxed? Probably, But The Stock Remains A Buy (GOOG)",
-    "seen": "2026-10-02"
   },
   "Is Amaero (ASX:3DA) Still Undervalued After Joining The NASDAQ Composite?": {
     "ko": "Amaero (ASX:3DA)는 NASDAQ Composite에 합류한 후에도 여전히 저평가되어 있습니까?",
@@ -3677,11 +3649,11 @@
   },
   "Kospi Rises Around 1%; Momentum Slows Following BOK Rate Hike": {
     "ko": "코스피 1%대 상승; 한은 금리 인상으로 모멘텀 둔화",
-    "seen": "2026-12-01"
+    "seen": "2026-12-02"
   },
   "KOSPI rises over 2% on foreign buying as KOSDAQ also gains": {
     "ko": "코스닥도 상승세, 외국인 매수세에 코스피 2% 넘게 상승",
-    "seen": "2026-12-01"
+    "seen": "2026-12-02"
   },
   "Kospi slump curbs Korea consumption as reverse wealth effect deepens": {
     "ko": "코스피 부진, 역부의 효과 심화로 한국 소비 위축",
@@ -3717,7 +3689,7 @@
   },
   "KOSPI, KOSDAQ Surge on Foreign Buying": {
     "ko": "코스피·코스닥 외국인 매수 급증",
-    "seen": "2026-12-01"
+    "seen": "2026-12-02"
   },
   "Lam Research, Micron Tech among market cap stock movers on Friday": {
     "ko": "금요일 시가총액 변동자 중 Lam Research, Micron Tech",
@@ -3807,10 +3779,6 @@
     "ko": "S&P 500이 플레이북을 찢어버리면서 시장 타이머가 교육을 받습니다.",
     "seen": "2026-11-24"
   },
-  "Markets & Stocks - Micron Technology (Nasdaq:MU) Stock Quote": {
-    "ko": "시장 및 주식 - Micron Technology (Nasdaq:MU) 주식 시세",
-    "seen": "2026-10-02"
-  },
   "Markets at a Glance - Nasdaq Composite index fell 2.6% on Thursday": {
     "ko": "시장 요약 - 나스닥 종합지수는 목요일에 2.6% 하락했습니다.",
     "seen": "2026-10-23"
@@ -3854,10 +3822,6 @@
   "Michael Burry Just Made a Big Move in NVDA Before Its 31% Rally": {
     "ko": "Michael Burry는 31% 랠리를 보이기 전에 NVDA에서 큰 움직임을 보였습니다.",
     "seen": "2026-11-24"
-  },
-  "Michael Burry likens Nvidia's AI boom to 1960s computer leasing bubble (NVDA:NASDAQ)": {
-    "ko": "Michael Burry는 Nvidia의 AI 붐을 1960년대 컴퓨터 임대 거품에 비유합니다(NVDA:NASDAQ).",
-    "seen": "2026-10-02"
   },
   "Michael Burry Loads Up on 3 Chinese Stocks; Sticks to Nvidia Bearish Bet": {
     "ko": "Michael Burry, 중국 주식 3개 편입; Nvidia Bearish Bet을 고수합니다.",
@@ -3947,9 +3911,9 @@
     "ko": "350억 달러 규모의 환매 기간이 다가옴에 따라 Micron(MU) 주식은 2.14% 상승",
     "seen": "2026-12-01"
   },
-  "Micron (MU) Stock Jumps As Record AI Memory Profits Reset Expectations": {
-    "ko": "기록적인 AI 메모리 이익이 기대치를 재설정함에 따라 마이크론(MU) 주가가 급등했습니다.",
-    "seen": "2026-10-02"
+  "Micron (MU) Stock Gets Fair Value Trim As Analysts Split On AI Memory Demand": {
+    "ko": "분석가들이 AI 메모리 수요를 분할함에 따라 마이크론(MU) 주식의 공정 가치가 조정되었습니다.",
+    "seen": "2026-12-02"
   },
   "Micron (MU) Stock Looks Fully Valued After A Critical Minerals Deal": {
     "ko": "Micron (MU) 주식은 중요한 광물 거래 후 완전히 가치가 높아 보입니다.",
@@ -4005,7 +3969,7 @@
   },
   "Micron (NASDAQ: MU) stock rises as AI memory demand strengthens growth outlook": {
     "ko": "AI 메모리 수요로 인해 성장 전망이 강화되면서 마이크론(NASDAQ: MU) 주가 상승",
-    "seen": "2026-12-01"
+    "seen": "2026-12-02"
   },
   "Micron (NASDAQ:MU) Stock Jumps 4% as Wall Street Sets Stunning US$3,000 Price Target": {
     "ko": "월스트리트가 놀라운 US$3,000 목표 가격을 설정함에 따라 Micron(NASDAQ:MU) 주가는 4% 상승",
@@ -4030,6 +3994,10 @@
   "Micron and Sandisk stocks might look like bargains, but analysts say that’s actually a red flag": {
     "ko": "Micron과 Sandisk 주식은 헐값처럼 보일 수 있지만 분석가들은 실제로는 위험 신호라고 말합니다.",
     "seen": "2026-11-23"
+  },
+  "Micron at UBS tech conference: ai demand boosts visibility": {
+    "ko": "UBS 기술 컨퍼런스의 Micron: AI 수요로 가시성 향상",
+    "seen": "2026-12-02"
   },
   "Micron Became One of the 10 Biggest Holdings in S&P 500 Index Funds. What Does That Mean for the Stock?": {
     "ko": "Micron은 S&P 500 인덱스 펀드에서 가장 큰 10대 보유 기업 중 하나가 되었습니다. 이것이 주식에 어떤 의미가 있나요?",
@@ -4083,10 +4051,6 @@
     "ko": "2026년 Micron은 221% 상승하고 Seagate는 155% 상승: 이익을 얻을 것인가, 아니면 계속해서 나아갈 것인가?",
     "seen": "2026-10-22"
   },
-  "Micron Isn't Stepping Off The Gas (NASDAQ:MU)": {
-    "ko": "Micron은 가스를 중단하지 않습니다 (NASDAQ:MU)",
-    "seen": "2026-10-02"
-  },
   "Micron Just Delivered a Monster Quarter, but the Stock Is Plummeting. The Reason Is Obvious.": {
     "ko": "Micron은 방금 몬스터 쿼터를 배송했지만 주가가 폭락하고 있습니다. 이유는 분명합니다.",
     "seen": "2026-10-27"
@@ -4130,10 +4094,6 @@
   "Micron raises CEO Sanjay Mehrotra’s security spending by more than 2,000% (MU:NASDAQ)": {
     "ko": "Micron, CEO Sanjay Mehrotra의 보안 지출을 2,000% 이상 인상(MU:NASDAQ)",
     "seen": "2026-11-25"
-  },
-  "Micron Reverses Higher After Fiscal Q4 Beat-And-Raise Report": {
-    "ko": "마이크론, 회계연도 4분기 비트 앤 레이즈 보고서 이후 상승세 반전",
-    "seen": "2026-10-02"
   },
   "Micron Says Rival DRAM Design Has ‘Fundamental Problems’: Targets Next-Gen Memory With 3D DRAM, New Chips Planned For 2027": {
     "ko": "마이크론은 경쟁사 DRAM 설계에 '근본적인 문제'가 있다고 말합니다: 3D DRAM으로 차세대 메모리를 목표로 하며, 2027년에 새로운 칩이 계획되어 있습니다",
@@ -4190,10 +4150,6 @@
   "Micron Stock Drops as Chinese Rival CXMT Advances New Chip": {
     "ko": "중국 라이벌 CXMT가 새로운 칩을 발전시키면서 마이크론 주가 하락",
     "seen": "2026-10-13"
-  },
-  "Micron Stock Erases Losses As Analysts Lift Price Targets": {
-    "ko": "분석가들이 가격 목표를 높이면서 Micron 주식은 손실을 지웠습니다.",
-    "seen": "2026-10-02"
   },
   "Micron Stock Faces Fresh Volatility After 12% Rally as AI Memory Demand Comes Under Scrutiny": {
     "ko": "마이크론 주식은 AI 메모리 수요가 정밀 조사되면서 12% 반등 이후 새로운 변동성에 직면",
@@ -4823,10 +4779,6 @@
     "ko": "Microsoft(MSFT), 이스라엘의 새로운 AI 팀으로 Quantum Cybersecurity 추진 확대",
     "seen": "2026-11-24"
   },
-  "Microsoft (MSFT) Expected to Maintain Strong Growth Amid AI Mome": {
-    "ko": "마이크로소프트(MSFT), AI 시대 속에 강한 성장세 유지할 전망",
-    "seen": "2026-10-02"
-  },
   "Microsoft (MSFT) Faces Competition from Anthropic Amid AI Tools Expansion": {
     "ko": "Microsoft(MSFT), AI 도구 확장 속에서 Anthropic과의 경쟁에 직면",
     "seen": "2026-11-17"
@@ -4914,10 +4866,6 @@
   "Microsoft (MSFT) Stock Hits A Record High: Here Is Why?": {
     "ko": "Microsoft(MSFT) 주가가 사상 최고치를 기록했습니다. 그 이유는 무엇입니까?",
     "seen": "2026-10-14"
-  },
-  "Microsoft (MSFT) Stock Looks Fully Valued Despite Fresh AI Liability Warnings": {
-    "ko": "새로운 AI 책임 경고에도 불구하고 Microsoft(MSFT) 주식은 충분히 가치 있는 것으로 보입니다.",
-    "seen": "2026-10-02"
   },
   "Microsoft (MSFT) Stock May Be 22% Undervalued After Maia 300 Unveiling": {
     "ko": "Microsoft(MSFT) 주식은 Maia 300 공개 후 22% 저평가될 수 있습니다.",
@@ -5483,10 +5431,6 @@
     "ko": "Microsoft, Nvidia 칩을 탑재한 새로운 Surface 노트북 공개(MSFT:NASDAQ)",
     "seen": "2026-10-08"
   },
-  "Microsoft unveils new transcription, voice models (MSFT:NASDAQ)": {
-    "ko": "Microsoft, 새로운 전사, 음성 모델 공개(MSFT:NASDAQ)",
-    "seen": "2026-10-02"
-  },
   "Microsoft vs. Alphabet: Which AI Cloud Stock Is Cheaper After the Capital Spending?": {
     "ko": "Microsoft vs. Alphabet: 자본 지출 후 어느 AI 클라우드 주식이 더 저렴합니까?",
     "seen": "2026-10-10"
@@ -5497,7 +5441,7 @@
   },
   "Microsoft weighs Arkane Lyon sale as Blade development faces delays (MSFT:NASDAQ)": {
     "ko": "블레이드 개발이 지연됨에 따라 Microsoft는 Arkane Lyon 판매에 무게를 두고 있습니다(MSFT:NASDAQ)",
-    "seen": "2026-12-01"
+    "seen": "2026-12-02"
   },
   "Microsoft will post results Oct. 28; its earnings call webcast will be available at 2:30 p.m. Pacific.": {
     "ko": "마이크로소프트는 10월 28일 결과를 발표할 예정이다. 실적 발표 웹캐스트는 오후 2시 30분에 제공됩니다. 태평양.",
@@ -5719,10 +5663,6 @@
     "ko": "MSFT 주식은 Melius $665 업그레이드로 최고치로 향하고 SpaceX Cloud는 성장 희망을 강화합니다.",
     "seen": "2026-10-06"
   },
-  "MSFT Stock Lands On Wells Fargo’s Q4 ‘Tactical Ideas List’ – Analyst Sees A 41% Upside Potential": {
-    "ko": "MSFT 주식은 Wells Fargo의 4분기 '전술적 아이디어 목록'에 상륙합니다. 분석가는 41%의 상승 잠재력을 보고 있습니다.",
-    "seen": "2026-10-02"
-  },
   "MSFT Stock Nears All-Time High: Xbox Moves To Secure Exclusive Rights To Stream Grand Theft Auto VI, Report Says": {
     "ko": "MSFT 주가가 사상 최고치에 가까워졌습니다: Xbox가 Grand Theft Auto VI 스트리밍 독점권을 확보하기 위해 노력하고 있다고 보고서에서 밝혔습니다.",
     "seen": "2026-10-07"
@@ -5856,9 +5796,9 @@
     "seen": "2026-11-25"
   },
   "Musk Will Give Every U.S. Child a SpaceX Share “Every Year.” That’s About $9 Billion a Year at Today’s Price": {
-    "fix": 1,
     "seen": "2026-11-28",
-    "ko": "머스크는 모든 미국 어린이에게 “매년” SpaceX 주식을 제공할 것입니다. 현재 가격으로 환산하면 연간 약 90억 달러에 달합니다."
+    "ko": "머스크는 모든 미국 어린이에게 “매년” SpaceX 주식을 제공할 것입니다. 현재 가격으로 환산하면 연간 약 90억 달러에 달합니다.",
+    "fix": 1
   },
   "Nasdaq 100 and S&P500: PCE Inflation Forecast Puts Fed Rate Outlook in Focus": {
     "ko": "Nasdaq 100 및 S&P500: PCE 인플레이션 예측으로 연준 금리 전망에 초점",
@@ -5879,10 +5819,6 @@
   "Nasdaq 100 Futures Rise as Investors Prepare for Nvidia Results": {
     "ko": "투자자들이 Nvidia 결과를 준비함에 따라 Nasdaq 100 선물 상승",
     "seen": "2026-11-17"
-  },
-  "NASDAQ 100 Index(.NDX) Stock Price Today | Quotes & News": {
-    "ko": "나스닥 100 지수(.NDX) 오늘 주가 | 인용문 및 뉴스",
-    "seen": "2026-10-02"
   },
   "Nasdaq 100 leads US indexes lower on hot CPI and Nvidia": {
     "ko": "Nasdaq 100은 뜨거운 CPI와 Nvidia로 인해 미국 지수 하락세를 주도했습니다.",
@@ -6116,6 +6052,10 @@
     "ko": "나스닥 지수 및 S&P500: 엔비디아, 마이크로소프트 슬라이드, CPI 상승으로 연준 우려",
     "seen": "2026-11-11"
   },
+  "Nasdaq Index and S&P500: Stock Market Rally Tests Key Resistance Levels": {
+    "ko": "나스닥 지수 및 S&P500: 주식 시장 랠리로 주요 저항 수준 테스트",
+    "seen": "2026-12-02"
+  },
   "NASDAQ Index, SP500, Dow Jones Forecasts – NASDAQ Dives Despite Anthropic IPO": {
     "ko": "나스닥 지수, SP500, 다우 존스 예측 – 인류 IPO에도 불구하고 나스닥 급락",
     "seen": "2026-11-20"
@@ -6134,7 +6074,7 @@
   },
   "NASDAQ Index, SP500, Dow Jones Forecasts – NASDAQ Rallies As AMD Soars 8%": {
     "ko": "NASDAQ 지수, SP500, Dow Jones 예측 – AMD가 8% 급등하면서 NASDAQ 반등",
-    "seen": "2026-12-01"
+    "seen": "2026-12-02"
   },
   "NASDAQ Index, SP500, Dow Jones Forecasts – NASDAQ Rallies As CoreWeave Soars 24%": {
     "ko": "NASDAQ 지수, SP500, Dow Jones 예측 – CoreWeave가 24% 급등하면서 NASDAQ 반등",
@@ -6324,10 +6264,6 @@
     "ko": "나스닥은 루멘텀이 주도하면서 이번 주 상승세를 이어갔다.",
     "seen": "2026-10-03"
   },
-  "Nasdaq rises nearly 2% in September, helped by late-month tech rally": {
-    "ko": "나스닥은 지난달 기술주 랠리에 힘입어 9월 거의 2% 상승했습니다.",
-    "seen": "2026-10-02"
-  },
   "Nasdaq Slide Clouds Asian Open, Oil Falls on Iran: Markets Wrap": {
     "ko": "나스닥 슬라이드 클라우드 아시아 오픈, 이란에 유가 하락: 시장 마무리",
     "seen": "2026-11-03"
@@ -6435,6 +6371,10 @@
   "Nasdaq, S&P 500 futures fall as Nvidia turbulence unsettles AI stocks": {
     "ko": "Nvidia 난기류로 인해 AI 주식이 불안해지면서 Nasdaq, S&P 500 선물 하락",
     "seen": "2026-11-12"
+  },
+  "Nasdaq, S&P 500 Futures Slip After Strong December Start, Markets Watch Huang’s Congress Testimony: BRK.B, CRDO, NLST, BB Stocks In Focus": {
+    "ko": "Nasdaq, S&P 500 선물은 강력한 12월 시작 후 하락, 시장은 Huang의 의회 증언을 지켜봅니다: BRK.B, CRDO, NLST, BB 주식에 집중",
+    "seen": "2026-12-02"
   },
   "Never bought Nvidia stock? Its slide could still hit your 401(k).": {
     "ko": "Nvidia 주식을 구매한 적이 없나요? 그 슬라이드는 여전히 401(k)에 부딪힐 수 있습니다.",
@@ -6576,6 +6516,10 @@
     "ko": "NVDA 주식은 150달러에 직면해 투자자들을 뒤흔들고 있으며 Nvidia 이사회는 CEO Jensen Huang을 축출할 준비를 하고 있습니다.",
     "seen": "2026-11-12"
   },
+  "NVDA Stock Outlook: Nvidia CEO Huang Return and SpaceX Exposure Drive New Optimism": {
+    "ko": "NVDA 주식 전망: Nvidia CEO Huang Return과 SpaceX 노출이 새로운 낙관론을 주도",
+    "seen": "2026-12-02"
+  },
   "NVDA Stock Rebounds 4% but $180 Support Remains Critical After Midterm Selloff for Nvidia": {
     "ko": "NVDA 주가는 4% 반등했지만 Nvidia의 중기 매도 이후 180달러 지원은 여전히 중요합니다.",
     "seen": "2026-11-07"
@@ -6698,7 +6642,7 @@
   },
   "NVIDIA (NASDAQ:NVDA) Stock Price Up 2.7%": {
     "ko": "NVIDIA (NASDAQ:NVDA) 주가 2.7% 상승",
-    "seen": "2026-12-01"
+    "seen": "2026-12-02"
   },
   "NVIDIA (NASDAQ:NVDA) Stock Rating Lowered by Zacks Research": {
     "ko": "Zacks Research가 NVIDIA(NASDAQ:NVDA) 주식 등급을 낮췄습니다.",
@@ -6750,7 +6694,7 @@
   },
   "Nvidia (NVDA) Leads AI Stock Rebound as Major Indexes Rally": {
     "ko": "엔비디아(NVDA), 주요 지수 반등으로 AI 주가 반등 주도",
-    "seen": "2026-12-01"
+    "seen": "2026-12-02"
   },
   "NVIDIA (NVDA) Leverages AI Growth to Expand Its Autonomous Driving Opportunity": {
     "ko": "NVIDIA(NVDA), AI 성장을 활용하여 자율주행 기회 확대",
@@ -6815,10 +6759,6 @@
   "NVIDIA (NVDA) Stock Forecast: SEC Probe, CEO Uncertainty and Key Levels to Watch": {
     "ko": "NVIDIA(NVDA) 주식 예측: SEC 조사, CEO 불확실성 및 주목해야 할 주요 수준",
     "seen": "2026-11-24"
-  },
-  "Nvidia (NVDA) Stock Gets Fair Value Boost As AI Demand And Analyst Views Shift": {
-    "ko": "Nvidia (NVDA) 주식은 AI 수요와 분석가의 견해가 바뀌면서 공정한 가치 상승을 얻습니다.",
-    "seen": "2026-10-02"
   },
   "Nvidia (NVDA) Stock Gets Fair Value Trim As Analyst Views Turn More Divided": {
     "ko": "Nvidia (NVDA) 주식은 분석가의 견해가 더 분열됨에 따라 공정 가치가 감소합니다",
@@ -6907,10 +6847,6 @@
   "Nvidia And Its Real Value (Rating Upgrade) (NASDAQ:NVDA)": {
     "ko": "Nvidia와 그 실제 가치(등급 업그레이드) (NASDAQ:NVDA)",
     "seen": "2026-11-24"
-  },
-  "Nvidia Authorizes a Record $150 Billion in Stock Buybacks. The Real Prize Is Where the Rest of Its Cash Is Going.": {
-    "ko": "Nvidia는 기록적인 1,500억 달러 규모의 주식 환매를 승인했습니다. 실제 상금은 나머지 현금이 사용되는 곳입니다.",
-    "seen": "2026-10-02"
   },
   "Nvidia Bloodbath Over by November’s End? Crypto Bettors Weigh NVDA Stock’s Next Move as Jensen Huang Cont": {
     "ko": "엔비디아 대학살은 11월 말까지 끝났나요? 암호화폐 베터들은 Jensen Huang Cont로서 NVDA 주식의 다음 행보를 평가합니다",
@@ -7392,10 +7328,6 @@
     "ko": "엔비디아 주가 예측: 190달러 미만으로 7개월 최저치로 하락, 10% 이상 더 급락할 수 있음",
     "seen": "2026-11-06"
   },
-  "Nvidia Stock Price Forecast: Stock Expected to Challenge $300 as Largest-Ever Buyback Begins": {
-    "ko": "Nvidia 주가 예측: 사상 최대 규모의 자사주 매입이 시작되면서 주가가 300달러에 도전할 것으로 예상됩니다.",
-    "seen": "2026-10-02"
-  },
   "Nvidia Stock Price Target Splits Crypto Punters: Here's Where They See the Chip Giant Going in October": {
     "ko": "Nvidia 주가 목표는 암호화폐 투자자를 분할합니다: 10월에 칩 거대 기업이 가는 곳은 다음과 같습니다.",
     "seen": "2026-10-07"
@@ -7780,25 +7712,13 @@
     "ko": "Palantir(PLTR) 이사는 거래 계획에 따라 주당 205달러에 판매합니다.",
     "seen": "2026-10-15"
   },
-  "Palantir (PLTR) granted its accounting chief 16,714 rights to stock gains, fully vested at grant.": {
-    "ko": "Palantir(PLTR)는 회계 책임자에게 주식 이익에 대한 16,714개의 권리를 부여했으며, 이는 전적으로 부여되었습니다.",
-    "seen": "2026-10-02"
-  },
   "Palantir (PLTR) Grew 93% With a 62% Operating Margin. Is the “AI Sovereignty” Demand Real?": {
     "ko": "Palantir(PLTR)는 62% 영업 이익률로 93% 성장했습니다. 'AI 주권' 요구는 현실인가?",
     "seen": "2026-11-05"
   },
-  "Palantir (PLTR) legal and revenue chief receives 92,908 shares, with 292,667 held directly afterward.": {
-    "ko": "Palantir(PLTR) 법무 및 수익 책임자는 92,908주를 받게 되며, 그 이후 바로 292,667주를 보유하게 됩니다.",
-    "seen": "2026-10-02"
-  },
   "Palantir (PLTR) officer sells 18,000 shares under a prearranged trading plan": {
     "ko": "Palantir(PLTR) 임원은 사전 협의된 거래 계획에 따라 18,000주를 판매합니다.",
     "seen": "2026-10-14"
-  },
-  "Palantir (PLTR) Partners with Armada to Boost Sovereign AI Infra": {
-    "ko": "Palantir(PLTR), Armada와 협력하여 주권 AI 인프라 강화",
-    "seen": "2026-10-02"
   },
   "Palantir (PLTR) Sees $117.4 Million in Net ETF Buying on Nov. 13": {
     "ko": "Palantir(PLTR), 11월 13일 ETF 순매수 1억 1,740만 달러 확인",
@@ -7895,10 +7815,6 @@
   "Palantir and AMD Just Reported Earnings. History Says This Will Happen to Both Stocks Next.": {
     "ko": "Palantir와 AMD가 방금 수익을 보고했습니다. 역사에 따르면 다음 두 주식 모두에 이런 일이 일어날 것이라고 합니다.",
     "seen": "2026-11-06"
-  },
-  "Palantir and Armada say their AI data centers can be deployed in months, not years": {
-    "ko": "Palantir와 Armada는 자사의 AI 데이터 센터를 몇 년이 아닌 몇 달 만에 구축할 수 있다고 밝혔습니다.",
-    "seen": "2026-10-02"
   },
   "Palantir Blows Past Expectations In Q3 On Strong Commercial Sales, But Valuation Concerns Dampen Sentiment": {
     "ko": "Palantir는 강력한 상업 판매로 3분기에 기대치를 뛰어 넘었지만 가치 평가 문제로 인해 감정이 약화되었습니다.",
@@ -8068,10 +7984,6 @@
     "ko": "Palantir 주가는 Goldman Sachs 업그레이드로 다음 성장 단계를 강조한 후 사상 최고치에 근접했습니다.",
     "seen": "2026-10-09"
   },
-  "Palantir Stock Price Forecast: Can PLTR Break $200 and Return to All-Time Highs Amid Rapid AI Business Growth?": {
-    "ko": "Palantir 주가 예측: 급속한 AI 비즈니스 성장 속에서 PLTR이 200달러를 돌파하고 사상 최고가로 돌아갈 수 있을까요?",
-    "seen": "2026-10-02"
-  },
   "Palantir Stock Price Forecast: Drops 3% Despite Earnings Beat, $160 Support at Risk": {
     "ko": "Palantir 주가 예측: 수익 상회에도 불구하고 3% 하락, $160 지원 위험",
     "seen": "2026-11-03"
@@ -8138,7 +8050,7 @@
   },
   "Palantir Stocks Jump 5.67% as Bernstein Sets $274 Price Target": {
     "ko": "Bernstein이 $274 목표 가격을 설정함에 따라 Palantir 주식은 5.67% 상승했습니다.",
-    "seen": "2026-12-01"
+    "seen": "2026-12-02"
   },
   "Palantir Stocks Rise 1.5% After Peter Thiel Discloses a $122 Million Share Purchase": {
     "ko": "Palantir 주가는 Peter Thiel이 1억 2,200만 달러의 주식 매입을 공개한 후 1.5% 상승했습니다.",
@@ -8147,6 +8059,10 @@
   "Palantir Technologies (NASDAQ: PLTR) Knox Systems Deal Sparks Fresh Debate Over Whether The Stock Is Overpriced": {
     "ko": "Palantir Technologies(NASDAQ: PLTR) Knox Systems 거래로 주식 가격이 비싼지 여부에 대한 새로운 논쟁이 촉발됨",
     "seen": "2026-10-22"
+  },
+  "Palantir Technologies (NASDAQ:PLTR) Stock Rallies 6% on a New Enterprise Partnership and Accelerating Growth": {
+    "ko": "Palantir Technologies(NASDAQ:PLTR) 주가는 새로운 기업 파트너십과 성장 가속화로 6% 상승",
+    "seen": "2026-12-02"
   },
   "Palantir Technologies (NASDAQ:PLTR): High-Growth Leadership and Momentum in Focus": {
     "ko": "Palantir Technologies(NASDAQ:PLTR): 고성장 리더십과 집중 추진력",
@@ -8350,7 +8266,7 @@
   },
   "Palantir: Anthropic Is Coming For Its Lunch": {
     "ko": "Palantir: Anthropic이 점심을 먹으러 옵니다",
-    "seen": "2026-12-01"
+    "seen": "2026-12-02"
   },
   "Palantir: Bullish AI Case Has Never Looked More Exciting (NASDAQ:PLTR)": {
     "ko": "Palantir: 완고한 AI 사례가 이보다 더 흥미진진해 보였던 적이 없습니다(NASDAQ:PLTR)",
@@ -8390,7 +8306,7 @@
   },
   "Palantir: Temper Your Expectations (Rating Downgrade) (NASDAQ:PLTR)": {
     "ko": "Palantir: 기대치를 완화하세요(등급 하향) (NASDAQ:PLTR)",
-    "seen": "2026-12-01"
+    "seen": "2026-12-02"
   },
   "Palantir: The AI Profit Pool Is Shifting": {
     "ko": "Palantir: AI 이익 풀이 변화하고 있습니다",
@@ -8503,10 +8419,6 @@
   "PLTR Stock Price Forecast: Stock Holds Above $200 and Hits Record High, Where Is the Next Target?": {
     "ko": "PLTR 주가 예측: 주가가 200달러 이상을 유지하고 사상 최고치를 기록했습니다. 다음 목표는 어디입니까?",
     "seen": "2026-10-10"
-  },
-  "PLTR Stock Rally Intact After Best Quarter In A Year — Retail Watches Cautiously As Palantir Adds Data Center Partner": {
-    "ko": "PLTR 주식 반등은 1년 만에 최고의 분기 이후 그대로 유지됨 — Palantir가 데이터 센터 파트너를 추가함에 따라 소매점은 신중하게 관찰",
-    "seen": "2026-10-02"
   },
   "PLTR Stock Rebounds Above $200 as Palantir Technologies Partners with Knox Systems for Federal Software": {
     "ko": "Palantir Technologies가 연방 소프트웨어용 Knox Systems와 파트너십을 맺으면서 PLTR 주가가 200달러 이상 반등했습니다.",
@@ -8668,6 +8580,10 @@
     "ko": "검토 및 미리보기: RenAIssance",
     "seen": "2026-11-12"
   },
+  "Rocket to join S&P 500 index, and its stock price jumps": {
+    "ko": "Rocket, S&P 500 지수에 합류, 주가 급등",
+    "seen": "2026-12-02"
+  },
   "Roger Chua | The Long Game ♟️ (@wealthap)": {
     "ko": "로저 추아 | 롱 게임 ♟️ (@wealthap)",
     "seen": "2026-10-30"
@@ -8795,6 +8711,10 @@
   "S&P 500 futures price on December 1, 2026": {
     "ko": "2026년 12월 1일 S&P 500 선물 가격",
     "seen": "2026-12-01"
+  },
+  "S&P 500 futures price on December 2, 2026": {
+    "ko": "2026년 12월 2일 S&P 500 선물 가격",
+    "seen": "2026-12-02"
   },
   "S&P 500 futures price on November 30, 2026": {
     "ko": "2026년 11월 30일 S&P 500 선물 가격",
@@ -9356,10 +9276,6 @@
     "ko": "샌디스크(SNDK), 시장 강세 속에 기대치를 상회",
     "seen": "2026-11-18"
   },
-  "SanDisk (SNDK) vs. Seagate (STX): Which Storage Stock Is the Better Buy Right Now?": {
-    "ko": "SanDisk(SNDK) 대 Seagate(STX): 지금 어떤 스토리지 주식을 구매하는 것이 더 나을까요?",
-    "seen": "2026-10-02"
-  },
   "Sandisk (SNDK) vs. Texas Instruments (TXN): How Much Cash-Yield Protection Does Memory Offer?": {
     "ko": "Sandisk(SNDK)와 Texas Instruments(TXN): 메모리는 어느 정도의 현금 수익률 보호를 제공합니까?",
     "seen": "2026-10-20"
@@ -9487,10 +9403,6 @@
   "Sandisk Has Plunged 70% From Its Peak. History Says This Is What Happens Next.": {
     "ko": "샌디스크가 최고점 대비 70% 급락했다. 역사는 이것이 다음에 일어날 일이라고 말합니다.",
     "seen": "2026-12-01"
-  },
-  "Sandisk Is Selling The Top Of Its Edge Business (NASDAQ:SNDK)": {
-    "ko": "Sandisk는 최고의 엣지 비즈니스(NASDAQ:SNDK)를 판매하고 있습니다.",
-    "seen": "2026-10-02"
   },
   "SanDisk Is Sold Out for the Rest of the Decade, and Is Splitting Its $1,300 Stock 8-for-1": {
     "ko": "SanDisk는 남은 10년 동안 매진되었으며 1,300달러의 주식을 8:1로 분할합니다.",
@@ -9642,7 +9554,7 @@
   },
   "SanDisk Stock Climbs Nearly 40% in Three Sessions, and Analysts See Room to Run": {
     "ko": "SanDisk 주가는 세 번의 세션에서 거의 40% 상승했으며 분석가들은 실행 가능성을 확인했습니다.",
-    "seen": "2026-12-01"
+    "seen": "2026-12-02"
   },
   "Sandisk Stock Could Be Worth $4,128 in the Next Year": {
     "ko": "Sandisk 주식은 내년에 4,128달러의 가치가 있을 수 있습니다",
@@ -9774,7 +9686,7 @@
   },
   "Sandisk stock rises to $91.67 as three-session rebound takes shape": {
     "ko": "3회 반등이 구체화되면서 샌디스크 주가가 91.67달러로 상승",
-    "seen": "2026-12-01"
+    "seen": "2026-12-02"
   },
   "Sandisk stock surges nearly 16% to $85.36 as Nvidia and Kioxia test flash memory": {
     "ko": "Nvidia와 Kioxia가 플래시 메모리를 테스트하면서 Sandisk 주가는 85.36달러로 거의 16% 급등했습니다.",
@@ -9863,10 +9775,6 @@
   "Sandisk: Priced For The AI Apocalypse (NASDAQ:SNDK)": {
     "ko": "Sandisk: AI 종말에 대한 가격(NASDAQ:SNDK)",
     "seen": "2026-11-04"
-  },
-  "Sandisk: Reduced Cyclicality And A Forward FCF Yield Of 10% Bolster The Investment Case": {
-    "ko": "Sandisk: 순환성 감소 및 10%의 순방향 FCF 수익률로 투자 사례 강화",
-    "seen": "2026-10-02"
   },
   "Sandisk: Strong Buy Despite China And AI Spending Fears": {
     "ko": "Sandisk: 중국과 AI 지출에 대한 우려에도 불구하고 강력한 매수",
@@ -10027,10 +9935,6 @@
   "Should You Buy Nvidia Stock Before Nov. 17?": {
     "ko": "11월 17일 이전에 Nvidia 주식을 구매해야 할까요?",
     "seen": "2026-11-06"
-  },
-  "Should You Buy Nvidia Stock in October? What Its Decade-Low Valuation Signals": {
-    "ko": "Should You Buy Nvidia Stock in October? What Its Decade-Low Valuation Signals",
-    "seen": "2026-10-02"
   },
   "Should You Buy Sandisk Stock Before Nov. 20?": {
     "ko": "11월 20일 이전에 Sandisk 주식을 구매해야 할까요?",
@@ -10222,11 +10126,11 @@
   },
   "SpaceX: Reality Check For $1 Trillion In Revenue (NASDAQ:SPCX)": {
     "ko": "SpaceX: 1조 달러 수익에 대한 현실 점검(NASDAQ:SPCX)",
-    "seen": "2026-12-01"
+    "seen": "2026-12-02"
   },
   "SpaceX: When Capital Spending Skyrockets In The Stratosphere (NASDAQ:SPCX)": {
     "ko": "SpaceX: 성층권에서 자본 지출이 급증할 때(NASDAQ:SPCX)",
-    "seen": "2026-12-01"
+    "seen": "2026-12-02"
   },
   "SPCX Stock Dethrones Intel As Nvidia’s Biggest Holding — Druckenmiller Buys In And Tepper Ups His Stake Over 1,600%": {
     "ko": "SPCX 주식은 Intel을 Nvidia의 가장 큰 보유로 제압했습니다. Druckenmiller가 인수하고 Tepper가 지분을 1,600% 이상 늘렸습니다.",
@@ -10343,10 +10247,6 @@
   "Stock Market News for Nov 27, 2026": {
     "ko": "2026년 11월 27일 주식시장 뉴스",
     "seen": "2026-11-27"
-  },
-  "Stock Market News for Oct 1, 2026": {
-    "ko": "2026년 10월 1일 주식시장 뉴스",
-    "seen": "2026-10-02"
   },
   "Stock Market News for Oct 2, 2026": {
     "ko": "2026년 10월 2일 주식시장 뉴스",
@@ -10668,6 +10568,10 @@
     "ko": "Tesla와 SpaceX 합병: 완벽한 이해(NASDAQ:TSLA)",
     "seen": "2026-12-01"
   },
+  "Tesla stock closes at a 5-month high, fueled by SpaceX merger talk": {
+    "ko": "Tesla 주가는 SpaceX 합병 논의에 힘입어 5개월 만에 최고치로 마감",
+    "seen": "2026-12-02"
+  },
   "The 2 S&P 500 Stocks That Could Possibly Hold Up the Whole Index if the AI Trade Collapses": {
     "ko": "AI 거래가 무너지면 전체 지수를 지탱할 수 있는 S&P 500 주식 2개",
     "seen": "2026-10-27"
@@ -10679,6 +10583,10 @@
   "The Average Stock Just Beat the S&P 500 by the Most Since 2009": {
     "ko": "평균 주식은 2009년 이후 가장 많이 S&P 500을 앞질렀습니다.",
     "seen": "2026-11-04"
+  },
+  "The Best 3 Tech Stocks to Buy for 2027": {
+    "ko": "2027년에 매수해야 할 최고의 3가지 기술주",
+    "seen": "2026-12-02"
   },
   "The Bond Market Is Rattled. Here's What That Means for Stock Investors.": {
     "ko": "채권시장이 요동치고 있다. 이것이 주식 투자자에게 의미하는 바는 다음과 같습니다.",
@@ -10924,6 +10832,10 @@
     "ko": "주식시장은 4월 이후 최고의 날을 보냈습니다. 역사에 따르면 현금 1,300,000달러를 가진 62세 퇴직자가 지금 해야 할 일은 다음과 같습니다.",
     "seen": "2026-11-10"
   },
+  "The Stock Market Recently Had Its Worst Week in Years. Here's What History Says Is Coming Next.": {
+    "ko": "주식시장은 최근 수년 만에 최악의 한 주를 보냈습니다. 역사가 말하는 내용은 다음과 같습니다.",
+    "seen": "2026-12-02"
+  },
   "The Stock Market Will Make a Big Move in the Next 6 Months if History Repeats Itself": {
     "ko": "역사가 반복된다면 주식시장은 향후 6개월 안에 큰 움직임을 보일 것이다",
     "seen": "2026-11-03"
@@ -11008,10 +10920,6 @@
     "ko": "Tokocrypto는 SNDKB 토큰에 대한 8대 1 Sandisk(SNDK) 주식 분할을 발표했습니다.",
     "seen": "2026-11-11"
   },
-  "Tom Lee Says ‘Buckle Up’ for Stock Market Rally as S&P 500 Historical Setup Signals Strong Q4": {
-    "ko": "톰 리(Tom Lee), S&P 500 역사적 설정이 4분기 강세 신호를 보내면서 주식 시장 반등을 위해 '버클 업'이라고 밝혔습니다.",
-    "seen": "2026-10-02"
-  },
   "Tom Lee Sees Nvidia Stock at Cisco’s 1997 Moment: Could Another 10X Rally Be Ahead?": {
     "ko": "Tom Lee가 Cisco의 1997년 순간에서 Nvidia 주식을 본 순간: 또 다른 10배 상승이 이어질 수 있을까요?",
     "seen": "2026-12-01"
@@ -11091,14 +10999,6 @@
   "TSMC, SK Hynix, and Asian tech surge after Jensen Huang's return as Nvidia CEO (NVDA:NASDAQ)": {
     "ko": "Jensen Huang이 Nvidia CEO로 복귀한 후 TSMC, SK 하이닉스 및 아시아 기술 급등(NVDA:NASDAQ)",
     "seen": "2026-11-24"
-  },
-  "Twilio to join S&P 500 as S&P Dow Jones reshuffles indices": {
-    "ko": "S&P 다우존스 지수 개편으로 Twilio, S&P 500에 합류",
-    "seen": "2026-10-02"
-  },
-  "Twilio To Join S&P 500 Index": {
-    "ko": "Twilio, S&P 500 지수에 합류",
-    "seen": "2026-10-02"
   },
   "U.S. Indexes Rise for Week as Nvidia Market Value Drops More Than $573 billion": {
     "ko": "엔비디아 시장 가치가 5,730억 달러 이상 하락함에 따라 미국 지수는 일주일 동안 상승했습니다.",
@@ -11360,10 +11260,6 @@
     "ko": "오늘 미국 주식 시장: 트레이더들이 Fed 경로를 고려함에 따라 S&P 500 선물 완화",
     "seen": "2026-10-28"
   },
-  "US Stock Market Today: S&P 500 Futures Steady As Traders Weigh Global Factory Strength": {
-    "ko": "오늘 미국 주식 시장: 트레이더들이 글로벌 공장의 강점을 평가함에 따라 S&P 500 선물은 안정세를 유지하고 있습니다.",
-    "seen": "2026-10-02"
-  },
   "US stock markets close midweek higher": {
     "ko": "미국 증시는 주중 상승세로 마감",
     "seen": "2026-11-12"
@@ -11459,14 +11355,6 @@
   "VOO vs. QQQ: Here's the ETF I'd Personally Buy and Hold for Decades": {
     "ko": "VOO 대 QQQ: 개인적으로 구매하고 수십 년 동안 보유하고 싶은 ETF는 다음과 같습니다.",
     "seen": "2026-10-27"
-  },
-  "Vylor Added to the S&P 500; Twilio Set to Join S&P 500; Others to Join S&P MidCap 400 and S&P SmallCap 600": {
-    "ko": "Vylor가 S&P 500에 편입되었습니다. Twilio가 S&P 500에 합류할 예정; 기타 S&P MidCap 400 및 S&P SmallCap 600 편입",
-    "seen": "2026-10-02"
-  },
-  "Vylor Takes Corteva’s S&P 500 Seat, Twilio Set To Replace Warner Bros. Discovery — Both Stocks Rise After-Hours": {
-    "ko": "Vylor는 Corteva의 S&P 500 좌석을 차지하고 Twilio는 Warner Bros. Discovery를 대체할 예정 — 두 주식 모두 영업 시간 외 상승",
-    "seen": "2026-10-02"
   },
   "Wall St ends higher as bruised AI trade steadies": {
     "ko": "멍든 AI 거래가 안정되면서 월스트리트가 더 높게 마감",
@@ -11600,6 +11488,10 @@
     "ko": "워렌 버핏이 S&P 500 주식 투자자들에게 시대를 초월한 조언을 전합니다.",
     "seen": "2026-10-30"
   },
+  "Warren Buffett Wanted Most People Investing in Index Funds": {
+    "ko": "워렌 버핏은 대부분의 사람들이 인덱스 펀드에 투자하기를 원했습니다.",
+    "seen": "2026-12-02"
+  },
   "Warren Buffett’s 10-Year Rule for a 68-Year-Old With $650,000 in an IRA and $3,000 a Month in Social Security. Here’s the Monthly Income and the Tax Bill.": {
     "ko": "IRA에 65만 달러, 사회 보장 월에 3,000달러가 있는 68세 노인을 위한 워렌 버핏의 10년 규칙. 여기 월 소득과 세금 고지서가 있습니다.",
     "seen": "2026-11-17"
@@ -11668,10 +11560,6 @@
     "ko": "메모리 매도 이후 번스타인이 마이크론(MU)에서 보는 것",
     "seen": "2026-11-14"
   },
-  "What Could Go Wrong With Palantir Stock?": {
-    "ko": "Palantir 주식에 어떤 문제가 발생할 수 있나요?",
-    "seen": "2026-10-02"
-  },
   "What Could Micron Technology (MU) Strike Risk And Supply Moves Mean For Investors?": {
     "ko": "Micron Technology(MU)가 위험을 감수하고 공급 움직임이 투자자에게 의미할 수 있는 것은 무엇입니까?",
     "seen": "2026-10-24"
@@ -11679,10 +11567,6 @@
   "What Could Robot Memory Demand Mean For Micron Technology (MU) Stock?": {
     "ko": "Micron Technology(MU) 주식에 로봇 메모리 수요는 무엇을 의미할 수 있습니까?",
     "seen": "2026-10-28"
-  },
-  "What Could Send NVIDIA Stock Higher?": {
-    "ko": "NVIDIA 주식을 더 높게 보낼 수 있는 방법은 무엇입니까?",
-    "seen": "2026-10-02"
   },
   "What Could Send SanDisk Stock Soaring?": {
     "ko": "무엇이 SanDisk 주식을 급등시킬 수 있습니까?",
@@ -11932,10 +11816,6 @@
     "ko": "오늘 PLTR, DT, DDOG 주식이 52주 최고가로 급등한 이유는 무엇입니까?",
     "seen": "2026-10-13"
   },
-  "Why Did SanDisk Stock Jump?": {
-    "ko": "SanDisk 주가가 급등한 이유는 무엇입니까?",
-    "seen": "2026-10-02"
-  },
   "Why Did Software Fears Push Microsoft (NASDAQ:MSFT) Under USD 500 and Leave the Stock Down 2.27%?": {
     "ko": "소프트웨어 공포로 인해 Microsoft(NASDAQ:MSFT)가 USD 500 미만으로 하락하고 주가가 2.27% 하락한 이유는 무엇입니까?",
     "seen": "2026-11-18"
@@ -12018,7 +11898,11 @@
   },
   "Why is Microsoft stock sliding today?": {
     "ko": "오늘 Microsoft 주식이 하락하는 이유는 무엇입니까?",
-    "seen": "2026-12-01"
+    "seen": "2026-12-02"
+  },
+  "Why Is Nvidia (NVDA) Stock Up Today? SpaceX Partnership and Kyber Galaxy Explained": {
+    "ko": "오늘 Nvidia(NVDA) 주식이 상승하는 이유는 무엇입니까? SpaceX 파트너십과 Kyber Galaxy 설명",
+    "seen": "2026-12-02"
   },
   "Why Is NVIDIA Stock Gaining Thursday?": {
     "ko": "NVIDIA 주식이 목요일에 상승하는 이유는 무엇입니까?",
@@ -12318,7 +12202,7 @@
   },
   "Why You Should Start Buying Microsoft Stock Now": {
     "ko": "지금 Microsoft Stock 구매를 시작해야 하는 이유",
-    "seen": "2026-12-01"
+    "seen": "2026-12-02"
   },
   "Why You Should Think About Palantir Differently Now": {
     "ko": "이제 Palantir에 대해 다르게 생각해야 하는 이유",
@@ -12418,6 +12302,6 @@
   },
   "코스피 장 초반 강보합세…코스닥 1%대 상승": {
     "ko": "코스피 장강강보합세…코스닥 1%대행사",
-    "seen": "2026-12-01"
+    "seen": "2026-12-02"
   }
 }
