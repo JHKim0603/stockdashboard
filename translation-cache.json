@@ -1723,6 +1723,10 @@
     "ko": "Citi는 S&P 500이 8,100을 기록했다고 밝혔습니다. 시장 절반이 먼저 협력해야 한다.",
     "seen": "2026-10-15"
   },
+  "Citigroup sees S&P 500 index hitting 8,300 by end of 2027": {
+    "ko": "씨티그룹은 S&P 500 지수가 2027년 말까지 8,300에 도달할 것으로 예상합니다.",
+    "seen": "2026-12-03"
+  },
   "Closing Bell Movers: Aecom up over 6% after Q4 beat": {
     "ko": "마감 벨 무버: Aecom은 4분기 승리 후 6% 이상 상승",
     "seen": "2026-11-17"
@@ -3969,7 +3973,7 @@
   },
   "Micron (MU) Falls More Steeply Than Broader Market: What Investors Need to Know": {
     "ko": "마이크론(MU)은 더 넓은 시장보다 더 가파르게 하락합니다: 투자자가 알아야 할 사항",
-    "seen": "2026-10-23"
+    "seen": "2026-12-03"
   },
   "Micron (MU) Has Next Year’s High-Bandwidth Memory Mostly Sold. Can That Anchor a Decade-Long Case?": {
     "ko": "마이크론(MU) 내년 고대역폭 메모리 대부분 팔려 그 앵커가 10년 동안 지속될 수 있을까?",
@@ -4891,6 +4895,10 @@
     "ko": "마이크로소프트(MSFT) CFO는 2026년 6월 10일 채택된 거래 계획에 따라 7,305주를 매각합니다.",
     "seen": "2026-10-15"
   },
+  "Microsoft (MSFT) Declares $0.98 Quarterly Dividend, Payable March 11": {
+    "ko": "마이크로소프트(MSFT)는 0.98달러의 분기별 배당금을 3월 11일 지급한다고 발표했습니다.",
+    "seen": "2026-12-03"
+  },
   "Microsoft (MSFT) EVP Amy Coleman delivers or withholds 89 shares for exercise price or tax liability.": {
     "ko": "Microsoft(MSFT) EVP Amy Coleman은 행사 가격 또는 납세 의무를 위해 89주를 인도하거나 보류합니다.",
     "seen": "2026-11-17"
@@ -5023,6 +5031,10 @@
     "ko": "마이크로소프트(MSFT) 주가 예측: 월스트리트 분석가들은 22% 상승 여력을 본다",
     "seen": "2026-11-13"
   },
+  "Microsoft (MSFT) Stock Price Prediction: $475 stock tests support as analyst targets cluster above $630": {
+    "ko": "Microsoft(MSFT) 주가 예측: 분석가가 $630 이상의 클러스터를 목표로 하므로 $475 주식 테스트 지원",
+    "seen": "2026-12-03"
+  },
   "Microsoft (MSFT) Stock Price Prediction: AI enthusiasm meets a fading short-term trend": {
     "ko": "마이크로소프트(MSFT) 주가 예측: AI에 대한 열광이 사라져가는 단기 추세를 만나다",
     "seen": "2026-11-25"
@@ -5122,6 +5134,10 @@
   "Microsoft Announces $25 Billion Senior Notes Offering": {
     "ko": "Microsoft, 250억 달러 규모의 시니어 노트 제공 발표",
     "seen": "2026-11-05"
+  },
+  "Microsoft announces quarterly dividend": {
+    "ko": "마이크로소프트, 분기별 배당 발표",
+    "seen": "2026-12-03"
   },
   "Microsoft AWS Rivalry Intensifies and EU Scrutiny Weighs as MSFT Tests the Support": {
     "ko": "MSFT가 지원을 테스트함에 따라 Microsoft AWS 경쟁이 심화되고 EU 조사가 중요해졌습니다.",
@@ -5972,9 +5988,9 @@
     "seen": "2026-11-25"
   },
   "Musk Will Give Every U.S. Child a SpaceX Share “Every Year.” That’s About $9 Billion a Year at Today’s Price": {
-    "fix": 1,
+    "ko": "머스크는 모든 미국 어린이에게 “매년” SpaceX 주식을 제공할 것입니다. 현재 가격으로 환산하면 연간 약 90억 달러에 달합니다.",
     "seen": "2026-11-28",
-    "ko": "머스크는 모든 미국 어린이에게 “매년” SpaceX 주식을 제공할 것입니다. 현재 가격으로 환산하면 연간 약 90억 달러에 달합니다."
+    "fix": 1
   },
   "Nasdaq 100 and S&P500: E-mini Futures Slip as Traders Await ADP Jobs Report": {
     "ko": "Nasdaq 100 및 S&P500: 트레이더들이 ADP 채용 보고서를 기다리면서 E-mini 선물 하락",
@@ -6104,6 +6120,10 @@
     "ko": "나스닥 종합지수(Nasdaq Composite)는 알파벳 하락으로 목요일에 72포인트 상승했습니다 - ad-hoc-news.de",
     "seen": "2026-10-29"
   },
+  "Nasdaq Composite holds in correction territory after 0.45% decline": {
+    "ko": "나스닥 종합지수는 0.45% 하락 후 조정 영역에서 보유",
+    "seen": "2026-12-03"
+  },
   "Nasdaq Composite Index (.IXIC)": {
     "ko": "나스닥 종합지수(.IXIC)",
     "seen": "2026-10-29"
@@ -6119,6 +6139,10 @@
   "Nasdaq Composite rebounds 1.09% to 24,579.42 after AI sell-off - ad-hoc-news.de": {
     "ko": "나스닥 종합지수는 AI 매도 이후 1.09% 반등한 24,579.42를 기록했습니다 - ad-hoc-news.de",
     "seen": "2026-11-07"
+  },
+  "Nasdaq Composite remains in correction after closing at 24,689.01": {
+    "ko": "Nasdaq Composite는 24,689.01로 마감한 후 조정 상태를 유지합니다.",
+    "seen": "2026-12-03"
   },
   "Nasdaq Composite Rises to 26,549.85 After the Fed Decision as Alphabet Sinks 10% and Microsoft Rises After Hours": {
     "ko": "나스닥 종합지수는 연준의 결정 이후 알파벳이 10% 하락하고 마이크로소프트가 시간 외 상승하면서 26,549.85로 상승",
@@ -6583,6 +6607,10 @@
   "Nasdaq, S&P 500 Futures Slip After Strong December Start, Markets Watch Huang’s Congress Testimony: BRK.B, CRDO, NLST, BB Stocks In Focus": {
     "ko": "Nasdaq, S&P 500 선물은 강력한 12월 시작 후 하락, 시장은 Huang의 의회 증언을 지켜봅니다: BRK.B, CRDO, NLST, BB 주식에 집중",
     "seen": "2026-12-02"
+  },
+  "Netlist, Inc.(NasdaqCM: NLST) added to NASDAQ Composite Index": {
+    "ko": "Netlist, Inc.(NasdaqCM: NLST) 나스닥 종합지수에 편입",
+    "seen": "2026-12-03"
   },
   "Never bought Nvidia stock? Its slide could still hit your 401(k).": {
     "ko": "Nvidia 주식을 구매한 적이 없나요? 그 슬라이드는 여전히 401(k)에 부딪힐 수 있습니다.",
@@ -7968,6 +7996,10 @@
     "ko": "Palantir(PLTR) 주식은 3분기 실적이 엄청난 마진을 보여주면서 냉각됩니다.",
     "seen": "2026-11-04"
   },
+  "Palantir (PLTR) Stock Could Be 16% Overvalued Following New Defense Deal": {
+    "ko": "Palantir(PLTR) 주식은 새로운 방산 거래로 인해 16% 과대평가될 수 있습니다.",
+    "seen": "2026-12-03"
+  },
   "Palantir (PLTR) Stock Could Be 5% Above Fair Value Despite Sovereign AI Expansion": {
     "ko": "Palantir(PLTR) 주식은 소버린 AI 확장에도 불구하고 공정 가치보다 5% 높을 수 있습니다.",
     "seen": "2026-10-28"
@@ -7991,6 +8023,10 @@
   "Palantir (PLTR) Stock May Trade At A Premium Despite Sovereign AI Buzz": {
     "ko": "Palantir (PLTR) 주식은 주권 AI 버즈에도 불구하고 프리미엄으로 거래될 수 있습니다",
     "seen": "2026-10-14"
+  },
+  "Palantir (PLTR) Stock Price Prediction: $185.52 tests upper Bollinger resistance as Bernstein and Stifel lift targets": {
+    "ko": "Palantir (PLTR) 주가 예측: $185.52는 Bernstein 및 Stifel 리프트 목표에 따라 상부 볼린저 저항을 테스트합니다.",
+    "seen": "2026-12-03"
   },
   "Palantir (PLTR) Stock Price Prediction: Bernstein and Stifel targets meet a $179.45 reclaim of key moving averages": {
     "ko": "Palantir (PLTR) 주가 예측: Bernstein 및 Stifel 목표는 주요 이동 평균의 $179.45 회수를 충족합니다.",
@@ -8824,6 +8860,10 @@
     "ko": "Renaissance Technologies, 734억 달러 규모의 3분기 포트폴리오에서 Micron Technology(MU) 지분 확대",
     "seen": "2026-11-18"
   },
+  "Research Alliance Corporation V(NasdaqCM: RACV) added to NASDAQ Composite Index": {
+    "ko": "Research Alliance Corporation V(NasdaqCM: RACV)가 NASDAQ 종합지수에 추가되었습니다.",
+    "seen": "2026-12-03"
+  },
   "Retail Investors Lose 563T Won as Foreigners Sell 224T": {
     "ko": "외국인 224조원 매도에 개인투자자 563조원 손실",
     "seen": "2026-11-25"
@@ -8846,7 +8886,7 @@
   },
   "Rocket Companies stock jumps on mortgage giant's looming addition to the S&P 500": {
     "ko": "Rocket Companies의 주식은 모기지 거대 기업의 S&P 500 편입으로 급등했습니다.",
-    "seen": "2026-12-02"
+    "seen": "2026-12-03"
   },
   "Rocket Is Seen Thriving in a Tough Housing Market as It Joins the S&P 500": {
     "ko": "Rocket은 S&P 500에 합류하면서 어려운 주택 시장에서 번창하고 있습니다.",
@@ -10447,6 +10487,10 @@
   "SpaceX Stock Falls as Ukraine Groups Challenge Musk's Starlink Deal With the FCC": {
     "ko": "우크라이나 그룹이 FCC와 머스크의 스타링크 거래에 도전하면서 SpaceX 주가 하락",
     "seen": "2026-12-02"
+  },
+  "SpaceX Stock Premarket Today: SPCX Slips As AT&T Challenges Spectrum Deal": {
+    "ko": "오늘 SpaceX 주식 프리마켓: AT&T가 스펙트럼 거래에 도전하면서 SPCX 하락",
+    "seen": "2026-12-03"
   },
   "SpaceX Stock Premarket Today: SPCX Slips As FCC Petition Targets Spectrum Deal": {
     "ko": "오늘 SpaceX 주식 프리마켓: FCC 청원이 스펙트럼 거래를 목표로 함에 따라 SPCX 하락",
