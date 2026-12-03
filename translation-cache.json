@@ -28,7 +28,7 @@
     "ko": "'아무 것도 변하지 않았습니다': Jensen Huang의 축출 이후 일부 Nvidia 주식 상승세가 흔들리지 않는 이유"
   },
   "‘Something to Fall Back On,’ Says Top Investor About Sandisk Stock": {
-    "seen": "2026-12-02",
+    "seen": "2026-12-03",
     "ko": "Sandisk 주식에 대한 최고 투자자는 '다시 의지해야 할 것'이라고 말합니다."
   },
   "‘Trump Put’ Protects Nvidia Growth Through 2028, Says Gary Black as NVDA Stock Trades at Cheapest Valuati": {
@@ -1535,6 +1535,10 @@
     "seen": "2026-11-25",
     "ko": "31.5%의 하루 후에 Nvidia 주식을 구매, 판매 또는 보유하시겠습니까?"
   },
+  "Buy, Sell Or Hold Nvidia Stock At $152?": {
+    "seen": "2026-12-03",
+    "ko": "Nvidia 주식을 152달러에 구매, 판매 또는 보유하시겠습니까?"
+  },
   "Buyer beware? Nvidia's volatile swings expose risks of single-stock ETFs": {
     "seen": "2026-11-27",
     "ko": "구매자 조심하세요? Nvidia의 불안정한 변동으로 인해 단일 주식 ETF의 위험이 노출되었습니다."
@@ -1606,6 +1610,10 @@
   "Can Sandisk (SNDK) Support Its Price On Future Cash Flow?": {
     "seen": "2026-10-20",
     "ko": "Sandisk(SNDK)가 미래 현금 흐름에 대한 가격을 지원할 수 있습니까?"
+  },
+  "Can Starlink Keep Paying for SpaceX’s (SPCX) Massive AI Build-Out?": {
+    "seen": "2026-12-03",
+    "ko": "Starlink가 SpaceX(SPCX)의 대규모 AI 구축에 대한 비용을 계속 지불할 수 있습니까?"
   },
   "Can Strong Data Center & Edge Boost SNDK's Top Line in Q1 Earnings?": {
     "seen": "2026-10-29",
@@ -1898,6 +1906,10 @@
   "Does Micron Technology (MU) Look Fully Valued On Cash Flow?": {
     "seen": "2026-11-13",
     "ko": "Micron Technology(MU)는 현금 흐름 측면에서 충분히 가치가 있다고 보입니까?"
+  },
+  "Does SanDisk Stock’s Fall Since June Change Anything?": {
+    "seen": "2026-12-03",
+    "ko": "6월 이후 SanDisk 주가 하락이 변화를 가져올까요?"
   },
   "Does the Risk-Reward Profile Still Favor Alphabet (GOOGL) Investors?": {
     "seen": "2026-10-14",
@@ -3007,6 +3019,10 @@
     "seen": "2026-11-05",
     "ko": "2026년 11월 4일 수요일 미국 주요 주가 지수의 흐름"
   },
+  "How major US stock indexes fared Wednesday 12/2/2026": {
+    "seen": "2026-12-03",
+    "ko": "2026년 12월 2일 수요일 미국 주요 주가 지수의 흐름"
+  },
   "How Microsoft’s (MSFT) Valuation Crashed From 75x to 10x – Even as Earnings Kept Growing": {
     "seen": "2026-11-21",
     "ko": "Microsoft(MSFT)의 가치 평가가 75배에서 10배로 추락한 이유 - 수익은 계속 증가하고 있음에도 불구하고"
@@ -3298,6 +3314,10 @@
   "Is Chinese Memory Competition Altering The Investment Case For Micron Stock (MU)?": {
     "seen": "2026-10-16",
     "ko": "중국 메모리 경쟁이 마이크론 주식(MU)에 대한 투자 사례를 바꾸고 있습니까?"
+  },
+  "Is Freeport-McMoRan Stock Outperforming the S&P 500?": {
+    "seen": "2026-12-03",
+    "ko": "Freeport-McMoRan 주식이 S&P 500을 능가합니까?"
   },
   "Is Gemini Neon Behind Alphabet's (NASDAQ:GOOGL) Sharp Share Gain?": {
     "seen": "2026-12-02",
@@ -6012,9 +6032,9 @@
     "ko": "MU: Micron Technology Inc.에서 제출한 SEC 양식 DEFA14A"
   },
   "Musk Will Give Every U.S. Child a SpaceX Share “Every Year.” That’s About $9 Billion a Year at Today’s Price": {
-    "seen": "2026-11-28",
+    "ko": "머스크는 모든 미국 어린이에게 “매년” SpaceX 주식을 제공할 것입니다. 현재 가격으로 환산하면 연간 약 90억 달러에 달합니다.",
     "fix": 1,
-    "ko": "머스크는 모든 미국 어린이에게 “매년” SpaceX 주식을 제공할 것입니다. 현재 가격으로 환산하면 연간 약 90억 달러에 달합니다."
+    "seen": "2026-11-28"
   },
   "Nasdaq 100 and S&P500: E-mini Futures Slip as Traders Await ADP Jobs Report": {
     "seen": "2026-12-02",
@@ -7896,6 +7916,10 @@
     "seen": "2026-11-11",
     "ko": "1950년 이후 11월 2일만이 S&P 500의 상황이 올해보다 악화되기 시작했습니다. 다른 약한 시작에 따른 결과는 다음과 같습니다."
   },
+  "OpenAI and Elon Musk’s SpaceX Strike a Surprise AI Coding Deal": {
+    "seen": "2026-12-03",
+    "ko": "OpenAI와 Elon Musk의 SpaceX, 놀라운 AI 코딩 계약 체결"
+  },
   "OpenAI revenue shock drags Korea stocks lower as foreigners sell": {
     "seen": "2026-10-13",
     "ko": "OpenAI 매출 충격, 외국인 매도로 한국 증시 하락"
@@ -9236,6 +9260,10 @@
     "seen": "2026-10-30",
     "ko": "오늘 S&P 500: 알파벳의 기록적인 매도세가 GDP 3.4% 상승을 압도하면서 지수는 7,695.25로 하락"
   },
+  "S&P 500 Today: What Investors Need to Know After the Stock Market Opened": {
+    "seen": "2026-12-03",
+    "ko": "오늘의 S&P 500: 주식 시장 개장 후 투자자들이 알아야 할 사항"
+  },
   "S&P 500 Today: What Investors Need to Know Before the Stock Market Opens": {
     "seen": "2026-12-02",
     "ko": "오늘의 S&P 500: 주식 시장이 개장하기 전에 투자자들이 알아야 할 사항"
@@ -10464,6 +10492,10 @@
     "seen": "2026-12-01",
     "ko": "SpaceX (NASDAQ:SPCX) 주가 3.2% 상승"
   },
+  "SpaceX (SPCX) Stock Could Be A Bargain On Cash Flow": {
+    "seen": "2026-12-03",
+    "ko": "SpaceX (SPCX) 주식은 현금 흐름에 대한 협상이 될 수 있습니다"
+  },
   "SpaceX $SPCX Shares Sold by a16z Capital Management L.L.C.": {
     "seen": "2026-12-01",
     "ko": "a16z Capital Management L.L.C.에서 SpaceX $SPCX 주식을 매각했습니다."
@@ -11028,6 +11060,10 @@
     "seen": "2026-12-02",
     "ko": "Tesla, SpaceX 및 Rocket Lab 주식: 단 1개만 구매해야 합니다."
   },
+  "Tesla's Expensive Stock Means SpaceX Risks Overpaying in Merger": {
+    "seen": "2026-12-03",
+    "ko": "Tesla의 비싼 주식은 SpaceX가 합병에서 초과 지불 위험을 의미합니다."
+  },
   "The 2 S&P 500 Stocks That Could Possibly Hold Up the Whole Index if the AI Trade Collapses": {
     "seen": "2026-10-27",
     "ko": "AI 거래가 무너지면 전체 지수를 지탱할 수 있는 S&P 500 주식 2개"
@@ -11227,6 +11263,10 @@
   "The S&P 500 Just Fell More Than 4% in a Day From Near Its Record. Here's What Happened Next in 2 Similar Situations Since 1950.": {
     "seen": "2026-11-07",
     "ko": "S&P 500 지수는 기록적인 수준에서 하루 만에 4% 이상 하락했습니다. 1950년 이후 2가지 유사한 상황에서 다음에 무슨 일이 일어났는지 살펴보겠습니다."
+  },
+  "The S&P 500 Just Had Its Worst November Since 2008. Here's What History Says Happens Next.": {
+    "seen": "2026-12-03",
+    "ko": "S&P 500은 2008년 이후 최악의 11월을 보냈습니다. 역사가 말하는 다음은 다음과 같습니다."
   },
   "The S&P 500 Just Had the Second-Biggest Point Gain in Its History": {
     "seen": "2026-11-24",
@@ -11959,6 +11999,10 @@
   "Want to Invest in Top Growth Stocks Like Amazon, Apple, and Microsoft but Avoid Nvidia? Consider This Low-Cost Vanguard ETF That’s Up 24.8% This Year.": {
     "seen": "2026-11-15",
     "ko": "Amazon, Apple, Microsoft와 같은 최고 성장주에 투자하고 싶지만 Nvidia는 피하고 싶으신가요? 올해 24.8% 상승한 이 저비용 Vanguard ETF를 생각해 보십시오."
+  },
+  "Warren Buffett Favored Vanguard’s S&P 500 Strategy: How Investors Can Replicate It With VOO": {
+    "seen": "2026-12-03",
+    "ko": "Warren Buffett은 Vanguard의 S&P 500 전략을 선호했습니다: 투자자가 VOO를 통해 이를 복제할 수 있는 방법"
   },
   "Warren Buffett Said \"Mr. Market Is There to Serve You, Not to Guide You.\" It's the Best Rule I Know for a Stock Market Correction.": {
     "seen": "2026-11-29",
