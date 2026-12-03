@@ -36,15 +36,15 @@
     "crypto": 100
   },
   "2026-12-03": {
-    "total": 603,
-    "ai": 70,
-    "memory": 49,
-    "earnings": 24,
-    "target": 13,
+    "total": 550,
+    "ai": 64,
+    "memory": 50,
+    "earnings": 21,
+    "target": 17,
     "rates": 6,
     "policy": 2,
-    "fx": 1,
-    "flow": 11,
-    "crypto": 130
+    "fx": 0,
+    "flow": 10,
+    "crypto": 97
   }
 }
