@@ -664,6 +664,10 @@
   .jump-nav a:hover { color: var(--accent); border-color: var(--accent); }
   .jump-nav a:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
   .chart-marks { font-size: 12px; color: var(--ink-muted); margin-top: 2px; }
+  .cards-legend { max-width: var(--page-max); margin: 0 auto 10px; font-size: 12.5px; color: var(--ink-muted); line-height: 1.55; }
+  .ind-fg { margin: 4px 0 10px; }
+  .ind-fg-h { font-size: 13px; color: var(--ink-secondary); display: flex; gap: 8px; align-items: baseline; }
+  .ind-fg-h b { color: var(--ink-primary); }
   /* 이평선 도달 매수 기준 */
   .cross-badge.ma { color: #fff; background: var(--accent); }
   .ma-levels { font-size: 12.5px; color: var(--ink-muted); line-height: 1.5; }
@@ -861,7 +865,7 @@
 
   /* 관련 지표(2026-11-23): 메모리 가격, 국내 증시 자금, 외국인 매매, 시장 심리. 카드 2장짜리 묶음(half)은 넓은 화면에서 나란히 두고
      카드 높이를 맞춘다(묶음과 카드를 세로 flex 로 늘림). 기간 단추는 묶음마다 하나. 휴대폰에서는 묶음 설명을 접는다. */
-  .ind-groups { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 4px 28px; }
+  .ind-groups { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 4px 28px; align-items: start; }   /* 나란한 묶음이 서로 높이를 맞추지 않게(2026-12-04) */
   .ind-group { grid-column: 1 / -1; min-width: 0; display: flex; flex-direction: column; }
   .ind-group.half { grid-column: auto; }
   .ind-ghead { display: flex; align-items: center; flex-wrap: wrap; gap: 4px 10px; margin: 12px 0 2px; }
@@ -3449,22 +3453,7 @@
       tooltip.classList.remove("visible");
     });
 
-    if (crossMarks || alertMarks || mkt || stageShown.length || stageMarks) {
-      const cap = document.createElement("div");
-      cap.className = "chart-marks";
-      const parts = [];
-      if (crossMarks) parts.push("세로 점선은 20일선과 60일선이 교차한 날");
-      if (alertMarks) parts.push("주황 가로선은 알림가");
-      if (stageShown.length) parts.push("청록 점선은 분할 매수 단계 가격");
-      if (stageMarks) parts.push("▲는 그 단계에 들어간 날");
-      const sentences = parts.length ? [parts.join(", ") + "입니다."] : [];
-      if (mkt && mkt.pct !== null) {
-        // 두 수익률은 그래프 위 기간 수익률 줄에 있다(2026-11-28). 여기서는 점선이 무엇인지만 말한다.
-        sentences.push("회색 점선은 같은 출발점에서 본 " + mkt.name + "입니다.");
-      }
-      cap.textContent = sentences.join(" ");
-      chartWrap.appendChild(cap);
-    }
+    // 그래프 설명 줄(세로 점선, 청록 점선, ▲, 회색 점선)은 카드마다 같은 문장이라 카드 구역 위에 한 번만 둔다(2026-12-04, 전에는 14번 반복).
     return chartWrap;
   }
 
@@ -3676,6 +3665,13 @@
 
   // ---- 카드: 분야별 구역 ------------------------------------------------------------------
   const groupsHost = document.getElementById("card-groups");
+  {
+    const lg = document.createElement("p");
+    lg.className = "cards-legend";
+    lg.textContent = "종목 카드 그래프의 세로 점선은 20일선과 60일선이 교차한 날, 청록 점선은 분할 매수 단계 가격, ▲는 그 단계에 들어간 날, 주황 가로선은 알림가입니다. " +
+      "[시장과 비교]를 켜면 같은 출발점에서 본 시장 지수(국내 종목은 코스피, 미국 종목은 나스닥)가 회색 점선으로 겹칩니다.";
+    groupsHost.appendChild(lg);
+  }
   groupNames.forEach((g, gi) => {
     const sec = document.createElement("section");
     sec.className = "card-group";
@@ -4103,6 +4099,8 @@
     return (st._stageEntries = out);
   }
 
+  // CNN 공포·탐욕 그리기 함수. '그림' 구역이 만들고 '관련 지표'의 시장 심리 묶음이 쓴다(2026-12-04).
+  let FG_DRAW = null;
   // ---- 그림으로 보기: 매수 단계 지도, 하락폭과 최근 흐름, 시장 심리 -----------------------------------------
   (function buildVisual() {
     const host = document.getElementById("visual");
@@ -4263,15 +4261,15 @@
         '<div class="bm-list">' + mapHtml() + '</div></div>' +
         '<div class="vis-panel" id="vis-quad"><h4>낙폭과 최근 1개월 수익률</h4><div class="vis-sub">오른쪽일수록 52주 고점 대비 낙폭이 크고, 위쪽일수록 최근 1개월 수익률이 높습니다. 색칠한 칸은 고점보다 20% 넘게 빠진 뒤 최근 1개월에 반등한 종목 자리입니다.' +
         (Object.keys(holdingValues()).length ? ' 점 크기는 내 보유 금액입니다.' : '') + '</div><div class="qd-wrap"></div></div>' +
-        (fearGreed ? '<div class="vis-panel vis-wide" id="vis-fg"><h4>시장 심리 (CNN 공포·탐욕지수)</h4><div class="fg-wrap"></div></div>' : '') + '</div>';
+        '</div>';
       drawSized();
     }
     function drawSized() {
       const qw = host.querySelector("#vis-quad .qd-wrap");
       if (qw) qw.innerHTML = quadHtml(qw.clientWidth || 520);
-      const fw = host.querySelector("#vis-fg .fg-wrap");
-      if (fw) fw.innerHTML = fgHtml(fw.clientWidth || 700);
     }
+    // CNN 공포·탐욕 게이지와 1년 추이는 '관련 지표'의 시장 심리 묶음으로 옮겼다(심리 지표가 두 구역에 나뉘어 있었음). 그리기는 이 함수를 그대로 쓴다.
+    FG_DRAW = el => { el.innerHTML = fgHtml(el.clientWidth || 700); };
     host.addEventListener("click", e => {
       const it = e.target.closest("[data-i]");
       if (it) goCard(Number(it.dataset.i));
@@ -4603,7 +4601,7 @@
       arr(IND.funds).filter(x => x && x.valueText), { defR: "1Y" });
     addGroup("for", "외국인 매매", '네이버 증권의 투자자별 매매 자료입니다. 막대는 날마다 외국인이 순매수(빨강)하거나 순매도(파랑)한 금액이고, 수량에 그날 종가를 곱해 어림했습니다. 옅은 바탕은 최근 5거래일입니다.',
       arr(IND.foreign).filter(x => x && arr(x.d).length), { half: true, bar: true, defR: "60", extra: { kind: "bar" } });
-    addGroup("psy", "시장 심리", 'VIX는 미국 증시의 불안 정도이며, 점선은 보통 불안(20)과 공포(30)로 보는 선입니다. 코인 공포·탐욕지수는 Alternative.me가 비트코인 시세 변동과 거래량 등으로 매긴 0~100 점수입니다.',
+    addGroup("psy", "시장 심리", 'CNN 공포·탐욕지수는 미국 증시 심리를 0~100으로 매긴 값입니다. VIX는 미국 증시의 불안 정도이며, 점선은 보통 불안(20)과 공포(30)로 보는 선입니다. 코인 공포·탐욕지수는 Alternative.me가 비트코인 시세 변동과 거래량 등으로 매긴 0~100 점수입니다.',
       [IND.vix, IND.coinFg].filter(x => x && x.valueText), { half: true, defR: "1Y" });
     if (!GROUPS.length && !IND.failNote) return;
     host.innerHTML = '<h3>관련 지표</h3><div class="vis-sub">관심 종목의 값에 영향을 주는 메모리 가격, 국내 증시 자금, 외국인 매매, 시장 심리입니다. ' +
@@ -4611,6 +4609,18 @@
       (IND.failNote ? '<div class="ind-fail">' + esc(IND.failNote) + '</div>' : "") +
       '<div class="ind-groups">' + GROUPS.map(groupHtml).join("") + '</div>';
     host.hidden = false;
+    // CNN 공포·탐욕지수(미국 증시 심리)를 시장 심리 묶음 설명 아래에 둔다(2026-12-04).
+    if (FG_DRAW && fearGreed) {
+      const fgBox = document.createElement("div");
+      fgBox.className = "ind-fg";
+      fgBox.innerHTML = '<div class="ind-fg-h"><b>CNN 공포·탐욕지수</b><span>미국 증시 심리, 0~100</span></div><div class="fg-wrap"></div>';
+      const psySub = host.querySelector('.ind-group[data-g="psy"] .ind-sub');
+      if (psySub) psySub.after(fgBox); else host.appendChild(fgBox);
+      const drawFg = () => FG_DRAW(fgBox.querySelector(".fg-wrap"));
+      drawFg();
+      let fgT = null;
+      window.addEventListener("resize", () => { clearTimeout(fgT); fgT = setTimeout(drawFg, 150); });
+    }
     const drawAll = () => GROUPS.forEach(drawGroup);
     host.addEventListener("click", e => {
       const b = e.target.closest(".ind-rng button[data-r]");
@@ -5407,7 +5417,7 @@
     const T = TOPICS;
     if (!T || !(T.items || []).length) return;
     host.innerHTML = '<h3>요즘 이슈</h3><div class="vis-sub">최근 7일 관심 종목 기사 ' + Number(T.total).toLocaleString("ko-KR") + '건을 제목 단어로 주제에 붙여 센 결과입니다. ' +
-      '한 기사가 여러 주제에 들 수 있고, 영문 기사는 원문 제목으로 셉니다.' + (T.baseDays >= 3 ? ' 8~28일 전 기록 평균보다 5%p 넘게 늘어난 주제를 먼저 둡니다.' : '') + '</div>' +
+      '한 기사가 여러 주제에 들 수 있고, 영문 기사는 원문 제목으로 셉니다. 종목마다 기사 수가 달라(코인 기사가 가장 많음) 종목마다 같은 무게로 셉니다.' + (T.baseDays >= 3 ? ' 8~28일 전 기록 평균보다 5%p 넘게 늘어난 주제를 먼저 둡니다.' : '') + '</div>' +
       '<div class="iss-grid">' + T.items.map(it => '<div class="iss-card"><div class="iss-k">' + (it.rise ? "많이 늘어난 주제" : "많이 나온 주제") + '</div>' +
         '<div class="iss-n">' + esc(it.name) + '</div><div class="iss-t">' + esc(it.text) + '</div>' +
         ((it.idx || []).length ? '<div class="iss-x"><div class="iss-xk">관련 지수</div>' + it.idx.map(o => '<div class="iss-xr"><span>' + esc(o.n) + '</span><b>' + esc(o.v) + '</b>' +

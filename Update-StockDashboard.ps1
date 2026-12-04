@@ -2803,7 +2803,20 @@ try {
         $fomcLines += "$($fomc[0].Substring(0, 4))년 이후 FOMC 발표일 $($fN.n)번, 나스닥의 발표일 하루 등락 폭은 평균 $($fN.avg.ToString('0.0', $invC))%였습니다(평소 하루 $($fN.normal.ToString('0.0', $invC))%). 오른 날은 $($fN.up)번입니다."
     }
     if ($fK) { $fomcLines += "코스피는 발표 다음 날 등락 폭이 평균 $($fK.avg.ToString('0.0', $invC))%였습니다(평소 $($fK.normal.ToString('0.0', $invC))%)." }
-    $fomcWhy = $fomcLines -join " "
+    # 일정의 볼 점에는 지난번 발표일 반응만 적는다. 2015년 이후 평균은 '과거와 비교'에만 둔다(같은 문장이 두 곳에 나왔음, 2026-12-04).
+    $fomcWhy = ""
+    if ($fomc.Count) {
+        $fl = [string]$fomc[-1]; $fParts = @()
+        $Ln = $long["^IXIC"]
+        if ($Ln -and $Ln.pos.ContainsKey($fl)) { $j = $Ln.pos[$fl]; if ($j -ge 1) { $fParts += "나스닥은 $(Format-Pct1 (($Ln.close[$j] / $Ln.close[$j - 1] - 1) * 100) -pair)" } }
+        $Lk = $long["^KS11"]
+        if ($Lk) {
+            $j = [Array]::BinarySearch($Lk.dates, $fl, [StringComparer]::Ordinal); $j = if ($j -ge 0) { $j + 1 } else { -bnot $j }
+            if ($j -ge 1 -and $j -lt $Lk.close.Count) { $fParts += "코스피는 다음 날 $(Format-Pct1 (($Lk.close[$j] / $Lk.close[$j - 1] - 1) * 100) -pair)" }
+        }
+        $flD = [datetime]::ParseExact($fl, "yyyy-MM-dd", $invC)
+        if ($fParts.Count) { $fomcWhy = "지난번 발표($($flD.Month)/$($flD.Day)) 날 $($fParts -join ', ')였습니다." }
+    }
     # 실적 발표 전후 이틀(발표 전날 종가 → 발표 다음 날 종가). 장 시작 전·마감 후 발표를 모두 담는다. 발표일은 Nasdaq 이 주는 최근 4번을 earnings-cache.json 에 쌓는다.
     $earnList = @()
     foreach ($st in @($stocks | Where-Object { $_.kind -eq "us" })) {
@@ -2854,15 +2867,28 @@ try {
     $pool = @($script:newsPool)
     $tot = $pool.Count
     if ($tot -ge 20) {
-        $cnt = @{}; $bySym = @{}
+        $cnt = @{}; $bySym = @{}; $perSym = @{}
         foreach ($t in $topicDefs) { $cnt[$t.key] = 0; $bySym[$t.key] = @{} }
         foreach ($p in $pool) {
+            $sk = if ($p.sym) { [string]$p.sym } else { "?" }
+            if (-not $perSym.ContainsKey($sk)) { $perSym[$sk] = @{ n = 0; t = @{} } }
+            $perSym[$sk].n++
             foreach ($t in $topicDefs) {
                 if ([regex]::IsMatch([string]$p.title, $t.kw, 'IgnoreCase')) {
                     $cnt[$t.key]++
+                    $perSym[$sk].t[$t.key] = 1 + [int]$perSym[$sk].t[$t.key]
                     if ($p.sym) { $bySym[$t.key][$p.sym] = 1 + [int]$bySym[$t.key][$p.sym] }
                 }
             }
+        }
+        # 종목마다 같은 무게로 센 비중(2026-12-04): 종목별 '그 주제 기사 ÷ 그 종목 기사'의 평균(기사 3건 이상인 종목만).
+        # 기사 수로만 세면 기사가 많은 코인 두 종목 때문에 '코인 시장'이 늘 1위였다.
+        $symsW = @($perSym.Keys | Where-Object { $_ -ne "?" -and $perSym[$_].n -ge 3 })
+        $wShare = @{}
+        foreach ($t in $topicDefs) {
+            $acc = 0.0
+            foreach ($sk in $symsW) { $acc += [double]([int]$perSym[$sk].t[$t.key]) / [double]$perSym[$sk].n }
+            $wShare[$t.key] = if ($symsW.Count) { $acc / $symsW.Count * 100 } else { $cnt[$t.key] / $tot * 100 }
         }
         # 날짜별 기록(최근 60일). 같은 날 여러 번 돌면 그날 값을 덮어쓴다.
         $topicCachePath = Join-Path $root "news-topic-cache.json"
@@ -2871,7 +2897,8 @@ try {
             try { $rawTc = Get-Content -Path $topicCachePath -Raw -Encoding UTF8 | ConvertFrom-Json; foreach ($pp in $rawTc.PSObject.Properties) { $tc[$pp.Name] = $pp.Value } } catch { Write-Warning "news-topic-cache.json 을 읽지 못했습니다: $($_.Exception.Message)" }
         }
         $todayK = $nowKst.ToString("yyyy-MM-dd")
-        $rec = [ordered]@{ total = $tot }; foreach ($t in $topicDefs) { $rec[$t.key] = $cnt[$t.key] }
+        # v 2: 주제 값이 종목마다 같은 무게로 센 비중(%)이다. v 가 없는 예전 기록(기사 수)은 견줄 때 쓰지 않는다.
+        $rec = [ordered]@{ total = $tot; v = 2; nSym = $symsW.Count }; foreach ($t in $topicDefs) { $rec[$t.key] = [math]::Round($wShare[$t.key], 2) }
         $tc[$todayK] = [PSCustomObject]$rec
         $keepFrom = $nowKst.AddDays(-60).ToString("yyyy-MM-dd")
         $tcOut = [ordered]@{}; foreach ($k in @($tc.Keys | Where-Object { $_ -ge $keepFrom } | Sort-Object)) { $tcOut[$k] = $tc[$k] }
@@ -2880,16 +2907,16 @@ try {
         if ($tcJson -ne $tcOld) { [System.IO.File]::WriteAllText($topicCachePath, $tcJson, (New-Object System.Text.UTF8Encoding $false)) }
         # 견줄 기록: 8~28일 전(오늘 값은 최근 7일 기사라 겹치지 않게).
         $bFrom = $nowKst.AddDays(-28).ToString("yyyy-MM-dd"); $bTo = $nowKst.AddDays(-8).ToString("yyyy-MM-dd")
-        $base = @($tcOut.Keys | Where-Object { $_ -ge $bFrom -and $_ -le $bTo } | ForEach-Object { $tcOut[$_] } | Where-Object { [int]$_.total -gt 0 })
+        $base = @($tcOut.Keys | Where-Object { $_ -ge $bFrom -and $_ -le $bTo } | ForEach-Object { $tcOut[$_] } | Where-Object { [int]$_.total -gt 0 -and [int]$_.v -eq 2 })
         $symName = @{}; foreach ($s in $stocks) { $symName[[string]$s.symbol] = [string]$s.name }
         $rowsT = @(foreach ($t in $topicDefs) {
-            $sh = $cnt[$t.key] / $tot * 100
-            $bs = if ($base.Count -ge 3) { $acc = 0.0; foreach ($b in $base) { $acc += [double]$b.($t.key) / [double]$b.total * 100 }; $acc / $base.Count } else { $null }
+            $sh = $wShare[$t.key]
+            $bs = if ($base.Count -ge 3) { $acc = 0.0; foreach ($b in $base) { $acc += [double]$b.($t.key) }; $acc / $base.Count } else { $null }
             [PSCustomObject]@{ key = $t.key; name = $t.name; n = $cnt[$t.key]; share = [math]::Round($sh, 1); dv = $(if ($null -ne $bs) { [math]::Round($sh - $bs, 1) } else { $null })
                 syms = @($bySym[$t.key].GetEnumerator() | Sort-Object Value -Descending | Select-Object -First 2 | ForEach-Object { $_.Key }) }
         })
         $rise = @($rowsT | Where-Object { $null -ne $_.dv -and $_.dv -ge 5 } | Sort-Object dv -Descending)
-        $pick = @(@($rise) + @($rowsT | Where-Object { $_.n -gt 0 -and $rise -notcontains $_ } | Sort-Object n -Descending) | Select-Object -First 3)
+        $pick = @(@($rise) + @($rowsT | Where-Object { $_.n -gt 0 -and $rise -notcontains $_ } | Sort-Object share -Descending) | Select-Object -First 3)
         $nextFomc = @($scheduleItems | Where-Object { $_.kind -eq "금리" -and $_.market -eq "미국" } | Select-Object -First 1)[0]
         $dowK = "일월화수목금토"
         $md = { param([string]$d) $dt = [datetime]::ParseExact($d, "yyyy-MM-dd", $invC); "$($dt.Month)/$($dt.Day)($($dowK[[int]$dt.DayOfWeek]))" }
@@ -3524,7 +3551,7 @@ if (@($regimes).Count) {
 $topicMailHtml = ""
 if ($topics -and @($topics.items).Count) {
     $tl = @(foreach ($it in $topics.items) { "<div style='margin:0 0 7px;font-size:12.5px;color:#0b0b0b;line-height:1.6;'><b>$(ConvertTo-MailText $it.name)</b> $(ConvertTo-MailText $it.text) $(ConvertTo-MailText $it.idxLine)</div>" })
-    $topicMailHtml = "$(Get-MailLabel '요즘 이슈')<div style='$mailCard'>$($tl -join '')<div style='font-size:12px;color:#898781;line-height:1.5;'>최근 7일 관심 종목 기사 $($topics.total)건을 제목 단어로 주제에 붙여 센 결과입니다. 한 기사가 여러 주제에 들 수 있습니다.</div></div>"
+    $topicMailHtml = "$(Get-MailLabel '요즘 이슈')<div style='$mailCard'>$($tl -join '')<div style='font-size:12px;color:#898781;line-height:1.5;'>최근 7일 관심 종목 기사 $($topics.total)건을 제목 단어로 주제에 붙여 종목마다 같은 무게로 센 결과입니다. 한 기사가 여러 주제에 들 수 있습니다.</div></div>"
 }
 
 # 오늘의 매수 단계. 분할 매수 3, 2, 1단계와 이평선 도달(매수 기준) 종목을 한 상자에 모은다. 페이지에서는 카드와 표에
