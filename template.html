@@ -719,6 +719,9 @@
   .acct-s { font-size: 13px; }
   .acct-go { margin-left: auto; font: inherit; font-size: 12.5px; padding: 3px 10px; border: 1px solid var(--border); border-radius: 6px; background: transparent; color: var(--ink-secondary); cursor: pointer; }
 
+  /* 화면 밖 구역은 볼 때 배치한다(2026-12-04). 그림마다 폭을 읽느라 페이지 전체 배치를 30~40번 다시 계산해 휴대폰에서 몇 초씩 굳었다.
+     contain-intrinsic-size 의 auto 는 한 번 그린 뒤의 실제 높이를 기억해 바로가기와 스크롤이 덜 튄다. */
+  .vis-box:not(#regime), .compare-box, .siglog-box, .schedule-box, .hold-box, #card-groups > * { content-visibility: auto; contain-intrinsic-size: auto 900px; }
   /* 시장 국면(2026-11-29 고도화 1단계): 지수마다 카드 하나. 왼쪽 띠와 큰 글자 색은 상승장 빨강, 조정·약세장 파랑, 횡보장 회색. */
   .reg-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 12px; }
   @media (max-width: 1100px) { .reg-grid { grid-template-columns: minmax(0, 1fr); } }
