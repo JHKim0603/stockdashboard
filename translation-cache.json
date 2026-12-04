@@ -23,6 +23,10 @@
     "seen": "2026-11-18",
     "ko": "투자자가 Sandisk 주식에 대해 '어떻게 그럴 수 없습니까?'라고 말합니다."
   },
+  "‘Load Up,’ Says Investor About Micron Stock Ahead of December 17": {
+    "seen": "2026-12-04",
+    "ko": "투자자는 12월 17일을 앞두고 마이크론 주식에 대해 '로드 업'이라고 말합니다"
+  },
   "'Nothing has changed': Why some Nvidia stock bulls aren't wavering after Jensen Huang ouster": {
     "seen": "2026-11-14",
     "ko": "'아무 것도 변하지 않았습니다': Jensen Huang의 축출 이후 일부 Nvidia 주식 상승세가 흔들리지 않는 이유"
@@ -1191,6 +1195,10 @@
     "seen": "2026-11-21",
     "ko": "인류주식 - 나스닥 100 지수에 진입하는 상승세, 하락세, 하락세"
   },
+  "Anthropic to join Nasdaq 100 at annual index review": {
+    "seen": "2026-12-04",
+    "ko": "Anthropic, 연례 지수 검토에서 Nasdaq 100에 합류"
+  },
   "Anthropic: Why You Should Consider Pre-IPO Ownership Via Alphabet (GOOG) (GOOGL) (ANT)": {
     "seen": "2026-11-14",
     "ko": "Anthropic: 알파벳을 통한 사전 IPO 소유권을 고려해야 하는 이유(GOOG)(GOOGL)(ANT)"
@@ -1354,6 +1362,10 @@
   "At $1,069, Is Micron Stock Going to Split?": {
     "seen": "2026-10-08",
     "ko": "1,069달러에 Micron 주식이 분할될 예정인가요?"
+  },
+  "At $180 apiece, director Stat sold 1,389 Palantir (PLTR) shares under a trading plan.": {
+    "seen": "2026-12-04",
+    "ko": "Stat 이사는 주당 180달러에 거래 계획에 따라 Palantir(PLTR) 주식 1,389주를 매각했습니다."
   },
   "At $189.95 a share, Palantir (PLTR) director Stat sells 1,337 shares under a trading plan.": {
     "seen": "2026-10-06",
@@ -4211,6 +4223,10 @@
     "seen": "2026-12-04",
     "ko": "Micron 수익 미리보기: CEO가 2028년까지 메모리 공급이 부족하다는 신호를 보내면서 Goldman은 MU 주식을 매수로 업그레이드했습니다."
   },
+  "Micron Earnings Preview: Goldman Upgrades MU Stock to Buy as CEO Signals Tight Memory Supply Until 2028": {
+    "seen": "2026-12-04",
+    "ko": "마이크론 수익 미리보기: CEO가 2028년까지 메모리 공급이 부족하다는 신호를 보내면서 Goldman은 MU 주식을 매수로 업그레이드했습니다."
+  },
   "Micron Expected to Launch Massive Stock Buybacks in December. What to Know.": {
     "seen": "2026-11-03",
     "ko": "마이크론, 12월 대규모 자사주 매입 예상. 알아야 할 사항."
@@ -6112,9 +6128,9 @@
     "ko": "MU: Micron Technology Inc.에서 제출한 SEC 양식 DEFA14A"
   },
   "Musk Will Give Every U.S. Child a SpaceX Share “Every Year.” That’s About $9 Billion a Year at Today’s Price": {
-    "fix": 1,
     "seen": "2026-11-28",
-    "ko": "머스크는 모든 미국 어린이에게 “매년” SpaceX 주식을 제공할 것입니다. 현재 가격으로 환산하면 연간 약 90억 달러에 달합니다."
+    "ko": "머스크는 모든 미국 어린이에게 “매년” SpaceX 주식을 제공할 것입니다. 현재 가격으로 환산하면 연간 약 90억 달러에 달합니다.",
+    "fix": 1
   },
   "Nasdaq 100 and S&P500: E-mini Futures Slip as Traders Await ADP Jobs Report": {
     "seen": "2026-12-02",
@@ -6397,7 +6413,7 @@
     "ko": "나스닥, 수익률 상승에도 불구하고 AI 강점에서 사상 최고 기록 달성"
   },
   "Nasdaq Index and S&P500: Chips Lead Recovery as S&P Reclaims 200-Day Average": {
-    "seen": "2026-12-03",
+    "seen": "2026-12-04",
     "ko": "Nasdaq Index 및 S&P500: S&P가 200일 평균을 회복하면서 칩이 회복을 주도합니다."
   },
   "Nasdaq Index and S&P500: Hot CPI Reverses Monday’s Tech-Led Rally": {
@@ -6972,6 +6988,10 @@
     "seen": "2026-12-02",
     "ko": "경영진이 AI 성장 전망을 옹호함에 따라 NVDA, Nvidia 주가 2.7% 상승"
   },
+  "NVDA, PLTR: Cathie Wood’s ARK Invest Continues to Trim Stakes in These Tech Stocks": {
+    "seen": "2026-12-04",
+    "ko": "NVDA, PLTR: Cathie Wood의 ARK Invest는 이러한 기술 주식에 대한 지분을 계속해서 줄입니다."
+  },
   "NVDA: Dow Snaps Seven-Day Rally as Nvidia Shares Slip": {
     "seen": "2026-12-04",
     "ko": "NVDA: 엔비디아 주가 하락으로 다우(Dow)가 7일간 랠리를 펼쳤습니다."
@@ -7380,6 +7400,10 @@
     "seen": "2026-12-01",
     "ko": "Nvidia는 또 다른 트럼프 부스트를 얻습니다. 의회 과잉을 극복하는 것만으로는 충분하지 않습니다."
   },
+  "Nvidia gives certain employees one-time stock grants, Bloomberg reports": {
+    "seen": "2026-12-04",
+    "ko": "Nvidia는 특정 직원에게 일회성 주식 보조금을 제공한다고 Bloomberg가 보도했습니다."
+  },
   "Nvidia Growth Could Slow to 20% But Its Stock Can Still Double, Expert Says": {
     "seen": "2026-10-24",
     "ko": "엔비디아 성장은 20%로 둔화될 수 있지만 주가는 여전히 두 배로 늘어날 수 있다고 전문가는 말합니다."
@@ -7427,6 +7451,10 @@
   "Nvidia Is Teaching The Market A Serious Lesson (NASDAQ:NVDA)": {
     "seen": "2026-11-19",
     "ko": "Nvidia는 시장에 심각한 교훈을 주고 있습니다(NASDAQ:NVDA)"
+  },
+  "Nvidia Issues One-Time Stock Grants to Retain Staff After 30% Rout": {
+    "seen": "2026-12-04",
+    "ko": "Nvidia는 30% 패배 후 직원을 유지하기 위해 일회성 주식 보조금을 발행합니다."
   },
   "Nvidia Just Announced Plans to Pour Billions Into Meta's Muse": {
     "seen": "2026-10-28",
@@ -8147,6 +8175,10 @@
   "Palantir (PLTR) CTO gets 564,830-share grant; direct holdings reach 857,616 shares.": {
     "seen": "2026-10-31",
     "ko": "Palantir(PLTR) CTO는 564,830주 보조금을 받습니다. 직접 보유 지분은 857,616주에 이릅니다."
+  },
+  "Palantir (PLTR) CTO Sankar converted shares, then sold them under a trading plan at an average of about $175 each.": {
+    "seen": "2026-12-04",
+    "ko": "Palantir(PLTR) CTO Sankar는 주식을 전환한 후 거래 계획에 따라 주당 평균 약 175달러에 판매했습니다."
   },
   "Palantir (PLTR) director Lauren Stat proposes selling 5,026 shares around October 8, 2026.": {
     "seen": "2026-10-09",
@@ -10896,6 +10928,10 @@
     "seen": "2026-12-03",
     "ko": "오늘 주식 시장 전망, 12월 3일:Sensex, Nifty 예측 - DJIA, S&P, NASDAQ, GIFT Nifty, Kospi, Nikkei, Taiwan 신호"
   },
+  "Stock market outlook today, 4 Dec:Sensex, Nifty prediction-DJIA, S&P, NASDAQ, GIFT Nifty, Kospi, Nikkei, Taiwan cues": {
+    "seen": "2026-12-04",
+    "ko": "오늘 주식 시장 전망, 12월 4일:Sensex, Nifty 예측 - DJIA, S&P, NASDAQ, GIFT Nifty, Kospi, Nikkei, Taiwan 신호"
+  },
   "Stock market outlook today,1 Dec:Sensex, Nifty prediction-DJIA, S&P, NASDAQ, GIFT Nifty, Kospi, Nikkei, Taiwan cues": {
     "seen": "2026-12-01",
     "ko": "오늘 주식 시장 전망, 12월 1일:Sensex, Nifty 예측 - DJIA, S&P, NASDAQ, GIFT Nifty, Kospi, Nikkei, Taiwan 신호"
@@ -11225,7 +11261,7 @@
     "ko": "Tesla 주가는 SpaceX 합병 논의에 힘입어 5개월 만에 최고치로 마감"
   },
   "Tesla, SpaceX deal may come before Christmas": {
-    "seen": "2026-12-03",
+    "seen": "2026-12-04",
     "ko": "Tesla, SpaceX 거래는 크리스마스 전에 이루어질 수 있습니다"
   },
   "Tesla, SpaceX yet to agree on mega merger": {
@@ -11695,6 +11731,10 @@
   "TSLA Stock Soaring Over $420 Could Make Tesla, SpaceX Merger Trickier, Warns Ross Gerber: ‘Just Merge and": {
     "seen": "2026-12-03",
     "ko": "TSLA 주식이 420달러 이상 급등하면 Tesla, SpaceX 합병이 더 까다로워질 수 있다고 Ross Gerber는 경고합니다."
+  },
+  "TSLA-SPCX Merger Talks: No Agreement Yet, Says Tesla Board Chair": {
+    "seen": "2026-12-04",
+    "ko": "TSLA-SPCX 합병 회담: 아직 합의가 이루어지지 않았다고 Tesla 이사회 의장이 밝혔습니다."
   },
   "TSM vs. MU: Which Semiconductor Stock Is the Better Buy Post-Earnings?": {
     "seen": "2026-10-28",
