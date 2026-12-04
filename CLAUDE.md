@@ -13,13 +13,15 @@
   - `template.html`: 화면. 자료는 `const 이름 = …;` 자리에 들어갑니다.
   - `watchlist.json`(관심 종목), `buy-rules.json`(사용자 본인의 매수 기준: 분할 매수 단계, 이평선 도달), `market-calendar.json`(해마다 갱신)
   - `backtest/`: 매수 기준의 과거 10년 검증. 규칙을 바꾸면 다시 돌려 `backtest-stats.json` 을 새로 만듭니다.
-  - `news-filter.ps1`, `mail_charts.py`: work-dashboard 와 똑같은 파일입니다. 고치면 두 저장소를 같이 고칩니다.
+  - `news-filter.ps1`, `mail_charts.py`, `dashboard-common.ps1`: work-dashboard 와 똑같은 파일입니다. 고치면 두 저장소를 같이 고칩니다.
+  - `scripts/stock-analysis.ps1`(계산·화면), `scripts/stock-mail.ps1`(메일): 본 파일이 점(.)으로 불러 쓰는 부분입니다(2026-12-04). 경로는 `$root` 를 씁니다.
 
 ## 실행과 확인
 
 - 로컬 실행(Windows PowerShell 5.1, 브라우저를 열지 않음, 몇 분): `$env:CI = "1"; .\Update-StockDashboard.ps1`
-- 로컬 실행 뒤 되돌릴 파일(봇이 관리): `translation-cache.json`, `earnings-cache.json`, `target-cache.json`, `signal-log.json`, `indicator-cache.json`, `news-topic-cache.json`, `.last-digest`
+- 로컬 실행 뒤 되돌릴 파일(봇이 관리): `translation-cache.json`, `earnings-cache.json`, `target-cache.json`, `signal-log.json`, `indicator-cache.json`, `news-topic-cache.json`, `funds-cache.json`, `.last-digest`
 - 고도화 계획과 진행 상황은 `ROADMAP.md` 입니다(2026-11-29 1~3단계 끝).
+- 화면 밖 구역은 볼 때 배치합니다(`content-visibility: auto`, 2026-12-04). 화면 글을 모두 뽑거나 전체를 찍어 점검할 때는 그 설정을 끈 사본으로 봅니다.
 - 이 PC 는 C 드라이브가 거의 차 있습니다. 로컬 실행과 크롬 점검 전에 `$env:TEMP`, `$env:TMP` 를 D 드라이브 폴더로 바꾸고, 크롬 프로필도 D 드라이브에 둡니다.
 - 메일 그림 확인: `python mail_charts.py stock dashboard.html <메일 파일 복사본>` (원본 `email-summary.html` 은 건드리지 않게 복사본에 넣습니다)
 - 화면 스크립트는 즉시 실행 함수 안에 있어 종목 자료가 전역 변수가 아닙니다. 브라우저 점검은 화면(DOM)으로 합니다.
