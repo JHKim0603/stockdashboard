@@ -119,6 +119,10 @@
     "ko": "$나스닥 종합지수(.IXIC.US)$",
     "seen": "2026-11-05"
   },
+  "$NVDA, $SPCX: 'It's Just the Cost': The Truth About SpaceX Data Centers in Space": {
+    "ko": "$NVDA, $SPCX: '비용일 뿐': 우주에 있는 SpaceX 데이터 센터에 대한 진실",
+    "seen": "2026-12-04"
+  },
   "$RF ACQUISITION CORP II (RFAI.US)$$Nasdaq Composite Index (.IXIC.US)$$NASDAQ 100 Index (.NDX.US)$": {
     "ko": "$RF ACQUISITION CORP II (RFAI.US)$$Nasdaq Composite Index (.IXIC.US)$$NASDAQ 100 Index (.NDX.US)$",
     "seen": "2026-10-27"
@@ -574,6 +578,10 @@
   "Alphabet (GOOGL) Stock Price Forecast 2026: Cloud Hit $20B But FCF Collapsed — Buy or Short?": {
     "ko": "2026년 알파벳(GOOGL) 주가 예측: 클라우드가 200억 달러를 기록했지만 FCF는 붕괴되었습니다. 매수 또는 매도?",
     "seen": "2026-11-29"
+  },
+  "Alphabet (GOOGL) Stock Price Prediction: $284.40 tests near-term support as analyst targets stay far above spot": {
+    "ko": "Alphabet (GOOGL) 주가 예측: 애널리스트 목표가 현물보다 훨씬 높기 때문에 $284.40는 단기 지원을 테스트합니다.",
+    "seen": "2026-12-04"
   },
   "Alphabet (GOOGL) Stock Price Prediction: $292.32 holds above support as analysts eye $383-$394 while bullish positioning meets selling pressure": {
     "ko": "Alphabet (GOOGL) 주가 예측: $292.32는 분석가들이 $383-$394를 예상하고 강세 포지셔닝이 매도 압력을 충족하면서 지지선 이상을 유지합니다.",
@@ -1655,6 +1663,10 @@
     "ko": "2027년에 S&P 500이 8,000을 넘을 수 있을까요? 씨티그룹, 12% 상승 전망으로 월스트리트 강세에 합류",
     "seen": "2026-12-03"
   },
+  "Can You Justify Buying Palantir Stock Today?": {
+    "ko": "오늘 Palantir 주식을 구매하는 것이 정당화될 수 있습니까?",
+    "seen": "2026-12-04"
+  },
   "Capital Perspectives: Index fund concentration codified": {
     "ko": "자본 관점: 코드화된 인덱스 펀드 집중",
     "seen": "2026-10-28"
@@ -2082,6 +2094,10 @@
   "Elon Musk Just Delivered a Sweeping Blow to Nvidia Investors": {
     "ko": "Elon Musk는 Nvidia 투자자들에게 엄청난 타격을 입혔습니다.",
     "seen": "2026-10-27"
+  },
+  "Elon Musk Just Delivered Some Very Good News for SpaceX Stock. But There's a Catch.": {
+    "ko": "Elon Musk는 방금 SpaceX 주식에 대한 매우 좋은 소식을 전달했습니다. 하지만 문제가 있습니다.",
+    "seen": "2026-12-04"
   },
   "Elon Musk just nailed it on why chip stocks like Micron and Sandisk are being drilled on surprising news out of China": {
     "ko": "Elon Musk는 Micron 및 Sandisk와 같은 칩 주식이 중국에서 나온 놀라운 소식에 대해 왜 시추되고 있는지에 대해 알아냈습니다.",
@@ -2737,7 +2753,7 @@
   },
   "Hana Securities sees buying opportunity in Korean stocks as VIX falls": {
     "ko": "하나증권, VIX 하락에 한국 주식 매수 기회 포착",
-    "seen": "2026-11-29"
+    "seen": "2026-12-04"
   },
   "Has the stock market’s slump hit bottom yet? Here’s what these contrarian indicators say.": {
     "ko": "주식시장 침체가 아직 바닥을 쳤는가? 이러한 역발상 지표가 말하는 내용은 다음과 같습니다.",
@@ -3735,6 +3751,10 @@
     "ko": "주요 사실: MSFT 1분기 900억 달러; 설비 투자 두 배로 늘리고 실행 컨테이너 출시",
     "seen": "2026-10-10"
   },
+  "Key facts: Tesla-SpaceX Merger Talks; 50% SPCX Dilution Warning": {
+    "ko": "주요 사실: Tesla-SpaceX 합병 회담; 50% SPCX 희석 경고",
+    "seen": "2026-12-04"
+  },
   "Korea Investment & Securities warns KOSPI dips toward 5200 amid global risks": {
     "ko": "한국투자증권, 코스피 5200선 하락 경고",
     "seen": "2026-11-05"
@@ -4115,6 +4135,10 @@
     "ko": "분석가들이 AI 메모리 수요를 분할함에 따라 마이크론(MU) 주식의 공정 가치가 조정되었습니다.",
     "seen": "2026-12-02"
   },
+  "Micron (MU) Stock Is Trending in Pre-Market: Here's Why": {
+    "ko": "마이크론(MU) 주식이 시장 전 추세를 보이고 있습니다: 그 이유는 다음과 같습니다.",
+    "seen": "2026-12-04"
+  },
   "Micron (MU) Stock Looks Fully Valued After A Critical Minerals Deal": {
     "ko": "Micron (MU) 주식은 중요한 광물 거래 후 완전히 가치가 높아 보입니다.",
     "seen": "2026-10-22"
@@ -4170,6 +4194,10 @@
   "Micron (MU): AI Memory Boom Could Outlast Your Expectations": {
     "ko": "Micron(MU): AI 메모리 붐이 기대보다 오래 지속될 수 있습니다",
     "seen": "2026-10-06"
+  },
+  "Micron (MU): Is Wall Street Underestimating the AI Memory Supercycle?": {
+    "ko": "마이크론(MU): 월스트리트는 AI 메모리 슈퍼사이클을 과소평가하고 있습니까?",
+    "seen": "2026-12-04"
   },
   "Micron (NASDAQ: MU) stock rises as AI memory demand strengthens growth outlook": {
     "ko": "AI 메모리 수요로 인해 성장 전망이 강화되면서 마이크론(NASDAQ: MU) 주가 상승",
@@ -6144,9 +6172,9 @@
     "seen": "2026-11-25"
   },
   "Musk Will Give Every U.S. Child a SpaceX Share “Every Year.” That’s About $9 Billion a Year at Today’s Price": {
-    "ko": "머스크는 모든 미국 어린이에게 “매년” SpaceX 주식을 제공할 것입니다. 현재 가격으로 환산하면 연간 약 90억 달러에 달합니다.",
+    "fix": 1,
     "seen": "2026-11-28",
-    "fix": 1
+    "ko": "머스크는 모든 미국 어린이에게 “매년” SpaceX 주식을 제공할 것입니다. 현재 가격으로 환산하면 연간 약 90억 달러에 달합니다."
   },
   "Nasdaq 100 and S&P500: E-mini Futures Slip as Traders Await ADP Jobs Report": {
     "ko": "Nasdaq 100 및 S&P500: 트레이더들이 ADP 채용 보고서를 기다리면서 E-mini 선물 하락",
@@ -6287,6 +6315,10 @@
   "nasdaq composite index slips to 24,655 as chip stocks fall": {
     "ko": "나스닥 종합지수는 칩 재고 하락으로 24,655로 하락",
     "seen": "2026-12-02"
+  },
+  "NASDAQ Composite Monthly Curren (^COMPCADMH) Seasonal Returns Chart": {
+    "ko": "NASDAQ 종합 월간 통화(^COMPCADMH) 계절별 수익률 차트",
+    "seen": "2026-12-04"
   },
   "Nasdaq Composite Powers Past 26,600 as SpaceX Hits Historic Maiden Profit and Super Micro Rekindles AI Optimism Despite Netflix Slump": {
     "ko": "SpaceX가 역사적인 첫 이익을 달성하고 Super Micro가 Netflix 부진에도 불구하고 AI 낙관주의를 다시 불러일으키면서 Nasdaq Composite는 26,600을 넘어섰습니다.",
@@ -6736,6 +6768,10 @@
     "ko": "나스닥-100, 100개 구성종목 중 82개 종목 매도 속에 4% 이상 하락",
     "seen": "2026-11-26"
   },
+  "Nasdaq-100 Total Return Index C (^XNDXCHF) Seasonal returns chart": {
+    "ko": "나스닥-100 총수익률 C (^XNDXCHF) 계절별 수익률 차트",
+    "seen": "2026-12-04"
+  },
   "Nasdaq-100 Total Return Index E (^XNDXEUR) Seasonal returns chart": {
     "ko": "Nasdaq-100 총수익률 E (^XNDXEUR) 계절별 수익률 차트",
     "seen": "2026-11-26"
@@ -6980,6 +7016,10 @@
     "ko": "NVDA 주식은 Nvidia와 칩 부문에 정치적 반발이 닥치면서 200달러 지원을 테스트합니다.",
     "seen": "2026-11-05"
   },
+  "NVDA Stock Tumbles Overnight: Morningstar Says Nvidia’s November Selloff Sent Shockwaves Through ETFs": {
+    "ko": "NVDA 주가 밤새 폭락: Morningstar는 Nvidia의 11월 매도가 ETF를 통해 충격파를 보냈다고 말합니다.",
+    "seen": "2026-12-04"
+  },
   "NVDA, AMD, SNDK, AVGO, AAPL: 5 Trending Stocks Today": {
     "ko": "NVDA, AMD, SNDK, AVGO, AAPL: 오늘의 5개 인기 주식",
     "seen": "2026-11-12"
@@ -6987,6 +7027,10 @@
   "NVDA, CRM, NBIS, AAOI, NKE: 5 Trending Stocks Today": {
     "ko": "NVDA, CRM, NBIS, AAOI, NKE: 오늘의 5개 인기 주식",
     "seen": "2026-11-18"
+  },
+  "NVDA, CRWV, ORCL, AMD, AVGO Stocks Plunge After Report Says OpenAI Trails Internal Sales Target": {
+    "ko": "NVDA, CRWV, ORCL, AMD, AVGO 주식은 OpenAI가 내부 판매 목표를 추적한다는 보고서 이후 급락",
+    "seen": "2026-12-04"
   },
   "NVDA, INTC Stocks Ease Post 5-Day Rout: After Meeting Xi Jinping, Trump Says Nvidia Blackwell Chips Could Reach China Within 2-3 Years": {
     "ko": "NVDA, INTC 주식은 5일 만에 완패 후 완화됨: 트럼프는 시진핑을 만난 후 엔비디아 블랙웰 칩이 2~3년 내에 중국에 도달할 수 있다고 말했습니다.",
@@ -7211,6 +7255,10 @@
   "NVIDIA (NVDA) Stock Price Prediction: $154.57 tests pivot support as Reuters flags export-curb pressure and demand still running hot": {
     "ko": "NVIDIA(NVDA) 주가 예측: Reuters가 수출 억제 압력과 수요가 여전히 뜨겁다는 점을 지적함에 따라 154.57달러 테스트 피벗 지원",
     "seen": "2026-12-02"
+  },
+  "NVIDIA (NVDA) Stock Price Prediction: Bulls defend $142.50 as Wells Fargo lifts target to $250 and analysts stay firmly positive": {
+    "ko": "NVIDIA(NVDA) 주가 예측: Wells Fargo가 목표를 250달러로 높이고 분석가들이 확고한 긍정적인 태도를 유지함에 따라 Bulls는 142.50달러를 방어했습니다.",
+    "seen": "2026-12-04"
   },
   "Nvidia (NVDA) Stock: $181.60, Down 9.26% Nov 5": {
     "ko": "엔비디아(NVDA) 주식: $181.60, 11월 5일 9.26% 하락",
@@ -7567,6 +7615,10 @@
   "Nvidia Reports Nov. 17. History Says What Its Stock Usually Does Next.": {
     "ko": "Nvidia는 11월 17일에 보고합니다. 역사는 Nvidia의 주식이 다음에 무엇을 하는지 말해줍니다.",
     "seen": "2026-11-03"
+  },
+  "Nvidia Senate Hearing Explained: What Jensen Huang's Testimony Means for NVDA Stock": {
+    "ko": "Nvidia 상원 청문회 설명: Jensen Huang의 증언이 NVDA 주식에 미치는 영향",
+    "seen": "2026-12-04"
   },
   "Nvidia Shareholders Have a Major Reason to Be Bullish After Jensen Huang's Latest Announcement": {
     "ko": "Nvidia 주주들은 Jensen Huang의 최근 발표 이후 낙관적인 주요 이유를 가지고 있습니다.",
