@@ -1710,6 +1710,15 @@ $fundDefs = @(
 )
 $fundsD = @()
 $fundItems = @()
+# 금융투자협회 FreeSIS 는 2026-11-27 부터 GitHub 실행 서버(해외)의 요청에 응답하지 않는다(11/26 까지는 받았고 국내 PC 에서는 정상).
+# 받은 3년치는 funds-cache.json 에 남기고(봇이 커밋), 받지 못한 실행은 그 값을 기준일과 함께 보여 준다. failSince 는 처음 받지 못한 날이고
+# 다시 받으면 지운다. 응답 없는 서버에 오래 막히지 않게 제한 시간을 40초에서 15초로 줄였다(2026-12-04, 전에는 실행마다 80초 넘게 기다림).
+$fundsCachePath = Join-Path $root "funds-cache.json"
+$fundsCache = $null
+if (Test-Path $fundsCachePath) {
+    try { $fundsCache = Get-Content -Path $fundsCachePath -Raw -Encoding UTF8 | ConvertFrom-Json } catch { Write-Warning "funds-cache.json 을 읽지 못했습니다: $($_.Exception.Message)" }
+}
+$fundVals = $null; $fundFrom = ""; $fundsNote = ""
 try {
     $kFrom = $nowKst.Date.AddYears(-3).AddDays(-7).ToString("yyyyMMdd")
     $kTo = $nowKst.ToString("yyyyMMdd")
@@ -1718,21 +1727,49 @@ try {
     $getKofia = {
         param([string]$obj)
         $body = '{"dmSearch":{"tmpV40":"1000000","tmpV41":"1","tmpV1":"D","tmpV45":"' + $kFrom + '","tmpV46":"' + $kTo + '","OBJ_NM":"' + $obj + '"}}'
-        @((Invoke-IndRequest { Invoke-RestMethod -Uri "https://freesis.kofia.or.kr/meta/getMetaDataList.do" -Method Post -Body $body -ContentType "application/json; charset=UTF-8" -Headers $kHeaders -TimeoutSec 40 }).ds1)
+        @((Invoke-RestMethod -Uri "https://freesis.kofia.or.kr/meta/getMetaDataList.do" -Method Post -Body $body -ContentType "application/json; charset=UTF-8" -Headers $kHeaders -TimeoutSec 15).ds1)
     }
     $r60 = @(& $getKofia "STATSCU0100000060BO" | Where-Object { $_ -and $_.TMPV1 } | Sort-Object { [string]$_.TMPV1 })
-    $r70 = @(& $getKofia "STATSCU0100000070BO" | Where-Object { $_ -and $_.TMPV1 })
     if ($r60.Count -lt 20) { throw "증시자금 추이가 $($r60.Count)일치만 왔습니다" }
+    $r70 = @(& $getKofia "STATSCU0100000070BO" | Where-Object { $_ -and $_.TMPV1 })
     $creditBy = @{}
     foreach ($x in $r70) { $creditBy[[string]$x.TMPV1] = $x.TMPV2 }
     $fundsD = @($r60 | ForEach-Object { $s0 = [string]$_.TMPV1; "$($s0.Substring(0, 4))-$($s0.Substring(4, 2))-$($s0.Substring(6, 2))" })
     $fundCols = @{ credit = $null; deposit = "TMPV2"; unpaid = "TMPV5"; futures = "TMPV3" }
+    $fundVals = @{}
+    foreach ($fd in $fundDefs) {
+        $fundVals[$fd.key] = @(foreach ($row in $r60) {
+            $raw = if ($fd.key -eq "credit") { $creditBy[[string]$row.TMPV1] } else { $row.($fundCols[$fd.key]) }
+            if ($null -eq $raw -or "$raw" -eq "") { $null } else { [double][math]::Round([double]$raw / 100) }
+        })
+    }
+    $fundFrom = "fetch"
+    $fcObj = [ordered]@{ fetched = $nowKst.ToString("yyyy-MM-dd"); failSince = ""; dates = $fundsD }
+    foreach ($fd in $fundDefs) { $fcObj[$fd.key] = $fundVals[$fd.key] }
+    $fcJson = ConvertTo-Json -InputObject $fcObj -Depth 4 -Compress
+    $fcOld = if (Test-Path $fundsCachePath) { [System.IO.File]::ReadAllText($fundsCachePath) } else { "" }
+    if ($fcJson -ne $fcOld) { [System.IO.File]::WriteAllText($fundsCachePath, $fcJson, (New-Object System.Text.UTF8Encoding $false)) }
+} catch {
+    Write-Warning "증시 자금(금융투자협회)을 받지 못했습니다: $($_.Exception.Message)"
+    if ($fundsCache -and @($fundsCache.dates).Count -ge 20) {
+        $fundsD = @($fundsCache.dates | ForEach-Object { [string]$_ })
+        $fundVals = @{}
+        foreach ($fd in $fundDefs) { $fundVals[$fd.key] = @($fundsCache.($fd.key)) }
+        $fundFrom = "cache"
+        $since = if ($fundsCache.failSince) { [string]$fundsCache.failSince } else { $nowKst.ToString("yyyy-MM-dd") }
+        if (-not $fundsCache.failSince) {
+            try {
+                $fundsCache | Add-Member -NotePropertyName failSince -NotePropertyValue $since -Force
+                [System.IO.File]::WriteAllText($fundsCachePath, (ConvertTo-Json -InputObject $fundsCache -Depth 4 -Compress), (New-Object System.Text.UTF8Encoding $false))
+            } catch { Write-Warning "funds-cache.json 에 실패 시작일을 적지 못했습니다: $($_.Exception.Message)" }
+        }
+        $fundsNote = "국내 증시 자금은 금융투자협회 서버가 $(Format-IndDate $since)부터 이 대시보드의 자동 실행에 응답하지 않아, 마지막으로 받은 값($(Format-IndDate $fundsD[-1]) 기준)을 보여 줍니다."
+    }
+}
+if ($fundVals) {
     $fundItems = @(foreach ($fd in $fundDefs) {
         $vals = New-Object System.Collections.Generic.List[object]
-        foreach ($row in $r60) {
-            $raw = if ($fd.key -eq "credit") { $creditBy[[string]$row.TMPV1] } else { $row.($fundCols[$fd.key]) }
-            if ($null -eq $raw -or "$raw" -eq "") { $vals.Add($null) } else { $vals.Add([double][math]::Round([double]$raw / 100)) }
-        }
+        foreach ($x in @($fundVals[$fd.key])) { $vals.Add($x) }
         $idx = @(for ($i = 0; $i -lt $vals.Count; $i++) { if ($null -ne $vals[$i]) { $i } })
         if ($idx.Count -lt 2) { continue }
         $iL = $idx[-1]; $iP = $idx[-2]
@@ -1760,11 +1797,10 @@ try {
             low3y     = [bool]($lastF -le ($nonNull | Measure-Object -Minimum).Minimum)
         }
     })
-    Write-Host "증시 자금 $($fundItems.Count)/$($fundDefs.Count)개, $($fundsD.Count)일치"
-} catch {
-    Write-Warning "증시 자금(금융투자협회)을 받지 못했습니다: $($_.Exception.Message)"
+    Write-Host "증시 자금 $($fundItems.Count)/$($fundDefs.Count)개, $($fundsD.Count)일치$(if ($fundFrom -eq 'cache') { '(저장해 둔 값)' })"
 }
-if ($fundItems.Count -lt $fundDefs.Count) { [void]$indFailed.Add("국내 증시 자금") }
+# 저장해 둔 값을 쓴 날은 '받지 못한 자료' 목록 대신 사유와 기준일을 적는다(아래 $fundsNote).
+if ($fundItems.Count -lt $fundDefs.Count -and $fundFrom -ne "cache") { [void]$indFailed.Add("국내 증시 자금") }
 
 # 3) 외국인 매매(네이버 증권 투자자별 매매, 최근 60거래일). 관심 종목 중 국내 개별 종목만. 수량에 그날 종가를 곱해 금액을 어림한다.
 # 국내 장중에 돌면 오늘 줄은 아직 집계 중이라 뺀다.
@@ -1887,6 +1923,7 @@ try {
 $indFailNote = if ($indFailed.Count) {
     "이번 갱신에서 받지 못한 자료가 있습니다: $($indFailed -join ', ')." + $(if (-not $memOk -and @($memItems | Where-Object { $_.valueText }).Count) { " 메모리 가격은 지난 기록을 보여 줍니다." } else { "" })
 } else { "" }
+if ($fundsNote) { $indFailNote = ("$indFailNote $fundsNote").Trim() }
 $indicators = [PSCustomObject]@{
     memory   = @($memItems)
     memStart = $memStart
