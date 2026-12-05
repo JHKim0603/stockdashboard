@@ -17,7 +17,7 @@ Local stock-summary dashboard. No backend, no build step — just PowerShell + a
   `"PageUrl"` 로 직접 적습니다(예: QLD 는 NYSE Arca, `google.com/finance/quote/QLD:NYSEARCA`).
 - `buy-rules.json` — 이평선 도달 매수 기준과 분할 매수 단계의 기준값.
 - `backtest-stats.json` — 매수 신호의 과거 10년 성적(분야별). `backtest/backtest.py` 가 만들고 대시보드가 신호 옆에 붙입니다.
-- `backtest/` — 매수 기준 과거 검증 도구와 결과(`backtest/README.md`).
+- `backtest/` — 매수 기준 과거 검증 도구와 결과(`backtest/README.md`). `backtest/forecast_check.py` 와 `backtest/FORECAST-CHECK.md` 는 앞으로의 움직임 예상 검증(2026-12-05)입니다.
 - `template.html` — the dashboard UI: per-card 1M/3M/6M/1Y range toggle + 20/60/180일 이동평균선
   with a plain-language trend comment (cross event, 정배열/역배열), sparkline with hover tooltip,
   a "최근 이슈" news list (real article titles/links, not AI-written summaries), 실적/목표주가
@@ -440,6 +440,11 @@ Local stock-summary dashboard. No backend, no build step — just PowerShell + a
     세 파일로 나눴습니다(본 파일이 점(.)으로 불러 같은 범위에서 이어 실행). work-dashboard 와 똑같던 함수(선조회, 제목 단어 찾기, 메일 구역 제목,
     조사 '로/으로')는 두 저장소가 같이 쓰는 `dashboard-common.ps1` 로 옮기고 워크플로가 비교합니다. 나누기 전과 뒤를 이 PC 에서 잇달아 돌려
     메일 제목이 같고, 본문과 화면은 그사이 바뀐 시세(환율·이더리움)만 다른 것을 확인했습니다.
+- **앞으로의 움직임 예상 검증 (2026-12-05)**: 사용자 질문("과거자료나 시장상황 등을 감안해서 어떻게 움직일지 예상도 가능한가?")에
+  '비슷한 날 찾기' 예상을 제안했고, "검증부터 한번 해봐 실제로 잘 맞는지"에 따라 넣기 전에 검증했습니다(`backtest/forecast_check.py`, 결과
+  `backtest/FORECAST-CHECK.md`, 정리 `backtest/README.md`). 2001년부터 일봉으로, 시험일마다 그날까지의 자료만 써서 예상하고 실제와 맞췄습니다.
+  오를지 내릴지는 '같은 국면'과 '비슷한 날' 모두 평소(지난 모든 날)보다 못하거나 같았습니다. 지난 등락을 지금 변동성에 맞춘 1개월 범위와
+  최대 하락만 조금 나았습니다(지수 1개월 범위 손실 3.1% 적음, 적중률 51%·79%로 목표 50%·80%에 가까움). 화면은 바꾸지 않았습니다.
 
 ## Usage
 
