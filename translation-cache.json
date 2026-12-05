@@ -6328,9 +6328,9 @@
     "ko": "MU: Micron Technology Inc.에서 제출한 SEC 양식 DEFA14A"
   },
   "Musk Will Give Every U.S. Child a SpaceX Share “Every Year.” That’s About $9 Billion a Year at Today’s Price": {
+    "ko": "머스크는 모든 미국 어린이에게 “매년” SpaceX 주식을 제공할 것입니다. 현재 가격으로 환산하면 연간 약 90억 달러에 달합니다.",
     "seen": "2026-11-28",
-    "fix": 1,
-    "ko": "머스크는 모든 미국 어린이에게 “매년” SpaceX 주식을 제공할 것입니다. 현재 가격으로 환산하면 연간 약 90억 달러에 달합니다."
+    "fix": 1
   },
   "Nasdaq 100 and S&P500: E-mini Futures Slip as Traders Await ADP Jobs Report": {
     "seen": "2026-12-02",
@@ -7955,6 +7955,10 @@
   "Nvidia stock edges higher as investors weigh potential fallout of CEO's affair with alleged spy": {
     "seen": "2026-11-10",
     "ko": "엔비디아 주가는 투자자들이 CEO와 스파이 혐의와의 관계에 대한 잠재적 여파를 고려함에 따라 상승했습니다."
+  },
+  "Nvidia stock erases most of Jensen Huang return gains as Polymarket exit odds hit 40%": {
+    "seen": "2026-12-05",
+    "ko": "Nvidia 주식은 Polymarket 퇴출 확률이 40%에 달하면서 Jensen Huang 수익의 대부분을 지웁니다."
   },
   "Nvidia Stock Extends Losses as Lawmakers Release Huang’s House Testimony": {
     "seen": "2026-12-05",
