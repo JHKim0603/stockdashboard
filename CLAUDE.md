@@ -13,7 +13,7 @@
   - `template.html`: 화면. 자료는 `const 이름 = …;` 자리에 들어갑니다.
   - `watchlist.json`(관심 종목), `buy-rules.json`(사용자 본인의 매수 기준: 분할 매수 단계, 이평선 도달), `market-calendar.json`(해마다 갱신)
   - `backtest/`: 매수 기준의 과거 10년 검증. 규칙을 바꾸면 다시 돌려 `backtest-stats.json` 을 새로 만듭니다.
-    `backtest/forecast_check.py` 는 앞으로의 움직임 예상 검증입니다(2026-12-05, 결과 `backtest/FORECAST-CHECK.md`). 오를지 내릴지는 평소보다 못했고 1개월 변동폭만 조금 나았습니다. 예상 기능 이야기가 나오면 이 결과부터 봅니다.
+    `backtest/forecast_check.py` 는 앞으로의 움직임 예상 검증입니다(2026-12-05, 결과 `backtest/FORECAST-CHECK.md`). 오를지 내릴지는 평소보다 못했고 1개월 변동폭만 조금 나았습니다. `backtest/different_check.py`(결과 `DIFFERENT-CHECK.md`)는 '이번은 다르다'를 먼저 판단하고 과거 예상대로 사는 규칙의 검증으로, 손실 비율이 줄지 않았습니다. 예상 기능 이야기가 나오면 이 결과부터 봅니다.
   - `news-filter.ps1`, `mail_charts.py`, `dashboard-common.ps1`: work-dashboard 와 똑같은 파일입니다. 고치면 두 저장소를 같이 고칩니다.
   - `scripts/stock-analysis.ps1`(계산·화면), `scripts/stock-mail.ps1`(메일): 본 파일이 점(.)으로 불러 쓰는 부분입니다(2026-12-04). 경로는 `$root` 를 씁니다.
 

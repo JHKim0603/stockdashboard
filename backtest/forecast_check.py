@@ -39,6 +39,7 @@ STEP = 5           # 시험일 간격(거래일)
 MIN_REGIME = 30    # 같은 국면 날이 이보다 적으면 평소로 대신한다
 REG = ["상승장", "횡보장", "조정", "약세장"]
 METHODS = ["M0", "M1", "M2", "M3", "M4"]
+FEAT = ["52주 고점 대비", "200일선 거리", "20일 등락률", "20일 변동성", "VIX"]
 MNAME = {"M0": "평소", "M1": "변동성만", "M2": "같은 국면", "M3": "비슷한 날", "M4": "비슷한 날+변동성"}
 
 
@@ -160,7 +161,12 @@ def run(rec, vix):
             sd = np.where(sd > 0, sd, 1)
             dist = (((Xp - X[i]) / sd) ** 2).sum(axis=1)
             kk = min(K, len(pool) - 1)
-            nb = pool[np.argpartition(dist, kk)[:kk]]
+            part = np.argpartition(dist, kk)[:kk]
+            nb = pool[part]
+            # '이번은 다르다' 판단용(different_check.py): 지금 값이 지난 날 가운데 몇 번째쯤인지, 비슷한 날까지의 평균 거리
+            pctl = (Xp < X[i]).mean(axis=0)
+            extf = [FEAT[f] for f in range(X.shape[1]) if pctl[f] < 0.025 or pctl[f] > 0.975]
+            nnd = float(np.sqrt(dist[part]).mean())
             q = {
                 "M0": np.quantile(f0, QS),
                 "M1": np.quantile(z[pool], QS) * vol[i],
@@ -180,7 +186,8 @@ def run(rec, vix):
             s = np.sort(nb)
             episodes = int(1 + (np.diff(s) > 60).sum())
             out.append({
-                "sym": rec["symbol"], "name": rec["name"], "kind": kind_of(rec), "H": H, "date": dates[i],
+                "sym": rec["symbol"], "name": rec["name"], "kind": kind_of(rec), "H": H, "date": dates[i], "i": int(i),
+                "extf": extf, "nnd": nnd, "pctl": [float(v) for v in pctl],
                 "year": int(dates[i][:4]), "y": float(fwd[i]), "my": float(mdd[i]), "reg": int(reg[i]),
                 "m2fb": bool(m2_fb), "ep": episodes,
                 "p": p, "q": {k: [float(v) for v in a] for k, a in q.items()},
