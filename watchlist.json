@@ -1,4 +1,6 @@
 [
+  {"Symbol": "QQQ", "DisplayName": "QQQ", "NewsQuery": "QQQ 나스닥100 ETF", "NewsLang": "ko", "MarketLabel": "NASDAQ", "FinanceMode": "none", "PageUrl": "https://www.google.com/finance/quote/QQQ:NASDAQ", "DipMA": [], "Group": "지수 ETF"},
+  {"Symbol": "SPY", "DisplayName": "SPY", "NewsQuery": "SPY S&P500 ETF", "NewsLang": "ko", "MarketLabel": "NYSE Arca", "FinanceMode": "none", "PageUrl": "https://www.google.com/finance/quote/SPY:NYSEARCA", "DipMA": [], "Group": "지수 ETF"},
   {"Symbol": "005930.KS", "DisplayName": "삼성전자", "NewsQuery": "삼성전자", "Group": "국내 반도체"},
   {"Symbol": "000660.KS", "DisplayName": "SK하이닉스", "NewsQuery": "SK하이닉스", "Group": "국내 반도체"},
   {"Symbol": "SNDK", "DisplayName": "샌디스크", "NewsQuery": "SanDisk SNDK stock", "Group": "미국 반도체"},

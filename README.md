@@ -21,6 +21,9 @@ Local stock-summary dashboard. No backend, no build step — just PowerShell + a
 - `scripts/forecast.py` — 과거 기반 예상(2026-12-05). 대시보드를 만들기 전에 돌아 `forecast.json`(저장소에 올리지 않음)을 쓰고, 날마다의 예상을 `forecast-log.json` 에 쌓습니다.
 - `forecast-log.json` — 과거 기반 예상의 실제 기록(날짜, 종목, 기간, 오를 확률, 평소, 범위, 최대 하락). 기간이 지나면 채점합니다. 봇이 커밋하고 로컬 실행 뒤에는 지웁니다.
 - `backtest-forecast-stats.json` — 과거 기반 예상의 검증 성적(분야·기간별). `backtest/direction_check.py` 가 만들고 화면과 메일이 예상 옆에 붙입니다.
+- `backtest/index_signals.py`, `backtest/INDEX-SIGNALS.md` — QQQ·SPY 매수 지표 검토(2026-12-05). 후보 13개를 S&P 500(1950~)·나스닥100(1985~)으로 검증합니다.
+- `index-signal-stats.json` — QQQ·SPY 매수 지표의 검증 성적. `backtest/index_signals.py` 가 만들고 화면과 메일이 씁니다.
+- `scripts/index_signals_live.py` — QQQ·SPY 매수 지표의 지금 값. 대시보드를 만들기 전에 돌아 `index-signals.json`(저장소에 올리지 않음)을 씁니다.
 - `template.html` — the dashboard UI: per-card 1M/3M/6M/1Y range toggle + 20/60/180일 이동평균선
   with a plain-language trend comment (cross event, 정배열/역배열), sparkline with hover tooltip,
   a "최근 이슈" news list (real article titles/links, not AI-written summaries), 실적/목표주가
@@ -467,6 +470,22 @@ Local stock-summary dashboard. No backend, no build step — just PowerShell + a
     분야별 오차와 범위 안에 든 비율을 화면과 메일에 적습니다.
   - 처음 값(12/5 계산): 삼성전자 1개월 오를 확률 59%(평소 55%), 나스닥 58%(63%), 비트코인 55%(56%). 13종목 중 10종목이 '다름'이었습니다
     (지난 기록에 드문 값 6종목, 최근 범위 예상이 자주 빗나감 6종목, 비슷한 날도 차이가 큼 5종목, 겹침 포함). 검증 기간에 '다름'은 시험일의 36~43%였습니다.
+
+- **QQQ·SPY 매수 지표 (2026-12-05)**: 사용자 요청("특히 qqq SPY의 매수신호를 줄 수 있는 지표도 검토해줘 반영해줘 이제 지수투자 위주로 진행할거야").
+  검증은 `backtest/index_signals.py`, 결과 `backtest/INDEX-SIGNALS.md`, 정리 `backtest/README.md` 입니다.
+  - 관심 종목: QQQ, SPY 를 새 분야 '지수 ETF'로 맨 앞에 넣었습니다. 과거 성적과 분할 매수 단계는 지수와 같게(이평선 단계 없이 고점 대비 −10·−20·−30%) 봅니다.
+  - 검증: 후보 13개(고점 대비 하락, 200일선 거리, RSI, 볼린저 밴드, 급락, VIX, VIX 기간 구조, 200일선 회복, 골든크로스) 가운데 미리 정한 통과 조건을
+    넘은 것은 VIX 40 이상 하나였습니다(1990년 이후 16번, 서로 다른 시기 9번, 1년 뒤 오른 비율 S&P 500 88%, 평소 81%). 나머지는 아무 날 산 것과 비슷했습니다.
+    현금을 모아 두었다가 지표가 켜질 때 넣는 방식은 13개 모두 바로 넣는 적립식보다 대체로 못했습니다. 보유 기준으로는 10개월선(월말 종가가 10개월 평균
+    아래면 현금)이 최대 낙폭을 크게 줄여 통과했습니다(SPY −55% → −25%, 연 수익률 10.6% → 9.8%).
+  - 화면: 시장 국면 바로 아래 'QQQ·SPY 매수 지표' 구역(바로가기 'QQQ·SPY 지표'). 종목마다 카드 한 장에 위치(52주 고점, 200일선), VIX 40 이상(켜짐·꺼짐,
+    40까지 남은 값, 마지막으로 켜진 날, 검증 성적), 10개월선(지난 월말 위·아래, 지금 값, 검증 성적), 그 밖에 켜진 지표를 둡니다. 접힌 표에 13개 전부의
+    지금 값, 마지막으로 켜진 날, 1년 뒤 오른 비율과 판정이 있습니다. 켜진 매수 지표는 강조색(청록), 10개월선 위·아래는 상승·하락 색입니다.
+  - 메일: 시장 국면 다음 'QQQ·SPY 매수 지표' 상자(VIX 40 이상, 10개월선, 고점 대비, 200일선 대비, 그 밖에 켜진 지표, 검증 한 줄). 제목에는 VIX 40 이상이
+    새로 켜진 날 'VIX 40 넘음', 10개월선이 바뀐 다음 거래일 'QQQ 10개월선 아래로'처럼 붙입니다(특이사항 뒤, 시장 국면 앞).
+  - 계산: `scripts/index_signals_live.py` 가 검증 함수를 그대로 써서 `index-signals.json` 을 만들고, GitHub 실행에서는 과거 기반 예상 다음 단계로 돕니다(실패해도 계속).
+  - 처음 값(12/4 종가): QQQ 는 52주 고점보다 14% 낮고 200일선보다 4.5% 아래, 11/30 월말 종가가 10개월 평균보다 3.4% 아래로 내려가 10개월선이 '아래'로
+    바뀌었습니다. SPY 는 고점보다 6.9% 낮고 10개월선 위(0.4%)였습니다. VIX 는 21.7 로 VIX 40 이상은 꺼져 있습니다(마지막 2025년 4/4).
 
 ## Usage
 

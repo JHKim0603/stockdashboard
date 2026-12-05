@@ -264,6 +264,62 @@ if (@($regimes).Count) {
     })
     $regMailHtml = "$(Get-MailLabel '시장 국면')<div style='$mailCard'>$($regRows -join '')<div style='font-size:12px;color:#898781;line-height:1.5;'>국면은 52주 고점 대비 하락률(10%면 조정, 20%면 약세장)과 200일선으로 정합니다. ▲는 상승 요인, ▼는 하락 요인입니다. 과거 비교는 지난 흐름이며 앞으로도 같다는 뜻은 아닙니다.</div></div>"
 }
+# QQQ·SPY 매수 지표(2026-12-05, 사용자 요청 "특히 qqq SPY의 매수신호를 줄 수 있는 지표도 검토해줘 반영해줘 이제 지수투자 위주로").
+# 화면 'QQQ·SPY 매수 지표'와 같은 값. 검증을 통과한 VIX 40 이상과 10개월선 보유 기준, 그 밖에 켜진 지표를 싣는다. 시장 국면 바로 다음.
+$ixMailHtml = ""
+$ixSubject = ""
+$ixEnc = { param($t) [System.Net.WebUtility]::HtmlEncode([string]$t) }
+$ixPct = {
+    param($v)
+    $x = [math]::Abs([double]$v) * 100
+    if ($x -ge 9.95) { "$([math]::Round($x, [MidpointRounding]::AwayFromZero).ToString('0', $invC))%" } else { "$($x.ToString('0.0', $invC))%" }
+}
+$ixHit = { param($v) "$([math]::Round([double]$v * 100, [MidpointRounding]::AwayFromZero).ToString('0', $invC))%" }
+$ixMd = { param($d) $t = [datetime]::ParseExact([string]$d, "yyyy-MM-dd", $invC); "$($t.Month)/$($t.Day)($('일월화수목금토'[[int]$t.DayOfWeek]))" }
+if ($idxSig -and @($idxSig.items).Count) {
+    $ixNames = @{}; foreach ($s in @($idxSig.signals)) { $ixNames[[string]$s.k] = [string]$s.name }
+    $ixPass = @{}; if ($idxSig.stats) { foreach ($p in $idxSig.stats.items.PSObject.Properties) { $ixPass[$p.Name] = [bool]$p.Value.pass } }
+    $vNow = if ($idxSig.vix) { [double]$idxSig.vix.v } else { $null }
+    $ixOthers = @()
+    $ixRows = foreach ($it in @($idxSig.items)) {
+        $sg = @{}; foreach ($s in @($it.sig)) { $sg[[string]$s.k] = $s }
+        $v40 = $sg["vix40"]
+        $vTxt = if ($null -eq $v40 -or $null -eq $v40.on) { "–" } elseif ($v40.on) { "<font color=#0f766e><b>켜짐</b></font>" } else { "꺼짐" }
+        if ($null -ne $vNow) { $vTxt += " <font color=#898781>$($vNow.ToString('0.0', $invC))</font>" }
+        $tr = $it.trend
+        $tTxt = if ($tr) {
+            $gapTxt = & $ixPct $tr.gap
+            $w = if ($tr.hold) { "<font color=#c62828><b>위</b></font>" } else { "<font color=#1f5fcc><b>아래</b></font>" }
+            "$w <font color=#898781>${gapTxt}, $(& $ixMd $tr.monthEnd) 월말$(if ($tr.changed) { ', 이번에 바뀜' })</font>"
+        } else { "–" }
+        $pos = "$(if ([double]$it.dd -lt 0.0005) { '고점' } else { "−$(& $ixPct $it.dd)" })"
+        $m2 = [double]$it.ma200
+        $m2Txt = "$(if ($m2 -lt 0) { '−' } else { '+' })$(& $ixPct $m2)"
+        $on = @($it.sig | Where-Object { $_.on -and -not $ixPass[[string]$_.k] } | ForEach-Object { $ixNames[[string]$_.k] })
+        if ($on.Count) { $ixOthers += "$($it.name) $($on -join ', ')" }
+        if ($v40 -and $v40.new) { $ixSubject = " · VIX 40 넘음" }
+        if ($tr -and $tr.changed -and [int]$tr.daysAfter -eq 1) { $ixSubject += " · $($it.name) 10개월선 $(if ($tr.hold) { '위로' } else { '아래로' })" }
+        "<tr><td><b>$(& $ixEnc $it.name)</b></td><td align=right>$vTxt</td><td align=right>$tTxt</td><td align=right>$pos</td><td align=right>$m2Txt</td></tr>"
+    }
+    $b40 = if ($idxSig.stats) { $idxSig.stats.items.vix40.by.SPY } else { $null }
+    $ixRec = if ($b40) { " VIX 40 이상만 검증을 통과했습니다(S&amp;P 500 기준 $($b40.from)년 이후 $($b40.n)번, 서로 다른 시기 $($b40.episodes)번, 1년 뒤 오른 비율 $(& $ixHit $b40.hit1y), 평소 $(& $ixHit $b40.baseHit1y))." } else { "" }
+    $tS = if ($idxSig.stats) { $idxSig.stats.timing.SPY.m10 } else { $null }
+    $tRec = if ($tS) { " 10개월선은 월말 종가가 10개월 평균 아래면 다음 달 현금으로 두는 보유 기준입니다. SPY에 썼다면 $($tS.from)년 이후 최대 낙폭이 −$(& $ixPct $tS.mddBH)에서 −$(& $ixPct $tS.mdd)로 줄었고, 연 수익률은 $(([double]$tS.cagrBH * 100).ToString('0.0', $invC))%에서 $(([double]$tS.cagr * 100).ToString('0.0', $invC))%로 조금 낮았습니다." } else { "" }
+    $ixMailHtml = @"
+$(Get-MailLabel 'QQQ·SPY 매수 지표')
+<div style="$mailCard border-left:4px solid #0f766e;">
+  <table width="100%" cellpadding=3 cellspacing=0 style="font-size:12.5px;color:#0b0b0b;">
+    <tr style="font-size:12px;color:#898781;"><td>종목</td><td align=right>VIX 40 이상</td><td align=right>10개월선</td><td align=right>고점 대비</td><td align=right>200일선 대비</td></tr>
+    $($ixRows -join "")
+  </table>
+  <div style="font-size:12.5px;color:#52514e;margin-top:8px;line-height:1.6;">$(if ($ixOthers.Count) { "그 밖에 켜진 지표: $(& $ixEnc ($ixOthers -join '. ')). 검증에서 아무 날 산 것과 큰 차이가 없던 지표입니다." } else { "그 밖에 켜진 지표는 없습니다." })</div>
+  <div style="font-size:12px;color:#898781;margin-top:6px;line-height:1.5;">후보 13개를 S&amp;P 500(1950년~)과 나스닥100(1985년~)으로 검증했습니다.$ixRec$tRec 과거 흐름이며 매매를 권하는 것이 아닙니다.</div>
+  $(if ($idxSigNote) { "<div style='font-size:12px;color:#a15c00;margin-top:6px;line-height:1.5;'>$(& $ixEnc $idxSigNote)</div>" })
+</div>
+"@
+} elseif ($idxSigNote) {
+    $ixMailHtml = "$(Get-MailLabel 'QQQ·SPY 매수 지표')<div style='$mailCard'><div style='font-size:12.5px;color:#a15c00;'>$(& $ixEnc $idxSigNote)</div></div>"
+}
 # 요즘 이슈(고도화 3단계): 화면 '요즘 이슈' 카드와 같은 주제·문장·관련 지수
 $topicMailHtml = ""
 if ($topics -and @($topics.items).Count) {
@@ -591,6 +647,7 @@ $emailHtml = @"
   </div>
   $mailBriefHtml
   $regMailHtml
+  $ixMailHtml
   <div style="margin-top:22px;"><!--MAIL_CHARTS--></div>
   $mailHlHtml
   $topicMailHtml
@@ -627,7 +684,7 @@ $topHighlights = @($highlights | Sort-Object priority -Descending | Select-Objec
 $highlightSubject = if ($topHighlights.Count -gt 0) { " · ⚠ " + ($topHighlights -join ", ") } else { "" }
 # 시장 국면(2026-11-29): 나스닥과 코스피의 국면을 특이사항 뒤, 공포·탐욕지수 앞에 둔다.
 $regSubject = if (@($regimes).Count) { " · " + ((@($regimes | Where-Object { $_.sym -eq "^IXIC" -or $_.sym -eq "^KS11" } | ForEach-Object { "$($_.name) $($_.word)" })) -join ", ") } else { "" }
-[System.IO.File]::WriteAllText((Join-Path $root "email-subject.txt"), "JH 투자 DASHBOARD - $emailDateStr$highlightSubject$regSubject$fgSubject", $utf8NoBom)
+[System.IO.File]::WriteAllText((Join-Path $root "email-subject.txt"), "JH 투자 DASHBOARD - $emailDateStr$highlightSubject$ixSubject$regSubject$fgSubject", $utf8NoBom)
 $emailKb = [math]::Round($utf8NoBom.GetByteCount($emailHtml) / 1KB, 1)
 Write-Host "Email summary written: email-summary.html ($emailKb KB)"
 # work-dashboard 와 같은 경고. Gmail 은 본문이 102KB 를 넘으면 뒷부분을 '[메시지 잘림]'으로 접는다(이 메일에서는

@@ -130,6 +130,11 @@ jobs:
           python -m pip install --quiet numpy
           python scripts/forecast.py
 
+      # QQQ·SPY 매수 지표(2026-12-05). 검증한 계산(backtest/index_signals.py)으로 지금 값을 index-signals.json 에 둔다.
+      - name: Index buy indicators
+        continue-on-error: true
+        run: python scripts/index_signals_live.py
+
       - name: Generate dashboard.html
         shell: pwsh
         run: ./Update-StockDashboard.ps1

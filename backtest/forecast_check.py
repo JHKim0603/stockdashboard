@@ -88,7 +88,7 @@ def fetch(out):
 
 def kind_of(rec):
     g = rec.get("group", "")
-    if g == "시장 지수":
+    if g in ("시장 지수", "지수 ETF"):  # QQQ·SPY(2026-12-05)는 지수로 본다
         return "지수"
     if g in ("레버리지 ETF", "코인"):
         return g

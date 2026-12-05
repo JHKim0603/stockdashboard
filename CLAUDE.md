@@ -7,6 +7,7 @@
 ## 이 저장소
 
 - 이름: **JH 투자 DASHBOARD**(화면 제목, 메일 제목·머리, 보내는 사람). 개인 투자 참고용입니다.
+- 사용자는 2026-12-05부터 지수(QQQ·SPY) 투자 위주입니다("이제 지수투자 위주로 진행할거야"). 지수 관련 내용을 앞에 둡니다.
 - 페이지: https://jhkim0603.github.io/stockdashboard/ , 기본 가지는 `master` 입니다(다른 두 저장소는 `main`).
 - 주요 파일
   - `Update-StockDashboard.ps1`: 시세·뉴스를 받아 `dashboard.html` 과 메일(`email-summary.html`, `email-subject.txt`)을 만듭니다.
@@ -14,14 +15,19 @@
   - `watchlist.json`(관심 종목), `buy-rules.json`(사용자 본인의 매수 기준: 분할 매수 단계, 이평선 도달), `market-calendar.json`(해마다 갱신)
   - `backtest/`: 매수 기준의 과거 10년 검증. 규칙을 바꾸면 다시 돌려 `backtest-stats.json` 을 새로 만듭니다.
     `backtest/forecast_check.py` 는 앞으로의 움직임 예상 검증입니다(2026-12-05, 결과 `backtest/FORECAST-CHECK.md`). 오를지 내릴지는 평소보다 못했고 1개월 변동폭만 조금 나았습니다. `backtest/different_check.py`(결과 `DIFFERENT-CHECK.md`)는 '이번은 다르다'를 먼저 판단하고 과거 예상대로 사는 규칙의 검증으로, 손실 비율이 줄지 않았습니다. `backtest/direction_check.py`(결과 `DIRECTION-CHECK.md`)는 오를 확률 상세 검증이고 화면용 검증 성적 `backtest-forecast-stats.json` 을 만듭니다. 예상 기능 이야기가 나오면 이 결과부터 봅니다.
+  - `backtest/index_signals.py`(결과 `INDEX-SIGNALS.md`, 화면 성적 `index-signal-stats.json`): QQQ·SPY 매수 지표 검토(2026-12-05). 후보 13개 중 VIX 40 이상과
+    보유 기준 10개월선만 통과했습니다. 기준값과 통과 조건은 미리 정한 것만 쓰고, 바꾸면 다시 돌려 성적 파일을 새로 만듭니다.
+  - `scripts/index_signals_live.py`: QQQ·SPY 매수 지표의 지금 값(검증 함수를 그대로 씀) → `index-signals.json`(저장소에 올리지 않음).
+  - `watchlist.json` 의 QQQ·SPY 는 분야 '지수 ETF'입니다. 과거 성적과 분할 매수 단계는 지수와 같게 봅니다(`DipMA: []`, `Get-StatGroup`).
   - `scripts/forecast.py`: 과거 기반 예상(2026-12-05). 검증에 쓴 함수를 그대로 불러 `forecast.json`(저장소에 올리지 않음)을 만들고 `forecast-log.json` 에 날마다의 예상을 쌓습니다. 계산을 바꾸면 검증을 다시 돌려 화면 성적과 맞춥니다.
   - `news-filter.ps1`, `mail_charts.py`, `dashboard-common.ps1`: work-dashboard 와 똑같은 파일입니다. 고치면 두 저장소를 같이 고칩니다.
   - `scripts/stock-analysis.ps1`(계산·화면), `scripts/stock-mail.ps1`(메일): 본 파일이 점(.)으로 불러 쓰는 부분입니다(2026-12-04). 경로는 `$root` 를 씁니다.
 
 ## 실행과 확인
 
-- 로컬 실행(Windows PowerShell 5.1, 브라우저를 열지 않음, 몇 분): `python scripts/forecast.py`(numpy 필요, 약 35초) 다음 `$env:CI = "1"; .\Update-StockDashboard.ps1`.
-  `forecast.json` 이 없거나 30시간 넘게 지났으면 화면과 메일에 예상 대신 안내 문장이 나옵니다.
+- 로컬 실행(Windows PowerShell 5.1, 브라우저를 열지 않음, 몇 분): `python scripts/forecast.py`(numpy 필요, 약 35초), `python scripts/index_signals_live.py`(약 10초)
+  다음 `$env:CI = "1"; .\Update-StockDashboard.ps1`.
+  `forecast.json`, `index-signals.json` 이 없거나 30시간 넘게 지났으면 화면과 메일에 안내 문장이 나옵니다.
 - 로컬 실행 뒤 되돌릴 파일(봇이 관리): `translation-cache.json`, `earnings-cache.json`, `target-cache.json`, `signal-log.json`, `indicator-cache.json`, `news-topic-cache.json`, `funds-cache.json`, `.last-digest`, `forecast-log.json`(새 파일이면 지움)
 - 고도화 계획과 진행 상황은 `ROADMAP.md` 입니다(2026-11-29 1~3단계 끝).
 - 화면 밖 구역은 볼 때 배치합니다(`content-visibility: auto`, 2026-12-04). 화면 글을 모두 뽑거나 전체를 찍어 점검할 때는 그 설정을 끈 사본으로 봅니다.
@@ -39,7 +45,7 @@
 - 분할 단계의 행동 이름(2026-11-28, 사용자 요청): 1단계는 1차 매수, 2단계는 추가 매수, 3단계는 적극 매수 구간, 단계 전은 관망입니다.
   표시는 '분할 N단계' 그대로 두고(신호 기록·과거 검증·화면이 함께 쓰는 이름) 문장에서 이 이름을 씁니다. '가장 깊은 단계'처럼
   만든 말은 쓰지 않습니다. '추천'은 위 문장(매매 권유가 아님)과 어긋나 쓰지 않습니다. 순서 1~3위는 '우선 매수 후보'입니다.
-- 메일 순서: 오늘의 브리핑(결론 포함) → 그림(매수 단계 지도, 공포·탐욕 1년) → 지금 주목할 점 → 기간별 등락(맨 위에 3개월 수익률 결론 줄과
+- 메일 순서: 오늘의 브리핑(결론 포함) → 시장 국면 → QQQ·SPY 매수 지표 → 그림(매수 단계 지도, 공포·탐욕 1년) → 지금 주목할 점 → 기간별 등락(맨 위에 3개월 수익률 결론 줄과
   순위 그림, 화면 수익률 비교의 기본 화면과 같은 계산) → 관련 지표 → 과거 기반 예상(1개월) → 다가오는 일정 → 종목별 상세.
 - 관련 지표(2026-11-23)는 인증키 없이 받는 공개 자료만 씁니다: 메모리 현물가(DRAMeXchange), 국내 증시 자금(금융투자협회), 외국인 매매(네이버 증권), VIX, 코인 공포·탐욕지수(Alternative.me). 외국인 순매수는 빨강, 순매도는 파랑입니다.
 - 결론은 오늘 새로 생긴 신호만, 브리핑은 개수와 상태만, 카드 위 해설은 다음 매수 기준선만 말합니다(2026-11-17 정리).

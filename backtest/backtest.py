@@ -32,7 +32,7 @@ COOL = 20
 def stat_group(sym):
     # 대시보드(PS)의 분야 구분과 같아야 한다: 지수, 코인, 레버리지 ETF, 개별 종목
     w = watch.get(sym, {})
-    if sym.startswith("^"): return "지수"
+    if sym.startswith("^") or w.get("Group") == "지수 ETF": return "지수"  # QQQ·SPY(2026-12-05)
     if sym.endswith("-USD") or sym.endswith("-KRW") or w.get("Group") == "코인": return "코인"
     if w.get("Group") == "레버리지 ETF": return "레버리지 ETF"
     return "개별 종목"

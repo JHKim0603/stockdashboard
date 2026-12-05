@@ -307,7 +307,8 @@ if (Test-Path $btPath) {
 }
 function Get-StatGroup {
     param($st)
-    if ($st.kind -eq "index") { "지수" } elseif ($st.kind -eq "crypto") { "코인" } elseif ($st.group -eq "레버리지 ETF") { "레버리지 ETF" } else { "개별 종목" }
+    # QQQ·SPY(분야 '지수 ETF', 2026-12-05)는 지수와 같은 성적을 붙인다.
+    if ($st.kind -eq "index" -or $st.group -eq "지수 ETF") { "지수" } elseif ($st.kind -eq "crypto") { "코인" } elseif ($st.group -eq "레버리지 ETF") { "레버리지 ETF" } else { "개별 종목" }
 }
 function Get-CompareWord {
     param($a, $b)
@@ -1285,11 +1286,39 @@ if (Test-Path $fcPath) {
 Write-Host "과거 기반 예상: $(if ($forecast) { "$(@($forecast.items).Count)종목, $($forecast.asOf) 계산" } else { '없음' })$(if ($forecastNote) { " ($forecastNote)" })"
 $forecastJson = '{"note":' + (ConvertTo-Json -InputObject ([string]$forecastNote) -Compress) + ',"d":' + $forecastRaw.Trim().Replace("</", "<\/") + '}'
 
+# QQQ·SPY 매수 지표(2026-12-05, 사용자 요청 "특히 qqq SPY의 매수신호를 줄 수 있는 지표도 검토해줘 반영해줘").
+# 워크플로가 먼저 돌리는 scripts/index_signals_live.py 의 결과(index-signals.json)를 화면(IDXSIG)과 메일이 같이 쓴다.
+# 검증 성적은 그 파일 안의 stats(index-signal-stats.json)다. 없거나 30시간 넘게 지났으면 그렇다고 적는다.
+$idxSig = $null
+$idxSigRaw = "null"
+$idxSigNote = ""
+$isPath = Join-Path $root "index-signals.json"
+if (Test-Path $isPath) {
+    try {
+        $idxSigRaw = [System.IO.File]::ReadAllText($isPath, [System.Text.Encoding]::UTF8)
+        $idxSig = $idxSigRaw | ConvertFrom-Json
+        $isAt = [datetime]::ParseExact(([string]$idxSig.asOf), "yyyy-MM-dd HH:mm", $invC)
+        if (($nowKst - $isAt).TotalHours -gt 30) {
+            $idxSigNote = "QQQ·SPY 매수 지표는 $($isAt.Month)/$($isAt.Day) $($isAt.ToString('HH:mm', $invC))에 계산한 값입니다. 이번 갱신에서는 새로 만들지 못했습니다."
+        }
+        if (@($idxSig.fail).Count) { $idxSigNote = ($idxSigNote + " 이번에 시세를 받지 못한 종목이 있습니다: $(@($idxSig.fail) -join ', ').").Trim() }
+        if ($idxSig.vixFail) { $idxSigNote = ($idxSigNote + " VIX를 받지 못해 VIX 지표는 비어 있습니다.").Trim() }
+    } catch {
+        $idxSig = $null; $idxSigRaw = "null"
+        $idxSigNote = "QQQ·SPY 매수 지표 파일을 읽지 못했습니다."
+        Write-Warning "index-signals.json 을 읽지 못했습니다: $($_.Exception.Message)"
+    }
+} else {
+    $idxSigNote = "이번 갱신에서는 QQQ·SPY 매수 지표를 만들지 못했습니다."
+}
+Write-Host "QQQ·SPY 매수 지표: $(if ($idxSig) { "$(@($idxSig.items).Count)종목, $($idxSig.asOf) 계산" } else { '없음' })$(if ($idxSigNote) { " ($idxSigNote)" })"
+$idxSigJson = '{"note":' + (ConvertTo-Json -InputObject ([string]$idxSigNote) -Compress) + ',"d":' + $idxSigRaw.Trim().Replace("</", "<\/") + '}'
+
 $template = Get-Content -Path (Join-Path $root "template.html") -Raw -Encoding UTF8
 $output = $template.Replace("__STOCKS_JSON__", $stocksJson).Replace("__USDKRW_JSON__", $usdKrwJson).Replace("__USDKRW_SERIES_JSON__", $usdKrwSeriesJson).Replace("__FEARGREED_JSON__", $fearGreedJson).Replace("__FETCHED_AT__", $fetchedAt).Replace("__HIGHLIGHTS_JSON__", $highlightsJson).Replace("__SCHEDULE_JSON__", $scheduleJson).Replace("__STRIP_JSON__", $stripJson).Replace("__BRIEF_JSON__", $briefJson).Replace("__SIGNAL_LOG_JSON__", $signalLogJson).Replace("__HEADLINE_JSON__", $headlineJson).Replace("__INDICATORS_JSON__", $indicatorsJson).Replace("__KR_INTRADAY__", $(if ($krIntraday) { $krTimeTxt } else { "" }))
 
 # 고도화 1~3단계(2026-11-29): 시장 국면, 과거와 비교, 요즘 이슈
-$output = $output.Replace("__REGIME_JSON__", (ConvertTo-JsonOrNull -InputObject @($regimes) -Depth 6)).Replace("__HISTORY_JSON__", (ConvertTo-JsonOrNull -InputObject $history -Depth 8)).Replace("__TOPICS_JSON__", (ConvertTo-JsonOrNull -InputObject $topics -Depth 6)).Replace("__FORECAST_JSON__", $forecastJson)
+$output = $output.Replace("__REGIME_JSON__", (ConvertTo-JsonOrNull -InputObject @($regimes) -Depth 6)).Replace("__HISTORY_JSON__", (ConvertTo-JsonOrNull -InputObject $history -Depth 8)).Replace("__TOPICS_JSON__", (ConvertTo-JsonOrNull -InputObject $topics -Depth 6)).Replace("__FORECAST_JSON__", $forecastJson).Replace("__IDXSIG_JSON__", $idxSigJson)
 
 $outPath = Join-Path $root "dashboard.html"
 Set-Content -Path $outPath -Value $output -Encoding UTF8
