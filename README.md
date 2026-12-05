@@ -24,6 +24,7 @@ Local stock-summary dashboard. No backend, no build step — just PowerShell + a
 - `backtest/index_signals.py`, `backtest/INDEX-SIGNALS.md` — QQQ·SPY 매수 지표 검토(2026-12-05). 후보 13개를 S&P 500(1950~)·나스닥100(1985~)으로 검증합니다.
 - `index-signal-stats.json` — QQQ·SPY 매수 지표의 검증 성적. `backtest/index_signals.py` 가 만들고 화면과 메일이 씁니다.
 - `scripts/index_signals_live.py` — QQQ·SPY 매수 지표의 지금 값. 대시보드를 만들기 전에 돌아 `index-signals.json`(저장소에 올리지 않음)을 씁니다.
+- `backtest/index_rules.py`, `backtest/INDEX-RULES.md` — 지수 분할 매수 단계 기준 비교(2026-12-05). 하락 기준 4개 안과 VIX 40 기준을 더한 안을 견줍니다.
 - `template.html` — the dashboard UI: per-card 1M/3M/6M/1Y range toggle + 20/60/180일 이동평균선
   with a plain-language trend comment (cross event, 정배열/역배열), sparkline with hover tooltip,
   a "최근 이슈" news list (real article titles/links, not AI-written summaries), 실적/목표주가
@@ -85,6 +86,8 @@ Local stock-summary dashboard. No backend, no build step — just PowerShell + a
   - 2026-10-30 과거 10년 검증 뒤 바꾼 점: 이름에서 '매수 추천·추가 매수 추천·매수 적극추천'을 뺐습니다(1·2단계는 아무 날이나 산 것과
     결과가 비슷했습니다). 지수는 120·200일선 단계 없이 고점 대비 하락만 봅니다(`dip.indexMaSteps`, 종목별로는 `"DipMA": []`).
     코인은 `watchlist.json` 의 `"DipSteps": [20, 40, 60]` 을 씁니다.
+  - **미국 지수의 VIX 기준 (2026-12-05)**: QQQ, SPY, 나스닥, S&P 500 은 그날 VIX 종가가 40 이상이면 하락 폭과 관계없이 분할 3단계입니다
+    (`buy-rules.json` 의 `dip.vixRule`). 코스피와 개별 종목은 쓰지 않습니다. 아래 '지수 분할 매수 기준' 기록을 봅니다.
   - **과거 성적**: 켜진 신호마다 카드('과거 10년 성적')와 메일, 지금 주목할 점에 그 분야(지수, 개별 종목, 레버리지 ETF, 코인)의 과거 10년 성적을
     붙입니다. 예: '개별 종목에서는 이 신호 뒤 1년이 지나 46번 중 40번 올랐습니다(아무 날이나 샀을 때 71%). 산 뒤 3개월
     안에 중간값 10.0% 더 내려갔습니다.' 숫자는 `backtest-stats.json`(`backtest/backtest.py` 가 만듦)에서 오고, 5건 미만이면 붙이지
@@ -486,6 +489,25 @@ Local stock-summary dashboard. No backend, no build step — just PowerShell + a
   - 계산: `scripts/index_signals_live.py` 가 검증 함수를 그대로 써서 `index-signals.json` 을 만들고, GitHub 실행에서는 과거 기반 예상 다음 단계로 돕니다(실패해도 계속).
   - 처음 값(12/4 종가): QQQ 는 52주 고점보다 14% 낮고 200일선보다 4.5% 아래, 11/30 월말 종가가 10개월 평균보다 3.4% 아래로 내려가 10개월선이 '아래'로
     바뀌었습니다. SPY 는 고점보다 6.9% 낮고 10개월선 위(0.4%)였습니다. VIX 는 21.7 로 VIX 40 이상은 꺼져 있습니다(마지막 2025년 4/4).
+- **지수 분할 매수 기준 (2026-12-05)**: 사용자 요청("지수에서는 어떤 기준을 잡아야하는지 추천해주고 변경해줘"). 비교는 `backtest/index_rules.py`,
+  결과는 `backtest/INDEX-RULES.md` 입니다.
+  - 비교: 고점 대비 하락 기준 4개 안(지금 −10·−20·−30%, −20·−30·−40%, −15·−25·−35%, 나스닥100만 넓힌 안)을 S&P 500(1950~)·나스닥100(1985~)으로
+    견줬습니다. 미리 정한 조건(두 지수 모두 1년 백분위 55 이상)을 넘은 안은 없었고, 넓힌 안은 나스닥100에서 오히려 낮았습니다(−15·−25·−35%는 52, 지금은 56).
+    여윳돈을 모아 두었다가 단계마다 넣는 방식은 모든 안이 바로 넣는 것보다 적었고, 지금 기준의 손해가 가장 작았습니다(10년 뒤 가운데 SPY −2.2%, QQQ −3.9%).
+  - 바꾼 것: 하락 기준은 그대로 두고, 미국 지수(QQQ, SPY, 나스닥, S&P 500)는 그날 VIX 종가가 40 이상이면 분할 3단계로 봅니다(`dip.vixRule`).
+    1990년 이후 같은 기간에서 3단계 신호 뒤 1년 오른 비율이 S&P 500 71% → 88%, 나스닥100 67% → 84%로 올랐고, 여윳돈 비교의 손해도
+    줄었습니다(SPY −2.2% → −1.3%, QQQ −3.9% → −2.2%). 결과를 본 뒤 고른 안이고 3단계 신호가 16번, 19번뿐이라 실제 성적은 이보다 낮을 수 있습니다.
+  - 그대로 둔 것: 적립은 신호와 상관없이 이어 갑니다(단계는 여윳돈을 더 넣을 때의 참고입니다). 10개월선은 따로 보는 보유 기준입니다.
+    코스피와 개별 종목은 VIX 기준을 쓰지 않습니다.
+  - 화면과 메일: 단계 설명(범례), 메일 '오늘의 매수 단계' 설명 줄, 'QQQ·SPY 매수 지표'의 검증 설명에 VIX 기준을 적고, 미국 지수의 단계 설명 끝에
+    오늘 VIX 를 붙입니다(예: 'VIX 21.7'). VIX 로 3단계가 된 날 지금 주목할 점은 'QQQ는 오늘 VIX가 40 이상(45.2)이 되어 적극 매수 구간에
+    들어왔습니다'처럼 씁니다. 매수 단계 지도에서는 '다음 단계까지' 대신 'VIX 40 이상'을 적습니다. VIX 를 받지 못하면 VIX 기준만 빼고 계산합니다.
+  - 과거 성적: `backtest/backtest.py` 에 같은 규칙을 넣고(`backtest/fetch.py` 가 VIX 도 받음) `backtest-stats.json` 을 12/4 종가까지의 자료로
+    다시 만들었습니다(10/30 이후 처음). 지수 3단계는 12번(1년 백분위 71)에서 29번(84)이 됐는데, VIX 로 더해진 날은 2020년 2~10월과
+    2025년 4월 두 시기뿐입니다. 다른 분야 성적은 자료 기간만 늘어 거의 같습니다. 상장 200거래일이 안 된 스페이스X 는 계산에서 뺍니다.
+  - 함께 고친 것: QQQ 를 관심 종목 맨 앞에 넣은 뒤 화면 범례가 '120일선에 닿으면'을 빠뜨렸습니다(맨 앞 종목의 이평선 단계를 읽었음).
+    기본 기준(`defMaSteps`)을 읽게 고쳤습니다.
+  - 처음 값(12/4 종가): VIX 21.7 이라 VIX 기준은 꺼져 있습니다. QQQ(고점 대비 −14.2%)와 나스닥은 1단계, SPY 와 S&P 500 은 단계 전입니다.
 
 ## Usage
 

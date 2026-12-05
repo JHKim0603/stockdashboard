@@ -146,7 +146,8 @@ $rowsHtml = foreach ($s in $stocks) {
         } elseif ($dp.level -eq 2) { "<b>$($dp.label)</b>:" } else { "$($dp.label):" }
         $dipStatTxt = ""
         $dipHtml = "<div style='font-size:12px;color:#0f766e;margin-top:4px;'>${dipLabel} $($dp.detail)</div>$dipStatTxt"
-        if ($dp.firstDay -and $dp.level -ge 2) {
+        # VIX 40 이상으로만 단계가 오른 미국 지수는 여러 개가 같은 날 함께 오르므로 아래에서 한 줄로 묶는다(2026-12-05).
+        if ($dp.firstDay -and $dp.level -ge 2 -and -not ($dp.byVix -and -not $dp.byDrawdown)) {
             [void]$highlights.Add([PSCustomObject]@{ text = "$($s.name) $($dp.label)"; priority = $(if ($dp.level -ge 3) { 115 } else { 104 }) })
         }
     }
@@ -208,6 +209,10 @@ $rowsHtml = foreach ($s in $stocks) {
 </tr>
 "@
     [PSCustomObject]@{ group = (Get-GroupName $s); html = $rowHtml }
+}
+$vixDip = @($stocks | Where-Object { $_.dip -and $_.dip.firstDay -and [int]$_.dip.level -ge 2 -and $_.dip.byVix -and -not $_.dip.byDrawdown })
+if ($vixDip.Count) {
+    [void]$highlights.Add([PSCustomObject]@{ text = "미국 지수 분할 $([int]$vixDip[0].dip.level)단계(VIX $(([double]$vixDip[0].dip.vixRule.vix).ToString('0.#')) 이상)"; priority = 115 })
 }
 
 # --- 메일 본문 덩어리. 순서는 페이지와 같다: 지금 주목할 점, 매수 단계, 공포·탐욕지수, 기간별 표, 일정, 종목별 상세.
@@ -303,6 +308,9 @@ if ($idxSig -and @($idxSig.items).Count) {
     }
     $b40 = if ($idxSig.stats) { $idxSig.stats.items.vix40.by.SPY } else { $null }
     $ixRec = if ($b40) { " VIX 40 이상만 검증을 통과했습니다(S&amp;P 500 기준 $($b40.from)년 이후 $($b40.n)번, 서로 다른 시기 $($b40.episodes)번, 1년 뒤 오른 비율 $(& $ixHit $b40.hit1y), 평소 $(& $ixHit $b40.baseHit1y))." } else { "" }
+    # 2026-12-05 부터 분할 매수 단계에도 같은 기준을 쓴다(buy-rules.json 의 dip.vixRule).
+    $vrS = @($stocks | Where-Object { $_.dip -and $_.dip.vixRule })
+    if ($vrS.Count) { $ixRec += " 분할 매수 단계에서도 미국 지수는 VIX $(([double]$vrS[0].dip.vixRule.vix).ToString('0.#')) 이상이면 $([int]$vrS[0].dip.vixRule.level)단계입니다." }
     $tS = if ($idxSig.stats) { $idxSig.stats.timing.SPY.m10 } else { $null }
     $tRec = if ($tS) { " 10개월선은 월말 종가가 10개월 평균 아래면 다음 달 현금으로 두는 보유 기준입니다. SPY에 썼다면 $($tS.from)년 이후 최대 낙폭이 −$(& $ixPct $tS.mddBH)에서 −$(& $ixPct $tS.mdd)로 줄었고, 연 수익률은 $(([double]$tS.cagrBH * 100).ToString('0.0', $invC))%에서 $(([double]$tS.cagr * 100).ToString('0.0', $invC))%로 조금 낮았습니다." } else { "" }
     $ixMailHtml = @"
@@ -351,6 +359,11 @@ $stepNames = @("분할 1단계", "분할 2단계", "분할 3단계")
 $ruleParts = @(for ($i = 0; $i -lt [math]::Min(3, $ddStepsM.Count); $i++) {
     "$(if ($i -eq 0) { '52주 고점보다 ' })$($ddStepsM[$i])% 낮$(if ($i -lt $maStepsM.Count) { "거나 $($maStepsM[$i])일선에 닿으면" } else { '으면' }) $($stepNames[$i])"
 })
+# 미국 지수의 VIX 기준(buy-rules.json 의 dip.vixRule, 2026-12-05). 기준을 쓰는 종목이 있을 때만 설명에 적는다.
+$vixRuleStk = @($stocks | Where-Object { $_.dip -and $_.dip.vixRule })
+$vixRuleTxt = if ($vixRuleStk.Count) {
+    " 미국 지수($(($vixRuleStk | ForEach-Object { $_.name }) -join ', '))는 VIX가 $(([double]$vixRuleStk[0].dip.vixRule.vix).ToString('0.#')) 이상이면 하락 폭과 관계없이 $([int]$vixRuleStk[0].dip.vixRule.level)단계입니다."
+} else { "" }
 $ladderBody = if ($ladderLines.Count) {
     "<table width=100% cellpadding=4 cellspacing=0 style='margin-top:4px;font-size:12.5px;color:#0b0b0b;line-height:1.5;'>$($ladderLines -join '')</table>"
 } else { "<div style='font-size:12.5px;color:#52514e;margin-top:4px;'>오늘은 매수 단계에 든 종목이 없습니다.</div>" }
@@ -358,7 +371,7 @@ $ladderHtml = @"
 $(Get-MailLabel '오늘의 매수 단계')
 <div style="$($mailCard)border-left:4px solid #0f766e;">
   $ladderBody
-  <div style="font-size:12px;color:#898781;margin-top:6px;line-height:1.5;">괄호 안 %는 52주 고점 대비 하락률입니다. $($ruleParts -join ', ')입니다. 1단계는 1차 매수, 2단계는 추가 매수, 3단계는 적극 매수 구간입니다. 지수는 고점 대비 하락만 보고, 코인은 20%, 40%, 60% 기준입니다. 이평선 도달은 52주 고점보다 $($buyRules.maMinDrawdownPct)% 넘게 내려온 상태일 때만 매수 기준입니다. 과거 10년 검증에서 뚜렷하게 나았던 것은 지수와 대형주의 3단계와 이평선 매수 기준이었습니다. 본인 매매 기준을 그대로 적용한 표시이며 매매를 권하는 것이 아닙니다.</div>
+  <div style="font-size:12px;color:#898781;margin-top:6px;line-height:1.5;">괄호 안 %는 52주 고점 대비 하락률입니다. $($ruleParts -join ', ')입니다. 1단계는 1차 매수, 2단계는 추가 매수, 3단계는 적극 매수 구간입니다. 지수는 이평선 대신 고점 대비 하락을 보고, 코인은 20%, 40%, 60% 기준입니다.$vixRuleTxt 이평선 도달은 52주 고점보다 $($buyRules.maMinDrawdownPct)% 넘게 내려온 상태일 때만 매수 기준입니다. 과거 10년 검증에서 뚜렷하게 나았던 것은 지수와 대형주의 3단계와 이평선 매수 기준이었습니다. 본인 매매 기준을 그대로 적용한 표시이며 매매를 권하는 것이 아닙니다.</div>
 </div>
 "@
 

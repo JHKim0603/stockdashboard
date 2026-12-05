@@ -4035,10 +4035,15 @@
           // 분할 매수 단계의 기본 기준(buy-rules.json). 종목별로 DipSteps 를 정한 종목은 카드에 그 종목의 기준이 적힙니다.
           const r = (stocks.find(st => st.dip && st.dip.defSteps && st.dip.defSteps.length) || {}).dip;
           if (!r) return "";
+          const ma = r.defMaSteps || r.maSteps;
           const parts = r.defSteps.slice(0, 3).map((s, i) => (i ? "" : "52주 고점보다 ") + s + "% 낮" +
-            (r.maSteps && r.maSteps[i] ? "거나 " + r.maSteps[i] + "일선에 닿으면 " : "으면 ") + (i + 1) + "단계");
+            (ma && ma[i] ? "거나 " + ma[i] + "일선에 닿으면 " : "으면 ") + (i + 1) + "단계");
           const coin = stocks.find(st => st.kind === "crypto" && st.dip && st.dip.steps && st.dip.steps.join() !== r.defSteps.join());
-          return ' 청록색 \'분할 n단계\'는 분할 매수 단계입니다(파랑은 가격이 내린 것만 뜻합니다). ' + parts.join(", ") + '입니다. 1단계는 1차 매수, 2단계는 추가 매수, 3단계는 적극 매수 구간입니다. 지수는 고점 대비 하락만 봅니다.' +
+          // 미국 지수의 VIX 기준(buy-rules.json 의 dip.vixRule, 2026-12-05). 기준을 쓰는 종목이 있을 때만 적는다.
+          const vixStk = stocks.filter(st => st.dip && st.dip.vixRule);
+          const vr = vixStk.length ? vixStk[0].dip.vixRule : null;
+          return ' 청록색 \'분할 n단계\'는 분할 매수 단계입니다(파랑은 가격이 내린 것만 뜻합니다). ' + parts.join(", ") + '입니다. 1단계는 1차 매수, 2단계는 추가 매수, 3단계는 적극 매수 구간입니다. 지수는 이평선 대신 고점 대비 하락을 봅니다.' +
+            (vr ? ' 미국 지수(' + vixStk.map(st => st.name).join(", ") + ')는 VIX가 ' + vr.vix + ' 이상이면 하락 폭과 관계없이 ' + vr.level + '단계입니다.' : '') +
             (coin ? ' 코인은 ' + coin.dip.steps.slice(0, 3).join("%, ") + '% 기준입니다.' : '') +
             ' 카드의 \'과거 성적\'은 같은 규칙을 지난 10년 시세에 적용했을 때 그 분야(지수, 개별 종목, 레버리지 ETF, 코인)의 결과입니다.' +
             ' 지수와 대형주의 3단계, 이평선 매수 기준은 날마다 샀을 때보다 1년 뒤 오른 비율이 높았고, 1·2단계와 코인 신호는 비슷했습니다.';
@@ -4171,7 +4176,9 @@
         const ticks = s.map(v => '<span class="bm-tick" style="left:' + P(v) + '"></span>').join("");
         const next = s.find(v => v > x.dd);
         // 단계마다 행동 이름(2026-11-28): 1단계 1차 매수, 2단계 추가 매수, 3단계 적극 매수, 단계 전 관망. 마지막 단계는 '가장 깊은 단계'가 아니라 '적극 매수 구간'.
-        const nextTxt = next !== undefined ? (s.indexOf(next) + 1) + "단계까지 −" + (next - x.dd).toFixed(1) + "%" : "적극 매수 구간";
+        // 미국 지수가 VIX 40 이상으로 단계가 오른 날은 하락 폭으로 센 '다음 단계'가 맞지 않아 VIX 기준을 적는다(2026-12-05).
+        const nextTxt = st.dip && st.dip.byVix && st.dip.vixRule ? "VIX " + st.dip.vixRule.vix + " 이상"
+          : next !== undefined ? (s.indexOf(next) + 1) + "단계까지 −" + (next - x.dd).toFixed(1) + "%" : "적극 매수 구간";
         const title = st.name + ": 52주 고점보다 " + x.dd.toFixed(1) + "% 낮습니다. 단계 기준은 " + s.map(v => "−" + v + "%").join(", ") + "입니다." +
           (st.dip && st.dip.detail ? " " + st.dip.detail : "");
         return '<div class="bm-row" data-i="' + x.i + '" title="' + esc(title) + '"><span class="bm-name">' + esc(st.name) + '</span>' +
@@ -5613,13 +5620,17 @@
       const ep40 = IT.vix40 && IT.vix40.by && IT.vix40.by.SPY && IT.vix40.by.SPY.episodes;
       const ddTxt = syms.map(sy => { const v = ["dd10", "dd20", "dd30"].map(k => IT[k] && IT[k].by && IT[k].by[sy] ? IT[k].by[sy].pct1y : null); return v.every(x => x !== null) ? esc(idxName(sy)) + ' ' + v.join(", ") : null; }).filter(Boolean).join(", ");
       const moreLoss = syms.every(sy => TM[sy] && TM[sy].m10 && TM[sy].m10.lossYears > TM[sy].m10.lossYearsBH);
+      // 분할 매수 단계의 VIX 기준(buy-rules.json 의 dip.vixRule, 2026-12-05)
+      const vrIx = ((stocks.find(st => st.dip && st.dip.vixRule) || {}).dip || {}).vixRule;
       h += '<div class="fc-note">' +
         '<p>백분위는 그 지표가 켜진 날 산 1년 뒤 결과가 모든 날 가운데 몇 번째쯤인지입니다. 50이면 아무 날이나 산 것과 같습니다. 통과 조건은 결과를 보기 전에 정했습니다: 두 지수 모두 ' +
         (P.n || 8) + '번 이상 켜짐, 1년 백분위 ' + (P.pct1y || 55) + ' 이상, 3개월 백분위 ' + (P.pct3m || 50) + ' 이상, 1년 뒤 오른 비율이 평소 이상, S&amp;P 500의 세 시기(1950~1989, 1990~2007, 2008~) 중 두 시기 이상에서 나음.</p>' +
         '<p>후보 ' + (D.signals || []).length + '개를 한꺼번에 시험해 하나쯤은 우연히 통과할 수 있습니다.' + (ep40 ? ' VIX 40 이상은 서로 다른 시기가 ' + ep40 + '번뿐이라 이 점을 함께 봐야 합니다.' : '') + '</p>' +
         (dS && dQ ? '<p>적립식으로 매달 넣는 돈의 절반을 현금으로 모아 두었다가 지표가 켜진 날 넣는 방식은 10년 뒤 평가액이 바로 넣을 때보다 대체로 적었습니다(VIX 40 이상: SPY 가운데 ' +
           one(dS.med) + ', QQQ ' + one(dQ.med) + '). 13개 가운데 가운데 값이 나았던 지표는 SPY ' + better("SPY") + '개, QQQ ' + better("QQQ") + '개입니다. 기다리는 동안 오르는 몫을 놓치기 때문입니다. 따로 있는 여윳돈을 더 넣을 때 참고하는 지표입니다.</p>' : '') +
-        (ddTxt ? '<p>고점 대비 −10%, −20%, −30%(지금 분할 매수 단계의 기준)의 1년 백분위: ' + ddTxt + '.</p>' : '') +
+        (ddTxt ? '<p>고점 대비 −10%, −20%, −30%(지금 분할 매수 단계의 기준)의 1년 백분위: ' + ddTxt + '.' +
+          (vrIx ? ' 하락 기준을 −15·−25·−35%나 −20·−30·−40%로 바꾼 안은 확실히 낫지 않아 그대로 두고, 미국 지수는 VIX ' + vrIx.vix + ' 이상이면 분할 ' + vrIx.level + '단계로 보게 했습니다(' +
+            '<a href="https://github.com/JHKim0603/stockdashboard/blob/master/backtest/INDEX-RULES.md" target="_blank" rel="noopener">기준 비교</a>).' : '') + '</p>' : '') +
         '<p>' + (moreLoss ? '10개월선 규칙은 손실 폭을 크게 줄였지만 들락날락해 손실 난 해는 오히려 늘었습니다. ' : '') + '팔 때마다 해외 주식 양도소득세(한 해 이익 250만 원 넘는 부분의 22%)와 수수료가 생기는데 검증에는 빠져 있습니다.' +
         (tS ? ' 날마다 보는 200일선 규칙(1% 띠)은 SPY 연 수익률이 ' + one(tS.cagrBH - tS.cagr).replace("+", "") + 'p 낮아 넣지 않았습니다.' : '') + '</p>' +
         '<p>' + esc(D.asOf.slice(5, 7).replace(/^0/, "") + "/" + D.asOf.slice(8, 10).replace(/^0/, "") + " " + D.asOf.slice(11)) + '에 계산했습니다. 이름을 누르면 그 종목 카드로 갑니다. ' +

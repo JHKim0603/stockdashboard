@@ -18,6 +18,9 @@
   - `backtest/index_signals.py`(결과 `INDEX-SIGNALS.md`, 화면 성적 `index-signal-stats.json`): QQQ·SPY 매수 지표 검토(2026-12-05). 후보 13개 중 VIX 40 이상과
     보유 기준 10개월선만 통과했습니다. 기준값과 통과 조건은 미리 정한 것만 쓰고, 바꾸면 다시 돌려 성적 파일을 새로 만듭니다.
   - `scripts/index_signals_live.py`: QQQ·SPY 매수 지표의 지금 값(검증 함수를 그대로 씀) → `index-signals.json`(저장소에 올리지 않음).
+  - `backtest/index_rules.py`(결과 `INDEX-RULES.md`): 지수 분할 단계 기준 비교(2026-12-05). 하락 기준(−10·−20·−30%)은 그대로 두고 미국 지수(QQQ, SPY,
+    나스닥, S&P 500)만 VIX 40 이상이면 3단계입니다(`buy-rules.json` 의 `dip.vixRule`). 대시보드 `Get-DipSignal` 과 `backtest/backtest.py` 가 같은 규칙을
+    씁니다(VIX 는 그날이나 그 앞 가장 가까운 날 종가). 결과를 본 뒤 고른 규칙이라 기준값을 성적에 맞춰 더 고치지 않습니다.
   - `watchlist.json` 의 QQQ·SPY 는 분야 '지수 ETF'입니다. 과거 성적과 분할 매수 단계는 지수와 같게 봅니다(`DipMA: []`, `Get-StatGroup`).
   - `scripts/forecast.py`: 과거 기반 예상(2026-12-05). 검증에 쓴 함수를 그대로 불러 `forecast.json`(저장소에 올리지 않음)을 만들고 `forecast-log.json` 에 날마다의 예상을 쌓습니다. 계산을 바꾸면 검증을 다시 돌려 화면 성적과 맞춥니다.
   - `news-filter.ps1`, `mail_charts.py`, `dashboard-common.ps1`: work-dashboard 와 똑같은 파일입니다. 고치면 두 저장소를 같이 고칩니다.

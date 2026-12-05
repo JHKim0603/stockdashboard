@@ -110,7 +110,9 @@ $watchlistRaw = Get-Content -Path (Join-Path $root "watchlist.json") -Raw -Encod
 $buyRules = [PSCustomObject]@{ maWindows = @(20, 60, 180); touchPct = 1.0; nearPct = 3.0; fromAboveOnly = $true; maMinDrawdownPct = 20.0
     # 분할 매수 단계(Get-DipSignal). 52주 고점 대비 하락률과 장기 이평선(120·200일선) 도달로 1~3단계를 정한다. 지수는 이평선 단계를
     # 쓰지 않는다(indexMaSteps, 같은 검증에서 지수는 120·200일선 단계를 빼야 신호가 덜 켜지고 결과도 나았다).
-    dip = [PSCustomObject]@{ drawdownSteps = @(10.0, 20.0, 30.0); maSteps = @(120, 200); indexMaSteps = @() } }
+    # vixRule(2026-12-05): 미국 지수(QQQ, SPY, 나스닥, S&P 500)는 그날 VIX 종가가 40 이상이면 하락 폭과 관계없이 3단계다.
+    # 지수 기준 비교(backtest/INDEX-RULES.md)에서 하락 기준을 바꾼 안은 나아지지 않았고, 이 기준을 더한 안만 3단계 성적이 나아졌다.
+    dip = [PSCustomObject]@{ drawdownSteps = @(10.0, 20.0, 30.0); maSteps = @(120, 200); indexMaSteps = @(); vixRule = $null } }
 $buyRulesPath = Join-Path $root "buy-rules.json"
 if (Test-Path $buyRulesPath) {
     try {
@@ -124,6 +126,11 @@ if (Test-Path $buyRulesPath) {
             if ($br.dip.drawdownSteps) { $buyRules.dip.drawdownSteps = @($br.dip.drawdownSteps | ForEach-Object { [double]$_ }) }
             if ($br.dip.maSteps) { $buyRules.dip.maSteps = @($br.dip.maSteps | ForEach-Object { [int]$_ }) }
             if ($null -ne $br.dip.PSObject.Properties["indexMaSteps"]) { $buyRules.dip.indexMaSteps = @($br.dip.indexMaSteps | ForEach-Object { [int]$_ }) }
+            $vrj = $br.dip.vixRule
+            if ($vrj -and $null -ne $vrj.vix -and @($vrj.symbols).Count) {
+                $buyRules.dip.vixRule = [PSCustomObject]@{ vix = [double]$vrj.vix; level = [int]$(if ($vrj.level) { [math]::Min(3, [int]$vrj.level) } else { 3 })
+                    symbols = @($vrj.symbols | ForEach-Object { [string]$_ }) }
+            }
         }
     } catch { Write-Warning "buy-rules.json 을 읽지 못해 기본값(20·60·180일선, 1%, 3%)을 씁니다: $($_.Exception.Message)" }
 }
@@ -948,7 +955,8 @@ function Get-StockSnapshot {
         maLevels  = Get-MaLevels -series $fullSeries -lows $fullLows -windows $(if ($cfg.BuyMA) { $cfg.BuyMA } else { $buyRules.maWindows }) -ddNow $ddNow
         ddNow     = [math]::Round($ddNow, 1)
         maMinDd   = [double]$buyRules.maMinDrawdownPct
-        dip       = Get-DipSignal -series $fullSeries -lows $fullLows -high $rangeHigh -steps $(if ($cfg.DipSteps) { $cfg.DipSteps } else { $buyRules.dip.drawdownSteps }) -maSteps $dipMaSteps
+        dip       = Get-DipSignal -series $fullSeries -lows $fullLows -high $rangeHigh -steps $(if ($cfg.DipSteps) { $cfg.DipSteps } else { $buyRules.dip.drawdownSteps }) -maSteps $dipMaSteps `
+            -dates $fullDates -useVix ([bool]($buyRules.dip.vixRule -and @($buyRules.dip.vixRule.symbols) -contains $cfg.Symbol))
         summary   = $summary
         news      = $news
         finance   = $finance
@@ -1085,7 +1093,10 @@ function Get-DipSignal {
     # 오른 날만 싣는다. 2026-10-29 에 5년치로 돌려 보니 3단계가 켜진 날이 S&P 500 은 0%, 나스닥은 3% 였지만 샌디스크는 31%,
     # 이더리움은 54% 였다. 기준 숫자가 2배 레버리지 QLD 에서 나온 것이라 변동성이 큰 종목일수록 자주 켜진다. 그런 종목은
     # watchlist.json 에 "DipSteps": [20, 40, 60] 처럼 단계를 넓게 적는다.
-    param($series, $lows, $high, $steps, $maSteps)
+    #
+    # useVix(2026-12-05): buy-rules.json 의 dip.vixRule.symbols 에 든 미국 지수는 그날 VIX 종가가 vixRule.vix(40) 이상이면
+    # 하락 폭과 관계없이 vixRule.level(3) 단계다. VIX 는 그 봉 날짜나 그 앞 가장 가까운 날의 종가를 쓴다(검증과 같은 방식).
+    param($series, $lows, $high, $steps, $maSteps, $dates, [bool]$useVix = $false)
     $s = [double[]]@($series)
     $lw = [double[]]@($lows)
     $n = $s.Length
@@ -1096,7 +1107,25 @@ function Get-DipSignal {
     $hi = [double]$high
     $mas = @{}
     foreach ($w in $maW) { $mas[$w] = Get-MovingAverage -series $s -window $w }
+    $vxRule = if ($useVix) { $buyRules.dip.vixRule } else { $null }
+    $vxPts = if ($vxRule) { @($script:dipVix) } else { @() }
+    $dt = @($dates)
+    $inv = [Globalization.CultureInfo]::InvariantCulture
 
+    $vixAt = {
+        # 봉 날짜 당일이나 그 앞 가장 가까운 날의 VIX. 5일 넘게 앞선 값밖에 없으면 쓰지 않는다(VIX 를 받다 만 경우).
+        param([int]$k)
+        if (-not $vxPts.Count -or $dt.Count -ne $n) { return $null }
+        $day = [string]$dt[$k]
+        for ($j = $vxPts.Count - 1; $j -ge 0; $j--) {
+            if ([string]$vxPts[$j].d -le $day) {
+                $gapDays = ([datetime]::ParseExact($day, "yyyy-MM-dd", $inv) - [datetime]::ParseExact([string]$vxPts[$j].d, "yyyy-MM-dd", $inv)).TotalDays
+                if ($gapDays -gt 5) { return $null }
+                return [double]$vxPts[$j].v
+            }
+        }
+        $null
+    }
     $evalAt = {
         param([int]$k)
         $dd = [math]::Max(0.0, (1 - $s[$k] / $hi) * 100)
@@ -1106,7 +1135,10 @@ function Get-DipSignal {
             $ma = $mas[$maW[$m]][$k]
             if ($null -ne $ma -and $lw[$k] -le [double]$ma * (1 + $t)) { $maTier = $m + 1 }
         }
-        [PSCustomObject]@{ dd = $dd; ddTier = [int]$ddTier; maTier = [int]$maTier; level = [int][math]::Min(3, [math]::Max($ddTier, $maTier)) }
+        $vx = if ($vxRule) { & $vixAt $k } else { $null }
+        $vixTier = if ($null -ne $vx -and $vx -ge [double]$vxRule.vix) { [int]$vxRule.level } else { 0 }
+        [PSCustomObject]@{ dd = $dd; ddTier = [int]$ddTier; maTier = [int]$maTier; vix = $vx; vixTier = [int]$vixTier
+            level = [int][math]::Min(3, [math]::Max([math]::Max($ddTier, $maTier), $vixTier)) }
     }
     $today = & $evalAt ($n - 1)
     $prev = & $evalAt ($n - 2)
@@ -1126,13 +1158,21 @@ function Get-DipSignal {
         $mark = if (-not $_.reached) { "" } elseif ([double]$_.gapPct -gt [double]$buyRules.touchPct) { "(장중 도달)" } else { "(도달)" }
         "$($_.window)일선 $(if ($_.gapPct -gt 0) { '+' } elseif ($_.gapPct -lt 0) { '−' })$(([math]::Abs([double]$_.gapPct)).ToString('0.0'))%$mark"
     })) -join ", "
+    # VIX 기준을 쓰는 미국 지수는 오늘 VIX 도 적는다. 40 이상이면 '(40 이상)'을 붙인다.
+    $vixLim = if ($vxRule) { ([double]$vxRule.vix).ToString('0.#') } else { "" }
+    $vixTxt = if (-not $vxRule) { "" } elseif ($null -eq $today.vix) { "VIX 없음" }
+        else { "VIX $(([double]$today.vix).ToString('0.0'))$(if ($today.vixTier) { "(${vixLim} 이상)" })" }
+    if ($vixTxt) { $detail += ", $vixTxt" }
 
-    # 오늘 단계를 만든 기준. 고점 대비 하락과 이평선이 같은 단계를 함께 만들면 둘 다 적는다.
+    # 오늘 단계를 만든 기준. 고점 대비 하락과 이평선(또는 VIX)이 같은 단계를 함께 만들면 둘 다 적는다.
     $byDrawdown = [bool]($level -ge 1 -and $today.ddTier -ge $level)
     $byMa = if ($level -ge 1 -and $level -le $maW.Count -and $today.maTier -ge $level) { $maW[$level - 1] } else { 0 }
+    $byVix = [bool]($level -ge 1 -and $today.vixTier -ge $level)
     $why = @()
     if ($byDrawdown) { $why += "고점 대비 −$($ddVal.ToString('0.0'))%" }
     if ($byMa) { $why += "${byMa}일선 도달" }
+    # 메일 '오늘의 매수 단계'는 이유를 괄호에 넣으므로 여기서는 괄호 없이 값만 적는다(기준은 설명 줄에 있다).
+    if ($byVix) { $why += "VIX $(([double]$today.vix).ToString('0.0'))" }
 
     [PSCustomObject]@{
         level      = $level
@@ -1142,11 +1182,17 @@ function Get-DipSignal {
         dd         = $ddVal
         byDrawdown = $byDrawdown
         byMa       = [int]$byMa
+        byVix      = $byVix
+        vix        = $(if ($null -ne $today.vix) { [math]::Round([double]$today.vix, 2) } else { $null })
+        # VIX 기준을 쓰는 종목만 값이 있다. 페이지와 메일 범례가 'VIX 40 이상이면 3단계'를 적을 때 쓴다.
+        vixRule    = $(if ($vxRule) { [PSCustomObject]@{ vix = [double]$vxRule.vix; level = [int]$vxRule.level } } else { $null })
         why        = ($why -join ", ")
         detail     = $detail
         steps      = $st
         # 페이지 범례가 기본 기준을 적을 때 쓴다(buy-rules.json 을 바꾸면 범례도 따라 바뀌게).
         defSteps   = @($buyRules.dip.drawdownSteps | ForEach-Object { [double]$_ })
+        # 범례의 기본 이평선 단계. 관심 종목 맨 앞이 이평선 단계가 없는 QQQ 라 종목 값(maSteps)으로는 범례가 '120일선'을 빠뜨렸다(2026-12-05).
+        defMaSteps = @($buyRules.dip.maSteps | ForEach-Object { [int]$_ })
         maSteps    = $maW
     }
 }
@@ -1305,11 +1351,37 @@ Write-Host "Fetching live quotes and headlines..."
 # 으로 정하는 종목(NewsQuery 도 DisplayName 도 없는 경우)만 루프 안에서 따로 받는다.
 Invoke-Prefetch -urls @(
     foreach ($t in $tickers) { Get-ChartUri $t.Symbol }
+    if ($buyRules.dip.vixRule) { Get-ChartUri "^VIX" }
     foreach ($t in $tickers) {
         $q = if ($t.NewsQuery) { $t.NewsQuery } else { $t.DisplayName }
         if ($q) { Get-NewsUri -query $q -lang $t.NewsLang }
     }
 )
+# 미국 지수 분할 단계의 VIX 기준(buy-rules.json 의 dip.vixRule). 종목마다 단계를 정하기 전에 VIX 일봉을 받아 둔다.
+# 날짜는 VIX 가 거래되는 시카고 현지 날짜라 미국 지수·ETF 의 봉 날짜와 같은 날끼리 맞는다. 못 받으면 VIX 기준만 빼고 계산한다.
+$script:dipVix = @()
+if ($buyRules.dip.vixRule) {
+    try {
+        $vUri = Get-ChartUri "^VIX"
+        $vPre = Get-Prefetched $vUri
+        $vRes = $(if ($vPre) { $vPre | ConvertFrom-Json } else { Invoke-RestMethod -Uri $vUri -Headers $headers }).chart.result[0]
+        $vOff = [TimeSpan]::FromSeconds([int]$vRes.meta.gmtoffset)
+        $vCl = $vRes.indicators.quote[0].close
+        $vTs = $vRes.timestamp
+        $script:dipVix = @(for ($i = 0; $i -lt $vTs.Count; $i++) {
+            if ($null -ne $vCl[$i]) { [PSCustomObject]@{ d = [DateTimeOffset]::FromUnixTimeSeconds([long]$vTs[$i]).ToOffset($vOff).ToString("yyyy-MM-dd"); v = [double]$vCl[$i] } }
+        })
+        # 종목 시세처럼 오늘 봉이 아직 배열에 없으면 meta 의 현재값을 붙인다.
+        if ($vRes.meta.regularMarketPrice -and $vRes.meta.regularMarketTime) {
+            $vmd = [DateTimeOffset]::FromUnixTimeSeconds([long]$vRes.meta.regularMarketTime).ToOffset($vOff).ToString("yyyy-MM-dd")
+            if (-not $script:dipVix.Count -or $vmd -gt $script:dipVix[-1].d) { $script:dipVix += [PSCustomObject]@{ d = $vmd; v = [double]$vRes.meta.regularMarketPrice } }
+        }
+        if ($script:dipVix.Count) { Write-Host "  VIX $($script:dipVix[-1].d) $($script:dipVix[-1].v.ToString('0.00')) (미국 지수 분할 단계 기준 $($buyRules.dip.vixRule.vix))" }
+    } catch {
+        $script:dipVix = @()
+        Write-Warning "VIX 일봉을 받지 못해 미국 지수 분할 단계의 VIX 기준을 빼고 계산합니다: $($_.Exception.Message)"
+    }
+}
 $stocks = foreach ($t in $tickers) {
     Write-Host "  - $($t.Symbol)"
     $script:chartFromPrefetch = $false

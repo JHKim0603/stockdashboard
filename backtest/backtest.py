@@ -8,6 +8,7 @@
   새로 닿은 날만 센다. 52주 고점보다 maMinDrawdownPct% 넘게 내려온 상태면 '이평선 매수 기준', 아니면 '이평선 참고'.
 - 분할 매수 단계: 52주 고점(최근 365일 고가 최댓값) 대비 하락률이 단계 기준 이상이거나, 저가가 단계 이평선×(1+touch) 이하.
   둘 중 높은 단계(최대 3). 종목별 DipSteps·DipMA, 지수는 dip.indexMaSteps. 단계가 오른 날을 사건으로 센다.
+  dip.vixRule.symbols 에 든 미국 지수는 그날 VIX 종가(없으면 그 앞 가장 가까운 날)가 vix 이상이면 level 단계(2026-12-05, _VIX.json 필요).
 - 같은 종목에서 같은 신호가 20거래일 안에 다시 켜지면 하나로 본다.
 - 기간은 달력 기준(91·365일 뒤 첫 거래일 종가). 비교는 같은 종목 모든 날 수익률 분포 안의 백분위(50 = 아무 날이나).
 """
@@ -25,6 +26,15 @@ DIP = rules.get("dip", {})
 DIP_STEPS = [float(x) for x in DIP.get("drawdownSteps", [10, 20, 30])]
 DIP_MA = [int(x) for x in DIP.get("maSteps", [120, 200])]
 INDEX_MA = [int(x) for x in DIP.get("indexMaSteps", DIP_MA)]
+VIX_RULE = DIP.get("vixRule") or None
+VIX_D, VIX_C = [], []
+if VIX_RULE:
+    vp = data_dir / "_VIX.json"
+    if vp.exists():
+        vr = json.load(open(vp, encoding="utf-8"))["rows"]
+        VIX_D = [date.fromisoformat(r[0]) for r in vr]; VIX_C = [r[1] for r in vr]
+    else:
+        print("_VIX.json 이 없어 VIX 기준 없이 계산합니다. backtest/fetch.py 를 다시 돌리세요.")
 HZ = [("1개월", 30), ("3개월", 91), ("6개월", 182), ("1년", 365)]
 COOL = 20
 
@@ -57,6 +67,9 @@ for p in sorted(x for x in data_dir.glob("*.json") if x.name != "bt_result.json"
     j = json.load(open(p, encoding="utf-8"))
     sym, name, rows = j["symbol"], j["name"], j["rows"]
     if sym not in watch: continue
+    # 상장한 지 200거래일이 안 된 종목(2026-06 상장 스페이스X 등)은 52주 고점과 200일선을 셀 수 없어 뺀다.
+    if len(rows) <= 201:
+        print(sym, "자료가", len(rows), "거래일뿐이라 뺌"); continue
     w_cfg = watch[sym]
     grp = stat_group(sym)
     steps = sorted(float(x) for x in w_cfg["DipSteps"]) if w_cfg.get("DipSteps") else DIP_STEPS
@@ -80,7 +93,13 @@ for p in sorted(x for x in data_dir.glob("*.json") if x.name != "bt_result.json"
         for k, w in enumerate(ma_steps):
             m = mas[w][i]
             if m is not None and l[i] <= m * (1 + T): tier_ma[i] = k + 1
-    level = [min(3, max(tier_dd[i], tier_ma[i])) for i in range(n)]
+    tier_vix = [0] * n
+    if VIX_RULE and VIX_D and sym in VIX_RULE.get("symbols", []):
+        for i in range(n):
+            j = bisect.bisect_right(VIX_D, d[i]) - 1
+            if j >= 0 and (d[i] - VIX_D[j]).days <= 5 and VIX_C[j] >= float(VIX_RULE["vix"]):
+                tier_vix[i] = int(VIX_RULE.get("level", 3))
+    level = [min(3, max(tier_dd[i], tier_ma[i], tier_vix[i])) for i in range(n)]
 
     def outcome(i):
         o = {}
@@ -128,7 +147,7 @@ for p in sorted(x for x in data_dir.glob("*.json") if x.name != "bt_result.json"
                 if m5 is not None and c[i - 5] > m5 * (1 + T):
                     add_event(f"이평선 {w}일선", i, {"buy": dd[i] >= MIN_DD})
         if level[i] > level[i - 1] and level[i] >= 1:
-            add_event(f"분할 {level[i]}단계", i, {"why": "고점 대비" if tier_dd[i] >= level[i] else "이평선"})
+            add_event(f"분할 {level[i]}단계", i, {"why": "고점 대비" if tier_dd[i] >= level[i] else "VIX" if tier_vix[i] >= level[i] else "이평선"})
 
     days = n - start
     results[sym] = {

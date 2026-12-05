@@ -25,7 +25,7 @@ def fwd(d, i, days):
 
 
 series = []
-for p in sorted(x for x in data_dir.glob("*.json") if x.name != "bt_result.json"):
+for p in sorted(x for x in data_dir.glob("*.json") if x.name not in ("bt_result.json", "_VIX.json")):
     j = json.load(open(p, encoding="utf-8"))
     rows = j["rows"]
     d = [date.fromisoformat(r[0]) for r in rows]

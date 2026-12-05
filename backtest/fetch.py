@@ -3,6 +3,8 @@ import json, sys, time, urllib.request, urllib.parse, pathlib
 
 out = pathlib.Path(sys.argv[1]); out.mkdir(exist_ok=True)
 wl = json.load(open(pathlib.Path(__file__).resolve().parent.parent / "watchlist.json", encoding="utf-8"))
+# VIX 는 관심 종목이 아니지만 미국 지수 분할 단계의 VIX 기준(buy-rules.json 의 dip.vixRule)에 쓴다(2026-12-05). 파일은 _VIX.json.
+wl = wl + [{"Symbol": "^VIX", "DisplayName": "VIX"}]
 for w in wl:
     sym = w["Symbol"]
     url = "https://query1.finance.yahoo.com/v8/finance/chart/" + urllib.parse.quote(sym) + "?interval=1d&range=10y"

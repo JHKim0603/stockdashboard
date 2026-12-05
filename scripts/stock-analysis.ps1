@@ -433,7 +433,11 @@ foreach ($st in $stocks) {
     $dip = $st.dip
     if ($dip -and $dip.level -ge 1 -and $dip.firstDay) {
         $ddPart = "52주 고점보다 $(([double]$dip.dd).ToString('0.0'))%"
-        $how = if ($dip.byDrawdown -and $dip.byMa) { "$ddPart 내려오고 $($dip.byMa)일선에 닿아" }
+        # 미국 지수는 VIX 40 이상으로도 3단계가 된다(buy-rules.json 의 dip.vixRule). 숫자 뒤에는 조사를 붙이지 않는다.
+        $vixPart = if ($dip.vixRule) { "VIX가 $(([double]$dip.vixRule.vix).ToString('0.#')) 이상($(([double]$dip.vix).ToString('0.0')))이 되어" } else { "" }
+        $how = if ($dip.byVix -and $dip.byDrawdown) { "$ddPart 내려오고 $vixPart" }
+            elseif ($dip.byVix) { $vixPart }
+            elseif ($dip.byDrawdown -and $dip.byMa) { "$ddPart 내려오고 $($dip.byMa)일선에 닿아" }
             elseif ($dip.byMa) { "$($dip.byMa)일선에 닿아" } else { "$ddPart 내려와" }
         $prio = switch ([int]$dip.level) { 3 { 118 } 2 { 108 } default { 92 } }
         $stTxt = if ($st.signalStats.dip) { " $($st.signalStats.dip.short)" } else { "" }
@@ -457,7 +461,7 @@ foreach ($lvl in 3, 2) {
     if (-not $grp.Count) { continue }
     $grpLabel = $grp[0].dip.label
     $prioGrp = if ($lvl -eq 3) { 100 } else { 94 }
-    if (-not @($grp | Where-Object { $_.dip.byMa }).Count) {
+    if (-not @($grp | Where-Object { $_.dip.byMa -or $_.dip.byVix }).Count) {
         # 모두 고점 대비 하락으로 이 단계가 된 경우: '52주 고점 대비 A −48.9%, B −41.2%로'처럼 기준을 한 번만 적는다.
         $items = @($grp | ForEach-Object { "$($_.name) −$(([double]$_.dip.dd).ToString('0.0'))%" })
         Add-Highlight $grpLabel "52주 고점 대비 $($items -join ', ')로 $(Get-StageAct $lvl) 구간입니다." $prioGrp $grp[0].symbol "dipGroup"
