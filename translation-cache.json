@@ -307,6 +307,10 @@
     "seen": "2026-11-05",
     "ko": "Copeland Capital Management LLC가 구매한 NVIDIA Corporation $NVDA 주식 7,519개"
   },
+  "A $100 Billion Reason to Buy Palantir Stock Now": {
+    "seen": "2026-12-05",
+    "ko": "지금 Palantir 주식을 구매해야 하는 1000억 달러 이유"
+  },
   "A $500,000 Stake in VOO Lost $41,700 in the S&P 500’s Worst Week Since April 2025. Since 1950, Buying After a 10% Drop Has Returned 15% on Average a Year Later": {
     "seen": "2026-11-28",
     "ko": "VOO의 50만 달러 지분은 2025년 4월 이후 S&P 500 지수 최악의 주에 41,700달러 손실을 입었습니다. 1950년 이후 10% 하락 후 매수는 1년 후 평균 15% 수익을 올렸습니다."
@@ -318,6 +322,10 @@
   "A 60-Year-Old Who Bought 1,000 Micron Shares at $192 Just Lost $138,840. He's Still Up $464,000. Here's What Happens Next.": {
     "seen": "2026-11-06",
     "ko": "192달러에 마이크론 주식 1,000주를 구입한 60세 남성은 138,840달러를 잃었습니다. 그는 아직 $464,000를 갖고 있습니다. 다음에 일어날 일은 다음과 같습니다."
+  },
+  "A 64-Year-Old Who Bought 1,000 Micron Shares at $234 Just Watched a Report on OpenAI’s Revenue Send It Down 5%. Here’s What’s Left of His $493,000 Gain": {
+    "seen": "2026-12-05",
+    "ko": "234달러에 마이크론 주식 1,000주를 구입한 64세 노인이 방금 OpenAI 수익 보고서를 보고 5% 하락했습니다. $493,000의 수익 중 남은 금액은 다음과 같습니다."
   },
   "A 7-Day Losing Streak Has NVIDIA Stock Down 28%": {
     "seen": "2026-11-21",
@@ -1742,6 +1750,10 @@
   "Cheapest S&P 500 index funds in 2026, ranked by fee": {
     "seen": "2026-10-22",
     "ko": "2026년 가장 저렴한 S&P 500 인덱스 펀드(수수료 기준)"
+  },
+  "Cheniere Energy (LNG) Joins The S&P 500 Index": {
+    "seen": "2026-12-05",
+    "ko": "Cheniere Energy(LNG)가 S&P 500 지수에 합류"
   },
   "Cheniere Energy and Roivant Sciences to Join the S&P 500. These Stocks Are Leaving.": {
     "seen": "2026-12-05",
@@ -5283,6 +5295,10 @@
     "seen": "2026-11-18",
     "ko": "마이크로소프트(MSFT) 주가 예측: 실적 강세와 기술적으로 큰 하락세를 만나다"
   },
+  "Microsoft (MSFT) Stock Price Prediction: Oversold at $449.48 as support at $443.36 and analyst targets stay wide": {
+    "seen": "2026-12-05",
+    "ko": "Microsoft(MSFT) 주가 예측: $443.36의 지지와 애널리스트 목표가 폭넓게 유지되면서 $449.48로 과매도"
+  },
   "Microsoft (MSFT) Stock Price Prediction: Profit growth meets a soft tape at a key pivot": {
     "seen": "2026-11-27",
     "ko": "Microsoft(MSFT) 주가 예측: 이익 성장이 주요 피벗에서 소프트 테이프를 만납니다."
@@ -6292,9 +6308,9 @@
     "ko": "MU: Micron Technology Inc.에서 제출한 SEC 양식 DEFA14A"
   },
   "Musk Will Give Every U.S. Child a SpaceX Share “Every Year.” That’s About $9 Billion a Year at Today’s Price": {
-    "seen": "2026-11-28",
+    "fix": 1,
     "ko": "머스크는 모든 미국 어린이에게 “매년” SpaceX 주식을 제공할 것입니다. 현재 가격으로 환산하면 연간 약 90억 달러에 달합니다.",
-    "fix": 1
+    "seen": "2026-11-28"
   },
   "Nasdaq 100 and S&P500: E-mini Futures Slip as Traders Await ADP Jobs Report": {
     "seen": "2026-12-02",
@@ -7996,6 +8012,10 @@
     "seen": "2026-11-21",
     "ko": "엔비디아 주식은 최고치에서 35% 하락했습니다. 역사에 따르면 현재 5,000달러 투자의 가치는 2028년까지 이 정도 가치가 될 것입니다."
   },
+  "Nvidia Stock Is Down More Than 40%. Is It Time to Load Up?": {
+    "seen": "2026-12-05",
+    "ko": "엔비디아 주식은 40% 이상 하락했습니다. 이제 충전할 시간인가요?"
+  },
   "Nvidia Stock Is Falling Again. Why the Jensen Jubilation Is Already Fading.": {
     "seen": "2026-11-24",
     "ko": "엔비디아 주가가 다시 하락하고 있습니다. Jensen 환희가 이미 사라지고 있는 이유"
@@ -8887,6 +8907,10 @@
   "Palantir Technologies (PLTR) Signs Knox Partnership, Is The Stock Fully Priced?": {
     "seen": "2026-10-21",
     "ko": "Palantir Technologies(PLTR)가 Knox 파트너십을 체결했습니다. 주식 가격은 정가인가요?"
+  },
+  "Palantir Technologies (PLTR) Was Targeted By Foreign Espionage": {
+    "seen": "2026-12-05",
+    "ko": "Palantir Technologies(PLTR)가 외국 스파이 활동의 표적이 되었습니다."
   },
   "Palantir Technologies (PLTR) Wins Fresh Analyst Backing, Is The Stock Fully Valued?": {
     "seen": "2026-12-04",
@@ -11616,6 +11640,10 @@
     "seen": "2026-12-02",
     "ko": "Tesla와 SpaceX 합병: 완벽한 이해(NASDAQ:TSLA)"
   },
+  "Tesla Stock (TSLA) Could Command Over $500 in a SpaceX (SPCX) Merger": {
+    "seen": "2026-12-05",
+    "ko": "Tesla Stock(TSLA)은 SpaceX(SPCX) 합병으로 500달러 이상을 인수할 수 있습니다."
+  },
   "Tesla stock closes at a 5-month high, fueled by SpaceX merger talk": {
     "seen": "2026-12-02",
     "ko": "Tesla 주가는 SpaceX 합병 논의에 힘입어 5개월 만에 최고치로 마감"
@@ -13123,6 +13151,10 @@
   "Why Is Sandisk (NASDAQ:SNDK) Stock Surging? Shares Jump 5.5% After 18% Selloff": {
     "seen": "2026-10-20",
     "ko": "Sandisk(NASDAQ:SNDK) 주가가 급등하는 이유는 무엇입니까? 18% 매도 후 주가 5.5% 상승"
+  },
+  "Why Is Sandisk (SNDK) Drawing Investor Attention After The Cybersecurity Warnings?": {
+    "seen": "2026-12-05",
+    "ko": "사이버 보안 경고 이후 Sandisk(SNDK)가 투자자의 관심을 끄는 이유는 무엇입니까?"
   },
   "Why Is Sandisk (SNDK) Stock Sliding After A Shock AI Leadership Exit?": {
     "seen": "2026-11-17",
