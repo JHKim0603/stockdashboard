@@ -1259,11 +1259,37 @@ $signalLogJson = ConvertTo-JsonOrNull -InputObject $signalLogJs -Depth 6
 $indicatorsJson = ConvertTo-JsonOrNull -InputObject $indicators -Depth 6
 $fetchedAt = $nowKst.ToString("yyyy-MM-ddTHH:mm:ss") + "+09:00"  # $nowKst's DateTimeKind is still Utc after the manual +9h shift, so "zzz" would report +00:00 — append the known-fixed KST offset literally instead.
 
+# 과거 기반 예상(2026-12-05, 사용자 결정 B). 워크플로가 이 스크립트보다 먼저 돌리는 scripts/forecast.py 의 결과(forecast.json)를
+# 읽어 화면(FORECAST)과 메일이 같이 쓴다. 파일이 없거나 30시간 넘게 지났으면 그렇다고 적는다(말없이 빼지 않음).
+$forecast = $null
+$forecastRaw = "null"
+$forecastNote = ""
+$fcPath = Join-Path $root "forecast.json"
+if (Test-Path $fcPath) {
+    try {
+        $forecastRaw = [System.IO.File]::ReadAllText($fcPath, [System.Text.Encoding]::UTF8)
+        $forecast = $forecastRaw | ConvertFrom-Json
+        $fcAt = [datetime]::ParseExact(([string]$forecast.asOf), "yyyy-MM-dd HH:mm", $invC)
+        if (($nowKst - $fcAt).TotalHours -gt 30) {
+            $forecastNote = "과거 기반 예상은 $($fcAt.Month)/$($fcAt.Day) $($fcAt.ToString('HH:mm', $invC))에 계산한 값입니다. 이번 갱신에서는 새로 만들지 못했습니다."
+        }
+        if (@($forecast.fail).Count) { $forecastNote = ($forecastNote + " 이번에 시세를 받지 못해 예상이 없는 종목이 있습니다: $(@($forecast.fail) -join ', ').").Trim() }
+    } catch {
+        $forecast = $null; $forecastRaw = "null"
+        $forecastNote = "과거 기반 예상 파일을 읽지 못했습니다."
+        Write-Warning "forecast.json 을 읽지 못했습니다: $($_.Exception.Message)"
+    }
+} else {
+    $forecastNote = "이번 갱신에서는 과거 기반 예상을 만들지 못했습니다."
+}
+Write-Host "과거 기반 예상: $(if ($forecast) { "$(@($forecast.items).Count)종목, $($forecast.asOf) 계산" } else { '없음' })$(if ($forecastNote) { " ($forecastNote)" })"
+$forecastJson = '{"note":' + (ConvertTo-Json -InputObject ([string]$forecastNote) -Compress) + ',"d":' + $forecastRaw.Trim().Replace("</", "<\/") + '}'
+
 $template = Get-Content -Path (Join-Path $root "template.html") -Raw -Encoding UTF8
 $output = $template.Replace("__STOCKS_JSON__", $stocksJson).Replace("__USDKRW_JSON__", $usdKrwJson).Replace("__USDKRW_SERIES_JSON__", $usdKrwSeriesJson).Replace("__FEARGREED_JSON__", $fearGreedJson).Replace("__FETCHED_AT__", $fetchedAt).Replace("__HIGHLIGHTS_JSON__", $highlightsJson).Replace("__SCHEDULE_JSON__", $scheduleJson).Replace("__STRIP_JSON__", $stripJson).Replace("__BRIEF_JSON__", $briefJson).Replace("__SIGNAL_LOG_JSON__", $signalLogJson).Replace("__HEADLINE_JSON__", $headlineJson).Replace("__INDICATORS_JSON__", $indicatorsJson).Replace("__KR_INTRADAY__", $(if ($krIntraday) { $krTimeTxt } else { "" }))
 
 # 고도화 1~3단계(2026-11-29): 시장 국면, 과거와 비교, 요즘 이슈
-$output = $output.Replace("__REGIME_JSON__", (ConvertTo-JsonOrNull -InputObject @($regimes) -Depth 6)).Replace("__HISTORY_JSON__", (ConvertTo-JsonOrNull -InputObject $history -Depth 8)).Replace("__TOPICS_JSON__", (ConvertTo-JsonOrNull -InputObject $topics -Depth 6))
+$output = $output.Replace("__REGIME_JSON__", (ConvertTo-JsonOrNull -InputObject @($regimes) -Depth 6)).Replace("__HISTORY_JSON__", (ConvertTo-JsonOrNull -InputObject $history -Depth 8)).Replace("__TOPICS_JSON__", (ConvertTo-JsonOrNull -InputObject $topics -Depth 6)).Replace("__FORECAST_JSON__", $forecastJson)
 
 $outPath = Join-Path $root "dashboard.html"
 Set-Content -Path $outPath -Value $output -Encoding UTF8

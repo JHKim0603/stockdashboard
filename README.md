@@ -17,7 +17,10 @@ Local stock-summary dashboard. No backend, no build step — just PowerShell + a
   `"PageUrl"` 로 직접 적습니다(예: QLD 는 NYSE Arca, `google.com/finance/quote/QLD:NYSEARCA`).
 - `buy-rules.json` — 이평선 도달 매수 기준과 분할 매수 단계의 기준값.
 - `backtest-stats.json` — 매수 신호의 과거 10년 성적(분야별). `backtest/backtest.py` 가 만들고 대시보드가 신호 옆에 붙입니다.
-- `backtest/` — 매수 기준 과거 검증 도구와 결과(`backtest/README.md`). `backtest/forecast_check.py`·`FORECAST-CHECK.md`(앞으로의 움직임 예상)와 `backtest/different_check.py`·`DIFFERENT-CHECK.md`('이번은 다르다' 판단 + 과거 기반 예상)는 2026-12-05 검증입니다.
+- `backtest/` — 매수 기준 과거 검증 도구와 결과(`backtest/README.md`). `backtest/forecast_check.py`·`FORECAST-CHECK.md`(앞으로의 움직임 예상)와 `backtest/different_check.py`·`DIFFERENT-CHECK.md`('이번은 다르다' 판단 + 과거 기반 예상), `backtest/direction_check.py`·`DIRECTION-CHECK.md`(오를 확률 상세 검증)는 2026-12-05 검증입니다.
+- `scripts/forecast.py` — 과거 기반 예상(2026-12-05). 대시보드를 만들기 전에 돌아 `forecast.json`(저장소에 올리지 않음)을 쓰고, 날마다의 예상을 `forecast-log.json` 에 쌓습니다.
+- `forecast-log.json` — 과거 기반 예상의 실제 기록(날짜, 종목, 기간, 오를 확률, 평소, 범위, 최대 하락). 기간이 지나면 채점합니다. 봇이 커밋하고 로컬 실행 뒤에는 지웁니다.
+- `backtest-forecast-stats.json` — 과거 기반 예상의 검증 성적(분야·기간별). `backtest/direction_check.py` 가 만들고 화면과 메일이 예상 옆에 붙입니다.
 - `template.html` — the dashboard UI: per-card 1M/3M/6M/1Y range toggle + 20/60/180일 이동평균선
   with a plain-language trend comment (cross event, 정배열/역배열), sparkline with hover tooltip,
   a "최근 이슈" news list (real article titles/links, not AI-written summaries), 실적/목표주가
@@ -448,6 +451,22 @@ Local stock-summary dashboard. No backend, no build step — just PowerShell + a
   - 이어서 사용자가 원하는 논리("'이번은 다르다' 이 판단을 하고 과거의 예상 움직임을 기반으로 투자해 손해를 안보려고")를 그대로 검증했습니다
     (`backtest/different_check.py`, 결과 `backtest/DIFFERENT-CHECK.md`). 과거와 다르지 않다고 판단한 때에도 오를지 내릴지는 평소보다 못했고,
     그 판단과 과거 예상대로 샀다면 손실 비율은 줄지 않았습니다(지수 3개월 늘 삼 32% → 45%). 손실 비율을 바꾼 것은 들고 있는 기간이었습니다.
+- **과거 기반 예상 (2026-12-05, 사용자 결정 B)**: 위 검증을 본 사용자가 "B 로 하자 그리고 더 상세히 검증을 해줘"라고 정했습니다(B: 맞히지 못한다는
+  검증 성적과 실제 기록을 같이 적는 조건으로 오를 확률을 넣음). 상세 검증은 `backtest/direction_check.py`, 결과 `backtest/DIRECTION-CHECK.md`, 정리 `backtest/README.md` 입니다.
+  - 상세 검증: 방법 8가지, 1주·1개월·3개월·1년, 분야·종목·시기별. 어느 방법도 평소보다 확실히 낫지 않았습니다(넣은 묶음 확률의 지수 1개월
+    오차가 평소보다 0.3% 큼, 95% 구간 −0.7~+0.1%). 높게 본 때와 낮게 본 때 실제 오른 비율이 비슷했고(지수 1개월 62%, 61%), 1년은 거꾸로였습니다.
+    1개월 범위(변동성 기준)만 열에 여덟 맞아야 하는 범위에 실제로 79~81% 들었습니다.
+  - 화면: '과거와 비교' 다음 '과거 기반 예상' 구역(바로가기 포함). 검증 성적 상자(분야별 1·3개월 오차, 높게·낮게 본 때 실제 오른 비율, 1개월 범위 안에 든 비율,
+    실제 기록, '검증 자세히' 링크)를 먼저 두고, 종목마다 1개월·3개월 오를 확률(평소 함께), 1개월 범위, 1개월 최대 하락, '이번은 다르다'(다름이면 이유)를
+    표로 둡니다. 1개월 확률 칸에 마우스를 올리면 다섯 가지 확률이 보이고, 줄을 누르면 종목 카드로 갑니다. 상장 뒤 4년이 안 된 종목(샌디스크, 스페이스X)은 뺍니다.
+  - 메일: 관련 지표 다음 '과거 기반 예상 (1개월)' 상자(종목, 오를 확률과 평소, 범위, 최대 하락, 이번은 다르다)와 검증 결과 문장.
+  - 계산: `scripts/forecast.py` 가 검증에 쓴 함수(`direction_check.run`, `different_check.mark`)를 그대로 불러 마지막 날 값을 냅니다. 오를 확률은
+    같은 국면, 비슷한 날, 추세(12개월), 200일선, 통계 모형 다섯 가지의 평균입니다. 범위와 최대 하락은 지난 등락을 지금 20일 변동성에 맞춘 값입니다.
+    GitHub 실행은 Python 3.12 와 numpy 를 깔고 대시보드를 만들기 전에 돌립니다. 실패해도 대시보드는 만들고 '예상을 만들지 못했습니다'를 적습니다.
+  - 실제 기록: 날마다 종목·기간별 예상을 `forecast-log.json` 에 남기고(같은 시세 날은 마지막 실행 값), 1개월·3개월이 지나면 실제 등락과 맞춰
+    분야별 오차와 범위 안에 든 비율을 화면과 메일에 적습니다.
+  - 처음 값(12/5 계산): 삼성전자 1개월 오를 확률 59%(평소 55%), 나스닥 58%(63%), 비트코인 55%(56%). 13종목 중 10종목이 '다름'이었습니다
+    (지난 기록에 드문 값 6종목, 최근 범위 예상이 자주 빗나감 6종목, 비슷한 날도 차이가 큼 5종목, 겹침 포함). 검증 기간에 '다름'은 시험일의 36~43%였습니다.
 
 ## Usage
 

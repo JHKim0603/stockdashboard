@@ -50,7 +50,7 @@ def mark(recs):
             r["f1"] = bool(r["extf"])
             r["f2"] = r["ep"] <= 3
             last = prev[-250:]
-            r["f3"] = len(last) >= 50 and r["nnd"] > np.percentile(last, 80)
+            r["f3"] = bool(len(last) >= 50 and r["nnd"] > np.percentile(last, 80))
             r["f4"] = r["recent_br"] is not None and r["recent_br"] > 0.4
             r["diff"] = r["f1"] or r["f2"] or r["f3"] or r["f4"]
             prev.append(r["nnd"])

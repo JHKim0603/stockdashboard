@@ -799,6 +799,23 @@
   .his-e tr[data-sym]:hover td:first-child { color: var(--accent); }
   .his-p { font-size: 13.5px; line-height: 1.6; color: var(--ink-primary); margin: 2px 0 0; }
   .his-fail { font-size: 12.5px; color: var(--warn); margin-top: 8px; }
+  /* 과거 기반 예상(2026-12-05). 검증 성적은 왼쪽 띠로 눈에 띄게 두고, 표는 휴대폰에서 상자 안에서만 옆으로 민다. */
+  .fc-chk { border-left: 4px solid var(--warn); padding: 2px 0 2px 12px; margin: 10px 0 14px; }
+  .fc-chk-h { font-size: 13px; font-weight: 700; color: var(--warn); }
+  .fc-chk p, .fc-note p { font-size: 13px; line-height: 1.6; color: var(--ink-secondary); margin: 4px 0; }
+  .fc-scroll { overflow-x: auto; max-width: 100%; }
+  .fc-t, .fc-st { min-width: 620px; }
+  .fc-st th, .fc-t th { vertical-align: bottom; }
+  .fc-st td, .fc-t td:not(.fc-df) { white-space: nowrap; }
+  .fc-t th:last-child { text-align: left; }
+  .fc-t td b { font-size: 14px; }
+  .fc-t td.fc-df { text-align: left; min-width: 260px; }
+  .fc-t td.fc-df small { color: var(--ink-muted); }
+  .fc-diff { color: var(--warn); font-weight: 650; }
+  .fc-t tr[data-sym] { cursor: pointer; }
+  .fc-t tr[data-sym]:hover td:first-child { color: var(--accent); }
+  .fc-trk { font-size: 13px; color: var(--ink-secondary); margin: 8px 0 2px; line-height: 1.6; }
+  .fc-note { margin-top: 8px; }
   @media (max-width: 640px) { .his-e th:nth-child(4), .his-e td:nth-child(4) { display: none; } }
   .sch-why { display: block; font-size: 12.5px; line-height: 1.5; color: var(--ink-secondary); margin-top: 2px; }
 
@@ -1661,6 +1678,7 @@
   <div class="vis-box" id="issues" hidden></div>
   <div class="vis-box ind-box" id="indicators" hidden></div>
   <div class="vis-box" id="history" hidden></div>
+  <div class="vis-box" id="forecast" hidden></div>
   <details class="hold-box" id="holdings" hidden><summary>내 보유와 분할 매수 계획 <span class="sl-start">(이 브라우저에만 저장)</span></summary><div id="holdBody"></div></details>
   <div class="siglog-box" id="siglog" hidden></div>
   <div class="schedule-box" id="schedule" hidden></div>
@@ -1757,6 +1775,7 @@
   const REGIME = __REGIME_JSON__;     // 시장 국면(나스닥, S&P 500, 코스피). 2026-11-29 고도화 1단계
   const HISTORY = __HISTORY_JSON__;   // 과거와 비교(같은 국면·VIX 구간 뒤 흐름, FOMC·실적 발표 반응). 2단계
   const TOPICS = __TOPICS_JSON__;     // 요즘 이슈(뉴스 주제와 관련 지수). 3단계
+  const FORECAST = __FORECAST_JSON__; // 과거 기반 예상(scripts/forecast.py). 2026-12-05 사용자 결정 B
   const INDICATORS = __INDICATORS_JSON__;   // 관련 지표(메모리 가격, 증시 자금, 외국인 매매, VIX, 코인 공포·탐욕)
   // 카드 그래프 기간. 2026-11-28 부터 모두 달력 기준이다. 표의 기간별 등락, 수익률 비교와 같게 '30·91·182·365일 전 그날 또는
   // 그 전 마지막 거래일'을 첫 점으로 둔다. 전에는 1개월이 22거래일이라, 카드에 기간 수익률을 적으면 표의 1개월과 값이 달랐다.
@@ -5459,6 +5478,74 @@
     host.addEventListener("click", e => { const r = e.target.closest("tr[data-sym]"); if (r) { const i = idxOfSymbol(r.dataset.sym); if (i >= 0) goCard(i); } });
   })();
 
+  // ---- 과거 기반 예상(2026-12-05, 사용자 결정 B) ----------------------------------------------
+  // scripts/forecast.py 가 검증에 쓴 계산(backtest/direction_check.py)으로 낸 오를 확률, 1개월 범위, 최대 하락, '이번은 다르다' 판단.
+  // 검증 성적과 실제 기록을 같은 자리에 둔다. 앞날을 단정하지 않고 과거 비율로만 적는다. 메일(stock-mail.ps1)과 같은 값, 같은 문장.
+  (function buildForecast() {
+    const host = document.getElementById("forecast");
+    const F = FORECAST || {};
+    const D = F.d;
+    if (!D && !F.note) return;
+    const KINDS = ["지수", "개별 종목", "레버리지 ETF", "코인"];
+    const pc = v => v === null || v === undefined ? "–" : Math.round(v * 100) + "%";
+    // 범위 두 값은 자릿수를 맞춘다(10% 이상이 섞이면 둘 다 정수).
+    const pair = (a, b) => {
+      const big = Math.max(Math.abs(a), Math.abs(b)) >= 0.0995;
+      const f = v => (v > 0 ? "+" : v < 0 ? "−" : "") + (big ? Math.round(Math.abs(v) * 100) : (Math.abs(v) * 100).toFixed(1)) + "%";
+      return f(a) + " ~ " + f(b);
+    };
+    const one = v => { const a = Math.abs(v) * 100; return (v < 0 ? "−" : "") + (a >= 9.95 ? Math.round(a) : a.toFixed(1)) + "%"; };
+    const err = s => { const a = Math.abs(s) * 100; return a < 0.05 ? "평소와 같음" : a.toFixed(1) + "% " + (s < 0 ? "큼" : "작음"); };
+    const md = d => { const t = new Date(d + "T00:00:00Z"); return (t.getUTCMonth() + 1) + "/" + t.getUTCDate() + "(" + "일월화수목금토"[t.getUTCDay()] + ")"; };
+    let h = '<h3>과거 기반 예상</h3><div class="vis-sub">지금과 비슷했던 과거에 1개월, 3개월 뒤 어떻게 움직였는지로 낸 값입니다. 과거 흐름이며 앞으로도 같다는 뜻은 아닙니다. 매매를 권하는 것이 아닙니다.</div>';
+    const S = (D && D.stats && D.stats.items) || {};
+    const ks = KINDS.filter(k => S[k + "|21"]);
+    if (ks.length) {
+      const from = ks.map(k => S[k + "|21"].from).sort()[0].slice(0, 4);
+      h += '<div class="fc-chk"><div class="fc-chk-h">검증 성적</div>' +
+        '<p>' + esc(from) + '년부터 시점을 앞으로 옮겨 가며 같은 계산으로 예상하고 실제 결과와 맞춰 봤습니다. 그때까지 나온 자료만 썼습니다.</p>' +
+        '<p>오를 확률은 모든 분야에서 평소 오른 비율보다 잘 맞지 않았습니다. 높게 본 때와 낮게 본 때 실제로 오른 비율도 비슷했습니다.</p>' +
+        '<p>1개월 범위는 열에 여덟 맞아야 하는데, 실제로 그만큼 들었습니다.</p>' +
+        '<div class="fc-scroll"><table class="his-t fc-st"><thead><tr><th>분야</th><th>1개월 오차<br>평소 비율과 견줌</th><th>1개월 실제 오른 비율<br>높게 본 때 / 낮게 본 때</th>' +
+        '<th>3개월 오차<br>평소 비율과 견줌</th><th>3개월 실제 오른 비율<br>높게 본 때 / 낮게 본 때</th><th>1개월 범위 안에<br>든 비율</th></tr></thead><tbody>' +
+        ks.map(k => {
+          const a = S[k + "|21"], b = S[k + "|63"];
+          return '<tr><td>' + esc(k) + '</td><td>' + err(a.skill) + '</td><td>' + pc(a.upHigh) + ' / ' + pc(a.upLow) + '</td><td>' + (b ? err(b.skill) : "–") +
+            '</td><td>' + (b ? pc(b.upHigh) + ' / ' + pc(b.upLow) : "–") + '</td><td>' + pc(a.cov80) + '</td></tr>';
+        }).join("") + '</tbody></table></div>';
+      const T = D.track || {}, t1 = T["전체|21"] || {};
+      let trk = T.first ? '실제 기록은 ' + md(T.first) + '부터 날마다 남깁니다. ' : '';
+      const errS = s => { const a = Math.abs(s) * 100; return a < 0.05 ? "평소 비율과 같았고" : "평소 비율보다 " + a.toFixed(1) + "% " + (s < 0 ? "컸고" : "작았고"); };
+      trk += t1.n && t1.skill !== null && t1.skill !== undefined ? '지금까지 채점한 1개월 예상은 ' + t1.n.toLocaleString("ko-KR") + '번입니다. 오를 확률의 오차는 ' + errS(t1.skill) +
+        ', 범위 안에 든 비율은 ' + pc(t1.cov80) + '입니다.' : '1개월 예상은 1개월이 지나면 채점해 여기에 적습니다.';
+      h += '<p class="fc-trk">' + trk + ' <a href="https://github.com/JHKim0603/stockdashboard/blob/master/backtest/DIRECTION-CHECK.md" target="_blank" rel="noopener">검증 자세히</a></p></div>';
+    }
+    const items = (D && D.items) || [];
+    if (items.length) {
+      h += '<div class="fc-scroll"><table class="his-t fc-t"><thead><tr><th>종목</th><th>1개월<br>오를 확률</th><th>3개월<br>오를 확률</th><th>1개월 범위</th><th>1개월<br>최대 하락</th><th>이번은 다르다</th></tr></thead><tbody>' +
+        items.map(it => {
+          const a = it.h["21"], b = it.h["63"];
+          const parts = "다섯 가지: " + a.parts.map(x => x.n + " " + pc(x.p)).join(", ");
+          return '<tr data-sym="' + esc(it.sym) + '"><td>' + esc(it.name) + '</td>' +
+            '<td title="' + esc(parts) + '"><b>' + pc(a.p) + '</b><small>평소 ' + pc(a.p0) + '</small></td>' +
+            '<td><b>' + pc(b.p) + '</b><small>평소 ' + pc(b.p0) + '</small></td>' +
+            '<td>' + pair(a.lo, a.hi) + '</td><td>' + one(a.dd) + '</td>' +
+            '<td class="fc-df">' + (a.diff ? '<span class="fc-diff">다름</span><small>' + esc(a.why.join(", ")) + '</small>' : '비슷함') + '</td></tr>';
+        }).join("") + '</tbody></table></div>';
+      h += '<div class="fc-note">' +
+        '<p>오를 확률은 같은 국면, 비슷한 날, 추세(12개월 등락), 200일선, 통계 모형 다섯 가지로 센 비율의 평균입니다. 1개월 확률 칸에 마우스를 올리면 다섯 가지가 보입니다.</p>' +
+        '<p>평소는 그 종목의 지난 모든 날 가운데 그 기간 뒤 오른 비율입니다.</p>' +
+        '<p>범위는 1개월 뒤 등락이 열에 여덟 들어간 폭입니다. 최대 하락은 1개월 안에 열에 아홉은 이보다 덜 빠졌다는 폭입니다. 둘 다 지난 등락을 지금 20일 변동성에 맞춰 늘이거나 줄여 셉니다.</p>' +
+        '<p>\'다름\'은 1개월 기준으로 지금 값이 지난 기록에 드물거나, 비슷한 시기가 적거나, 비슷한 날도 차이가 크거나, 최근 범위 예상이 자주 빗나간 때입니다. 검증에서는 \'다름\'일 때 예상이 더 빗나가지는 않았습니다.</p>' +
+        ((D.short || []).length ? '<p>상장 뒤 자료가 4년이 안 된 종목은 예상하지 않습니다(' + esc(D.short.join(", ")) + ').</p>' : '') +
+        '<p>' + esc(D.asOf.slice(5, 7).replace(/^0/, "") + "/" + D.asOf.slice(8, 10).replace(/^0/, "") + " " + D.asOf.slice(11)) + '에 계산했습니다. 시세는 종목마다 마지막 거래일 종가 기준이고, 줄을 누르면 그 종목 카드로 갑니다.</p></div>';
+    }
+    if (F.note) h += '<div class="his-fail">' + esc(F.note) + '</div>';
+    host.innerHTML = h;
+    host.hidden = false;
+    host.addEventListener("click", e => { const r = e.target.closest("tr[data-sym]"); if (r) { const i = idxOfSymbol(r.dataset.sym); if (i >= 0) goCard(i); } });
+  })();
+
   // ---- 구역 바로가기 ----------------------------------------------------------------------
   (function buildNav() {
     const nav = document.getElementById("jump-nav");
@@ -5470,6 +5557,7 @@
     if (!document.getElementById("issues").hidden) links.push(["issues", "요즘 이슈"]);
     if (!document.getElementById("indicators").hidden) links.push(["indicators", "관련 지표"]);
     if (!document.getElementById("history").hidden) links.push(["history", "과거와 비교"]);
+    if (!document.getElementById("forecast").hidden) links.push(["forecast", "과거 기반 예상"]);
     if (!document.getElementById("holdings").hidden) links.push(["holdings", "내 보유"]);
     if (!document.getElementById("siglog").hidden) links.push(["siglog", "신호 기록"]);
     if (!document.getElementById("schedule").hidden) links.push(["schedule", "일정"]);

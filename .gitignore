@@ -6,3 +6,5 @@ email-subject.txt
 backtest/data/
 mail-charts/
 __pycache__/
+# 과거 기반 예상(scripts/forecast.py 가 실행마다 만듦). 기록은 forecast-log.json(봇이 커밋)
+forecast.json

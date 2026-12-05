@@ -117,6 +117,19 @@ jobs:
             else echo "::warning::DASHBOARD-RULES.md differs from work-dashboard - 세 저장소의 공통 규칙 파일을 같게 맞추세요"; fi
           fi
 
+      # 과거 기반 예상(2026-12-05, 사용자 결정 B). 검증에 쓴 계산(backtest/direction_check.py)으로 오늘 예상을 만들어
+      # forecast.json 에 두고, 대시보드 만들기가 그것을 읽는다. 실패해도 대시보드는 만들고 화면과 메일에 실패했다고 적는다.
+      - name: Set up Python for the forecast
+        uses: actions/setup-python@v7
+        with:
+          python-version: '3.12'
+
+      - name: Past-based forecast
+        continue-on-error: true
+        run: |
+          python -m pip install --quiet numpy
+          python scripts/forecast.py
+
       - name: Generate dashboard.html
         shell: pwsh
         run: ./Update-StockDashboard.ps1
@@ -231,13 +244,13 @@ jobs:
       - name: Commit translation cache and delivery marker
         continue-on-error: true
         run: |
-          if [[ -z "$(git status --porcelain translation-cache.json .last-digest earnings-cache.json target-cache.json signal-log.json indicator-cache.json news-topic-cache.json funds-cache.json)" ]]; then
+          if [[ -z "$(git status --porcelain translation-cache.json .last-digest earnings-cache.json target-cache.json signal-log.json indicator-cache.json news-topic-cache.json funds-cache.json forecast-log.json)" ]]; then
             echo "no cache or marker change"
             exit 0
           fi
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          for f in translation-cache.json .last-digest earnings-cache.json target-cache.json signal-log.json indicator-cache.json news-topic-cache.json funds-cache.json; do
+          for f in translation-cache.json .last-digest earnings-cache.json target-cache.json signal-log.json indicator-cache.json news-topic-cache.json funds-cache.json forecast-log.json; do
             if [[ -e "$f" ]]; then git add "$f"; fi
           done
           git commit -m "chore: accumulate translation cache $(TZ=Asia/Seoul date +%F)"

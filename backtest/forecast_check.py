@@ -47,34 +47,40 @@ def fname(sym):
     return sym.replace("^", "_").replace("=", "_") + ".json"
 
 
+def fetch_rows(sym, tries=3):
+    """Yahoo 일봉(2001년부터) [[날짜, 종가, 저가, 고가], ...]. 받지 못하면 None."""
+    url = ("https://query1.finance.yahoo.com/v8/finance/chart/" + urllib.parse.quote(sym) +
+           "?interval=1d&period1=946684800&period2=" + str(int(time.time())))
+    req = urllib.request.Request(url, headers={"User-Agent": "Mozilla/5.0"})
+    raw = None
+    for t in range(tries):
+        try:
+            raw = urllib.request.urlopen(req, timeout=30).read()
+            break
+        except Exception as e:
+            print(sym, "retry", e); time.sleep(3)
+    if raw is None:
+        return None
+    r = json.loads(raw)["chart"]["result"][0]
+    q = r["indicators"]["quote"][0]
+    off = r["meta"].get("gmtoffset", 0)
+    dedup = {}
+    for ts, c, lo, hi in zip(r["timestamp"], q["close"], q["low"], q["high"]):
+        if c is None or c <= 0:
+            continue
+        d = time.strftime("%Y-%m-%d", time.gmtime(ts + off))
+        dedup[d] = [d, c, lo if lo else c, hi if hi else c]
+    return [dedup[k] for k in sorted(dedup)]
+
+
 def fetch(out):
     out.mkdir(parents=True, exist_ok=True)
     wl = json.load(open(ROOT / "watchlist.json", encoding="utf-8"))
     syms = [(w["Symbol"], w.get("DisplayName", w["Symbol"]), w.get("Group", "")) for w in wl] + [("^VIX", "VIX", "참고")]
-    p2 = int(time.time())
     for sym, name, grp in syms:
-        url = ("https://query1.finance.yahoo.com/v8/finance/chart/" + urllib.parse.quote(sym) +
-               "?interval=1d&period1=946684800&period2=" + str(p2))
-        req = urllib.request.Request(url, headers={"User-Agent": "Mozilla/5.0"})
-        raw = None
-        for t in range(3):
-            try:
-                raw = urllib.request.urlopen(req, timeout=30).read()
-                break
-            except Exception as e:
-                print(sym, "retry", e); time.sleep(3)
-        if raw is None:
+        rows = fetch_rows(sym)
+        if rows is None:
             print(sym, "받지 못함"); continue
-        r = json.loads(raw)["chart"]["result"][0]
-        q = r["indicators"]["quote"][0]
-        off = r["meta"].get("gmtoffset", 0)
-        dedup = {}
-        for ts, c, lo, hi in zip(r["timestamp"], q["close"], q["low"], q["high"]):
-            if c is None or c <= 0:
-                continue
-            d = time.strftime("%Y-%m-%d", time.gmtime(ts + off))
-            dedup[d] = [d, c, lo if lo else c, hi if hi else c]
-        rows = [dedup[k] for k in sorted(dedup)]
         json.dump({"symbol": sym, "name": name, "group": grp, "rows": rows}, open(out / fname(sym), "w", encoding="utf-8"))
         print(sym, len(rows), rows[0][0] if rows else "", rows[-1][0] if rows else "")
         time.sleep(0.6)

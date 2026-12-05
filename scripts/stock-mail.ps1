@@ -407,6 +407,59 @@ $(Get-MailLabel '관련 지표')
 </div>
 "@ } elseif ($indicators.failNote) { "$(Get-MailLabel '관련 지표')<div style='$mailCard'><div style='font-size:12.5px;color:#a15c00;'>$([System.Net.WebUtility]::HtmlEncode([string]$indicators.failNote))</div></div>" } else { "" }
 
+# 과거 기반 예상(2026-12-05, 사용자 결정 B). 화면 '과거 기반 예상'과 같은 값과 같은 문장이다. 메일은 1개월만 싣는다.
+# 검증 성적(오를 확률은 평소 비율보다 잘 맞지 않았음)을 같은 상자에 둔다. 만들지 못한 날은 그렇다고 적는다.
+$fcMailHtml = ""
+$fcEnc = { param($t) [System.Net.WebUtility]::HtmlEncode([string]$t) }
+$fcPct = { param($v) if ($null -eq $v) { "–" } else { "$([math]::Round([double]$v * 100, [MidpointRounding]::AwayFromZero).ToString('0', $invC))%" } }
+$fcOne = {
+    param($v)
+    $v = [double]$v; $x = [math]::Abs($v) * 100
+    $sgn = if ($v -lt 0) { "−" } else { "" }
+    if ($x -ge 9.95) { "$sgn$([math]::Round($x, [MidpointRounding]::AwayFromZero).ToString('0', $invC))%" } else { "$sgn$($x.ToString('0.0', $invC))%" }
+}
+$fcPair = {
+    param($a, $b)
+    $a = [double]$a; $b = [double]$b
+    $big = [math]::Max([math]::Abs($a), [math]::Abs($b)) -ge 0.0995
+    $one = foreach ($v in @($a, $b)) {
+        $sgn = if ($v -gt 0) { "+" } elseif ($v -lt 0) { "−" } else { "" }
+        $x = [math]::Abs($v) * 100
+        if ($big) { "$sgn$([math]::Round($x, [MidpointRounding]::AwayFromZero).ToString('0', $invC))%" } else { "$sgn$($x.ToString('0.0', $invC))%" }
+    }
+    "$($one[0]) ~ $($one[1])"
+}
+if ($forecast -and @($forecast.items).Count) {
+    $fcRows = foreach ($it in @($forecast.items)) {
+        $a = $it.h.'21'
+        $df = if ($a.diff) { "<font color=#8f5200><b>다름</b></font>" } else { "비슷함" }
+        "<tr><td>$(& $fcEnc $it.name)</td><td align=right><b>$(& $fcPct $a.p)</b> <font color=#898781>평소 $(& $fcPct $a.p0)</font></td><td align=right>$(& $fcPair $a.lo $a.hi)</td><td align=right>$(& $fcOne $a.dd)</td><td align=right>$df</td></tr>"
+    }
+    $fcSt = $forecast.stats.items
+    $fcCov = @(foreach ($k in @("지수", "개별 종목")) { $s = $fcSt."$k|21"; if ($s) { "$k $(& $fcPct $s.cov80)" } }) -join ", "
+    $fcChk = "검증에서 오를 확률은 모든 분야에서 평소 오른 비율보다 잘 맞지 않았습니다. 높게 본 때와 낮게 본 때 실제로 오른 비율도 비슷했습니다."
+    if ($fcCov) { $fcChk += " 1개월 범위는 열에 여덟 맞아야 하는데, 실제로 든 비율은 ${fcCov}입니다." }
+    $fcT1 = $forecast.track.'전체|21'
+    $fcTrk = if ($fcT1 -and [int]$fcT1.n -gt 0 -and $null -ne $fcT1.skill) {
+        $sk = [double]$fcT1.skill; $ax = [math]::Abs($sk) * 100
+        $errTxt = if ($ax -lt 0.05) { "평소 비율과 같았고" } else { "평소 비율보다 $($ax.ToString('0.0', $invC))% $(if ($sk -lt 0) { '컸고' } else { '작았고' })" }
+        " 지금까지 채점한 1개월 예상은 $([int]$fcT1.n)번입니다. 오를 확률의 오차는 ${errTxt}, 범위 안에 든 비율은 $(& $fcPct $fcT1.cov80)입니다."
+    } else { " 실제 기록은 날마다 남기고, 1개월이 지나면 채점합니다." }
+    $fcMailHtml = @"
+$(Get-MailLabel '과거 기반 예상 (1개월)')
+<div style="$mailCard border-left:4px solid #8f5200;">
+  <table width="100%" cellpadding=3 cellspacing=0 style="font-size:12.5px;color:#0b0b0b;">
+    <tr style="font-size:12px;color:#898781;"><td>종목</td><td align=right>오를 확률</td><td align=right>범위</td><td align=right>최대 하락</td><td align=right>이번은 다르다</td></tr>
+    $($fcRows -join "")
+  </table>
+  <div style="font-size:12px;color:#898781;margin-top:8px;line-height:1.5;">지금과 비슷했던 과거에 1개월 뒤 어떻게 움직였는지로 낸 값입니다. 범위는 열에 여덟 들어간 폭, 최대 하락은 열에 아홉은 이보다 덜 빠졌다는 폭입니다. $fcChk$fcTrk 과거 흐름이며 매매를 권하는 것이 아닙니다.</div>
+  $(if ($forecastNote) { "<div style='font-size:12px;color:#a15c00;margin-top:6px;line-height:1.5;'>$(& $fcEnc $forecastNote)</div>" })
+</div>
+"@
+} elseif ($forecastNote) {
+    $fcMailHtml = "$(Get-MailLabel '과거 기반 예상 (1개월)')<div style='$mailCard'><div style='font-size:12.5px;color:#a15c00;'>$(& $fcEnc $forecastNote)</div></div>"
+}
+
 # 다가오는 일정(14일). 페이지 '다가오는 일정'(120일)에서 가까운 것만 싣는다(실적 발표, FOMC, CPI, 금통위, 휴장).
 $schedLines = @(foreach ($ev in $scheduleItems) {
     $d0 = [datetime]::ParseExact([string]$ev.date, "yyyy-MM-dd", $inv)
@@ -545,6 +598,7 @@ $emailHtml = @"
   $fgBlockHtml<!--FALLBACK_END-->
   $perfHtml
   $indMailHtml
+  $fcMailHtml
   $scheduleMailHtml
   $(Get-MailLabel '종목별 상세')
   $detailHtml
