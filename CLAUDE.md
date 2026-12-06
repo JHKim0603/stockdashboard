@@ -31,7 +31,8 @@
     10개월선이 바뀌는 가격 2% 안)은 화면 `nearOf`, 메일 `stock-mail.ps1`, 메일 그림 `mail_charts.py` 세 곳이 같은 기준이어야 합니다.
   - '지수 위주 보기'(`#idx-mode`)는 지수·ETF 와 상관없는 구역을 `idx-off` 로 접습니다. 새 구역을 더하면 접을지 남길지 `idxMode` 의 목록에 정합니다.
   - '내 분할 규칙 성적표'(`rulecard`)는 `backtest/index_signals.py` 가 만듭니다. 결과가 나빠도 그대로 보이는 것이 조건이었습니다(방법은 결과 전에 정함).
-  - '이번은 다르다' 점검(`backtest/this_time.py`)은 검증만 했고 화면에 넣을지는 사용자가 정합니다. FRED 는 이 PC 에서 인증서 확인이 안 되므로
+  - '이번은 다르다' 점검(`backtest/this_time.py`)은 검증 기록만 둡니다. 사용자가 결과를 보고 화면에 넣지 않기로 했습니다(2026-12-06, B).
+    성적표 비율 30·30·40%, '가까움' 2%·7일도 사용자가 기본값 그대로 두기로 했습니다. FRED 는 이 PC 에서 인증서 확인이 안 되므로
     받을 때는 GitHub 실행 환경을 씁니다(확인을 끄지 않음).
   - `backtest/index_rules.py`(결과 `INDEX-RULES.md`): 지수 분할 단계 기준 비교(2026-12-05). 하락 기준(−10·−20·−30%)은 그대로 두고 미국 지수(QQQ, SPY,
     나스닥, S&P 500)만 VIX 40 이상이면 3단계입니다(`buy-rules.json` 의 `dip.vixRule`). 대시보드 `Get-DipSignal` 과 `backtest/backtest.py` 가 같은 규칙을
