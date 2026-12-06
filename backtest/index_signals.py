@@ -391,11 +391,13 @@ def main():
     print("dca/timing done", tverdict)
     cmb = {nm: combo(X_of[nm], O_of[nm]) for nm in MAIN}
     print("combo", {nm: {k: (v["n"], v["hit"]) for k, v in cmb[nm]["cells"].items()} for nm in MAIN})
-    write_md(res, per, verdict, dca, tim, tverdict, cmb)
-    write_stats(res, verdict, dca, tim, X_of, tverdict, cmb)
+    rc = {nm: rulecard(X_of[nm], adj[nm], cr[nm]) for nm in ["SPY", "QQQ"]}
+    print("rulecard", {nm: {k: v for k, v in r.items() if k != "series"} for nm, r in rc.items() if r})
+    write_md(res, per, verdict, dca, tim, tverdict, cmb, rc)
+    write_stats(res, verdict, dca, tim, X_of, tverdict, cmb, rc)
 
 
-def write_md(res, per, verdict, dca, tim, tverdict, cmb):
+def write_md(res, per, verdict, dca, tim, tverdict, cmb, rc):
     L = ["# QQQ·SPY 매수 지표 검토 (2026-12-05)", "",
          "사용자 요청: \"특히 qqq SPY의 매수신호를 줄 수 있는 지표도 검토해줘 반영해줘 이제 지수투자 위주로 진행할거야\". 스크립트는 `backtest/index_signals.py` 입니다.", "",
          "## 방법", "",
@@ -486,6 +488,17 @@ def write_md(res, per, verdict, dca, tim, tverdict, cmb):
             v = cb["cells"].get(key)
             if v: L.append(f"| {nm}({cb['from']}~) | {lab} | {v['n']} | {pc(v['hit'])} | {sp(v['med'], 0)} |")
         L.append(f"| {nm}({cb['from']}~) | 아무 날 | {cb['base']['n']} | {pc(cb['base']['hit'])} | {sp(cb['base']['med'], 0)} |")
+    L += ["## 내 분할 규칙 성적표 (2026-12-06)", "",
+          "목돈 1을 '떨어질 때 사려고' 들고 있을 때 세 가지 넣는 방법의 10년 뒤 금액입니다. 매달 첫 거래일을 시작일로 굴려 가며 셌습니다(창이 겹쳐 서로 독립이 아님).",
+          "한 번에: 시작일에 모두. 12개월 나눠: 매달 첫 거래일에 나눠서. 내 분할 규칙: 단계가 처음 켜진 다음 날 누적 30%(1단계)·60%(2단계)·100%(3단계), 남은 돈은 현금(3개월 국채 이자).",
+          "배당 포함 ETF 가격, 세금·수수료·환율은 뺐습니다. 방법과 적을 숫자는 결과를 보기 전에 정했습니다.", "",
+          "| ETF | 시작 | 창 | 10년 뒤 가운데: 한 번에 / 12개월 / 규칙 | 규칙이 한 번에보다 많았던 창 | 규칙이 12개월보다 많았던 창 | 끝까지 다 못 넣음 | 한 번도 못 넣음 | 최대 낙폭 가운데: 한 번에 / 규칙 |",
+          "|---|---|---:|---|---:|---:|---:|---:|---|"]
+    for nm, r in rc.items():
+        if not r: continue
+        m = r["med"]
+        L.append(f"| {nm} | {r['from']}~{r['to']} | {r['windows']} | {m['a']:.2f} / {m['b']:.2f} / {m['c']:.2f} | {pc(r['winA'])} (같음 {pc(r['tieA'])}) | "
+                 f"{pc(r['winB'])} (가운데 {sp(r['vsB']['med'], 0)}) | {pc(r['notFull'])} | {pc(r['none'])} | {sp(r['mdd']['a'], 0)} / {sp(r['mdd']['c'], 0)} |")
     L += [""]
     L += ["## 읽을 때 주의할 점", "",
           "- 미국 지수는 지난 70년 동안 크게 올랐습니다. '떨어질 때 사기'는 그 덕을 본 것이고, 오래 오르지 못한 시장(코스피 2011~2016, 일본 1990~2012)에서는 다를 수 있습니다.",
@@ -554,6 +567,69 @@ def combo(X, O):
     return {"from": next(d[i] for i in range(n) if lv[i] is not None)[:4], "base": st(base), "cells": {k: st(v) for k, v in sorted(cells.items())}}
 
 
+# ---- 내 분할 규칙 성적표(2026-12-06, 사용자: "추천순서대로 적용해줘" — 고도화 추천 8번) ------------------------------------
+# 묻는 것: 목돈 1을 '떨어질 때 사려고' 들고 있을 때, 내 분할 규칙대로 넣으면 한 번에 넣거나 12개월에 나눠 넣는 것보다 나았나.
+# 결과를 보기 전에 정한 방법(바꾸지 않음):
+#  - 자료: SPY·QQQ ETF(배당 포함 가격), 매달 첫 거래일을 시작일로 굴려 가며 10년 뒤 첫 거래일까지. 시작이 겹치므로 창끼리 독립이 아니다.
+#  - 한 번에: 시작일 종가에 모두. 12개월 나눠: 시작일부터 12번의 매달 첫 거래일에 남은 현금 ÷ 남은 횟수.
+#  - 내 분할 규칙: 화면과 같은 단계(stage_levels, 고점 대비 −10·−20·−30%, 미국 지수는 VIX 40 이상이면 3단계). 시작 뒤 처음 1단계가 켜진
+#    다음 날 종가에 누적 30%, 2단계 60%, 3단계 100%(화면 '내 보유'의 기본 비율 30·30·40). 시작일 전날 이미 단계가 켜져 있으면 시작일에 그만큼.
+#    산 것은 팔지 않고, 3단계가 안 오면 남은 돈은 현금으로 10년을 보낸다.
+#  - 현금은 3개월 국채 금리로 날마다 이자. 세금·수수료·환율은 뺐다.
+#  - 무엇이 나와도 그대로 적는다: 10년 뒤 금액 가운데, 규칙이 한 번에·12개월 나눠보다 많았던 창 비율, 끝까지 다 못 넣은 창 비율, 최대 낙폭.
+RC_ALLOC = (0.30, 0.30, 0.40)
+RC_YEARS = 10
+
+
+def rulecard(X, adj, cr, years=RC_YEARS, alloc=RC_ALLOC):
+    d = X["d"]; n = len(d)
+    lv = stage_levels(X)
+    cum = [sum(alloc[:k]) for k in range(4)]
+    first = [i for i in range(1, n) if d[i][:7] != d[i - 1][:7] and lv[i - 1] is not None]
+    rows = []
+    for s_k, s in enumerate(first):
+        if s_k + years * 12 >= len(first): break
+        e = first[s_k + years * 12]
+        mb = first[s_k:s_k + 12]
+        ua, ub, cb, uc, cc, dep, seen = 1 / adj[s], 0.0, 1.0, 0.0, 1.0, 0.0, 0
+        peak, mdd, full, b_left = [1.0] * 3, [0.0] * 3, None, 12
+        mb_set = set(mb)
+        for i in range(s, e + 1):
+            if i > s:
+                cb *= 1 + cr[i]; cc *= 1 + cr[i]
+            if i in mb_set and b_left:
+                ub += cb / b_left / adj[i]; cb -= cb / b_left; b_left -= 1
+            seen = max(seen, lv[i - 1] or 0)
+            f = cum[min(3, seen)]
+            if f > dep + 1e-12 and cc > 0:
+                amt = cc if f >= 1 - 1e-12 else cc * (f - dep) / (1 - dep)
+                uc += amt / adj[i]; cc -= amt; dep = f
+                if dep >= 1 - 1e-12 and full is None: full = i
+            for k, v in enumerate((ua * adj[i], ub * adj[i] + cb, uc * adj[i] + cc)):
+                peak[k] = max(peak[k], v); mdd[k] = min(mdd[k], v / peak[k] - 1)
+        rows.append({"s": d[s][:7], "a": ua * adj[e], "b": ub * adj[e] + cb, "c": uc * adj[e] + cc, "dep": dep,
+                     "full": None if full is None else (dt.date.fromisoformat(d[full]) - dt.date.fromisoformat(d[s])).days / 365.25, "mdd": mdd})
+    if not rows: return None
+    med = lambda v: stt.median(v)
+    r4 = lambda v: round(v, 4)
+    ca = [x["c"] / x["a"] - 1 for x in rows]; cbr = [x["c"] / x["b"] - 1 for x in rows]
+    fulls = [x["full"] for x in rows if x["full"] is not None]
+    return {"years": years, "alloc": list(alloc), "windows": len(rows), "from": rows[0]["s"], "to": rows[-1]["s"],
+            "med": {k: r4(med([x[k] for x in rows])) for k in "abc"},
+            "worst": {k: r4(min(x[k] for x in rows)) for k in "abc"},
+            "mdd": {k: r4(med([x["mdd"][j] for x in rows])) for j, k in enumerate("abc")},
+            "winA": r4(sum(v > 0.0005 for v in ca) / len(ca)), "winB": r4(sum(v > 0.0005 for v in cbr) / len(cbr)),
+            # 시작일 전날 이미 3단계였던 창은 규칙도 시작일에 모두 사서 한 번에와 같다(같음 비율로 따로 적는다)
+            "tieA": r4(sum(abs(v) <= 0.0005 for v in ca) / len(ca)),
+            "vsA": {"med": r4(med(ca)), "worst": r4(min(ca)), "best": r4(max(ca))},
+            "vsB": {"med": r4(med(cbr)), "worst": r4(min(cbr)), "best": r4(max(cbr))},
+            "notFull": r4(sum(1 for x in rows if x["dep"] < 1 - 1e-9) / len(rows)),
+            "none": r4(sum(1 for x in rows if x["dep"] == 0) / len(rows)),
+            "fullMedYears": round(med(fulls), 1) if fulls else None,
+            "series": {"s": [x["s"] for x in rows], "a": [round(x["a"], 3) for x in rows], "b": [round(x["b"], 3) for x in rows],
+                       "c": [round(x["c"], 3) for x in rows], "dep": [round(x["dep"], 2) for x in rows]}}
+
+
 def episodes(dates, gap=180):
     """서로 다른 시기 수: 앞 사건과 180일 넘게 떨어지면 새 시기로 센다."""
     n, prev = 0, None
@@ -564,7 +640,7 @@ def episodes(dates, gap=180):
     return n
 
 
-def write_stats(res, verdict, dca, tim, X_of, tverdict, cmb):
+def write_stats(res, verdict, dca, tim, X_of, tverdict, cmb, rc):
     items = {}
     for k, name, cat in SIGNALS:
         ent = {"name": name, "cat": cat, "pass": verdict[k]["pass"], "why": verdict[k]["why"], "by": {}}
@@ -588,7 +664,7 @@ def write_stats(res, verdict, dca, tim, X_of, tverdict, cmb):
                          "lossYears": t["rule"]["lossYears"], "lossYearsBH": t["bh"]["lossYears"],
                          "switches": round(t["switchesPerYear"], 1), "pass": tverdict[rule]} for rule, t in tim[nm].items()}
     out = {"//": "backtest/index_signals.py 가 만든 QQQ·SPY 매수 지표 검증 성적입니다. 대시보드 '지수 매수 지표'가 씁니다. 지표나 기준을 바꾸면 다시 만듭니다.",
-           "made": X_of["S&P 500"]["d"][-1], "pass": PASS, "items": items, "timing": tm, "combo": cmb}
+           "made": X_of["S&P 500"]["d"][-1], "pass": PASS, "items": items, "timing": tm, "combo": cmb, "rulecard": rc}
     (ROOT / "index-signal-stats.json").write_text(json.dumps(out, ensure_ascii=False, indent=1), encoding="utf-8")
     print("index-signal-stats.json")
 

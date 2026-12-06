@@ -277,6 +277,10 @@ if (@($regimes).Count) {
 # 가이드를 얻는것임"). 종목마다 판정(✓ 켜짐·! 주의·– 없음)을 맨 앞에, 과거 같은 자리 성적, 다음 단계 가격, 10개월선이 바뀌는 가격 순.
 $ixMailHtml = ""
 $ixSubject = ""
+# 메일 제목의 판정(2026-12-06, 가시성 추천 2번): 공포·탐욕 '매수 고려' 대신 QQQ·SPY 판정을 짧게. 화면 '오늘의 판정'과 같은 판정.
+$ixVdSubject = ""
+$ixVdSubj = @()
+$ixVdShort = @{ good = "매수 신호(성적 높음)"; mid = "매수 신호(성적 비슷)"; warn = "매수 신호(성적 낮음)"; off = "신호 없음" }
 $ixEnc = { param($t) [System.Net.WebUtility]::HtmlEncode([string]$t) }
 $ixPct = {
     param($v)
@@ -336,17 +340,38 @@ if ($idxSig -and @($idxSig.items).Count) {
         $vCell = if ($cbI -and $tr) { $cbI.cells.$vKey } else { $null }
         $vBase = if ($cbI) { $cbI.base } else { $null }
         $vs = if (-not $lv) { "off" } elseif ($vCell -and [double]$vCell.hit -gt [double]$vBase.hit + 0.03) { "good" } elseif ($vCell -and [double]$vCell.hit -lt [double]$vBase.hit - 0.03) { "warn" } else { "mid" }
+        $ixVdSubj += "$($it.name) $($ixVdShort[$vs])"
+        # 가까워진 가격(2026-12-06, 고도화 추천 5번): 다음 단계까지 2% 안, 또는 월말까지 7일 안이고 10개월선이 바뀌는 가격과 2% 안.
+        # 화면 nearOf, 메일 그림 stock_idxgauge 와 같은 기준. 제목에 붙이고 글 맨 앞에 한 줄 둔다.
+        $nearTxt = ""
+        if ($lv -lt 3) {
+            $npN = $hi * (1 - $steps[$lv] / 100); $gN = 1 - $npN / $px
+            if ($gN -ge 0 -and $gN -le 0.02) {
+                $ixSubject += " · $($it.name) $($lv + 1)단계까지 $(($gN * 100).ToString('0.0', $invC))%"
+                $nearTxt += "<font color=#8f5200><b>가까움:</b> $($lv + 1)단계 가격 $(& $ixUsd $npN)까지 $(($gN * 100).ToString('0.0', $invC))% 남았습니다.</font> "
+            }
+        }
+        if ($tr -and $tr.flipPx -and $it.date) {
+            $dN = [datetime]::ParseExact([string]$it.date, "yyyy-MM-dd", $invC)
+            $leftN = [datetime]::DaysInMonth($dN.Year, $dN.Month) - $dN.Day
+            $gF = [double]$it.close / [double]$tr.flipPx - 1
+            if ($leftN -le 7 -and [math]::Abs($gF) -le 0.02) {
+                $ixSubject += " · $($it.name) 10개월선 경계"
+                $nearTxt += "<font color=#8f5200><b>가까움:</b> $($dN.Month)월 말까지 ${leftN}일, 10개월선이 바뀌는 가격($(& $ixUsd $tr.flipPx))과 $(([math]::Abs($gF) * 100).ToString('0.0', $invC))% 차이입니다.</font> "
+            }
+        }
         $pastTxt = if ($vCell -and $vBase) {
             " $(if ($lv) { '과거 같은 자리' } else { '1단계가 켜지면' })($(if ($lv -ge 3) { '3단계' } else { '1·2단계' }) + 10개월선 $(if ($tr.hold) { '위' } else { '아래' })) 1년 뒤 오른 비율 <b>$(& $ixHit $vCell.hit)</b>($(& $ixEnc $it.index) $($vCell.n)번, 아무 날 $(& $ixHit $vBase.hit))."
         } else { "" }
         $sg = @{}; foreach ($s in @($it.sig)) { $sg[[string]$s.k] = $s }
         $on = @($it.sig | Where-Object { $_.on -and -not $ixPass[[string]$_.k] } | ForEach-Object { $ixNames[[string]$_.k] })
         if ($on.Count) { $ixOthers += "$($it.name) $($on -join ', ')" }
-        if ($sg["vix40"] -and $sg["vix40"].new) { $ixSubject = " · VIX 40 넘음" }
+        if ($sg["vix40"] -and $sg["vix40"].new -and -not $ixSubject.Contains("VIX 40")) { $ixSubject += " · VIX 40 넘음" }
         if ($tr -and $tr.changed -and [int]$tr.daysAfter -eq 1) { $ixSubject += " · $($it.name) 10개월선 $(if ($tr.hold) { '위로' } else { '아래로' })" }
         "<div style='margin:0 0 9px;'><div style='font-size:14px;line-height:1.5;'><b>$(& $ixEnc $it.name)</b> <font color=$($ixVdColor[$vs])><b>$($ixVdMark[$vs]) $($ixVdTitle[$vs])</b></font></div>" +
-        "<div style='font-size:12.5px;color:#0b0b0b;line-height:1.6;'>내 규칙: $stTxt, 고점 대비 −$($ddP.ToString('0.0', $invC))%.$pastTxt $nextTxt$tTxt$vTxt</div></div>"
+        "<div style='font-size:12.5px;color:#0b0b0b;line-height:1.6;'>$nearTxt내 규칙: $stTxt, 고점 대비 −$($ddP.ToString('0.0', $invC))%.$pastTxt $nextTxt$tTxt$vTxt</div></div>"
     }
+    if ($ixVdSubj.Count) { $ixVdSubject = " · " + ($ixVdSubj -join ", ") }
     $b40 = if ($idxSig.stats) { $idxSig.stats.items.vix40.by.SPY } else { $null }
     $ixRec = if ($b40) { " VIX 40 이상만 검증을 통과했습니다(S&amp;P 500 기준 $($b40.from)년 이후 $($b40.n)번, 서로 다른 시기 $($b40.episodes)번, 1년 뒤 오른 비율 $(& $ixHit $b40.hit1y), 평소 $(& $ixHit $b40.baseHit1y))." } else { "" }
     # 2026-12-05 부터 분할 매수 단계에도 같은 기준을 쓴다(buy-rules.json 의 dip.vixRule).
@@ -614,18 +639,10 @@ $intraLine = if ($krIntraday) { " · 국내 종목은 $krTimeTxt 장중 가격" 
 # 던져두면 그 차이가 안 보인다.
 $fgBlockHtml = ""
 if ($fearGreed) {
-    $act = Get-FearGreedAction -rating $fearGreed.rating
-    if ($act) {
-        # 메일은 라이트 전용이라 페이지 토큰 대신 고정 hex 를 쓴다. 매수 구간은 초록, 매도 구간은
-        # 빨강 — 밴드 색(공포=빨강)이 아니라 '행동' 색이다. 공포 구간이 빨간 배경에 "매수"라고
-        # 적혀 있으면 한눈에 반대로 읽힌다.
-        $pal = switch ($act.tone) {
-            "buy-strong"  { @{ fg = "#0a6b0a"; bg = "#eaf4ea"; br = "#bcd9bc"; edge = "#0a6b0a" } }
-            "buy"         { @{ fg = "#0a6b0a"; bg = "#f1f6f1"; br = "#cfe3cf"; edge = "#5ba25b" } }
-            "hold"        { @{ fg = "#52514e"; bg = "#f5f5f3"; br = "#e1e0d9"; edge = "#a3a199" } }
-            "sell"        { @{ fg = "#b3221f"; bg = "#fdeeee"; br = "#f3caca"; edge = "#d97a78" } }
-            "sell-strong" { @{ fg = "#b3221f"; bg = "#fbe3e3"; br = "#eebbbb"; edge = "#b3221f" } }
-        }
+    # 2026-12-06 부터 행동 문구(매수 고려 등)와 행동 색을 뺐다(사용자: "추천순서대로 적용해줘" — 가시성 추천 2번). 검증한 매수 지표에
+    # 없는 값이 '매수 고려'라고 해 QQQ·SPY 판정과 엇갈렸다. 회색 띠의 참고 값으로만 두고 매수 판단은 'QQQ·SPY 매수 지표' 판정으로 한다.
+    if ($fearGreed.ratingKo) {
+        $pal = @{ fg = "#52514e"; edge = "#a3a199" }
 
         $prev = @($fearGreed.history | Where-Object { $_.label -eq "전일" })[0]
         $trendHtml = ""
@@ -647,12 +664,11 @@ $(Get-MailLabel '시장 심리 (CNN 공포·탐욕지수)')
   <div>
     <span style="font-size:26px;font-weight:bold;color:#0b0b0b;vertical-align:middle;">$($fearGreed.score)</span>
     <span style="font-size:13px;color:#52514e;vertical-align:middle;">$($fearGreed.ratingKo)</span>
-    <span style="font-size:14px;font-weight:bold;color:$($pal.fg);vertical-align:middle;margin-left:6px;">$($act.text)</span>
   </div>
   $trendRow
   <div style="font-size:12px;color:#898781;margin-top:7px;line-height:1.5;">
-    "공포에 사고 탐욕에 팔라"는 원칙을 CNN 구간에 붙인 참고 문구이며 매매 신호가 아닙니다.
-    극단적 공포는 바닥 직전에도 나오지만 하락이 더 이어지는 구간에도 나옵니다.
+    미국 증시 전체의 투자 심리를 보여 주는 참고 값입니다. 검증한 매수 지표 13개에 들어 있지 않아 매수 판단에는 쓰지 않고,
+    매수 판단은 위 'QQQ·SPY 매수 지표'의 판정으로 합니다. 극단적 공포는 바닥 직전에도 나오지만 하락이 더 이어지는 구간에도 나옵니다.
   </div>
 </div>
 "@
@@ -725,9 +741,9 @@ $utf8NoBom = New-Object System.Text.UTF8Encoding $false
 [System.IO.File]::WriteAllText((Join-Path $root "email-summary.html"), $emailHtml, $utf8NoBom)
 # 제목에도 지수와 구간을 넣는다. 받은편지함 목록에서 메일을 열지 않고도 오늘이 어느 구간인지
 # 보이고, 나중에 "공포 20" 같은 말로 지난 메일을 찾을 수도 있다.
+# 2026-12-06 부터 행동 문구('매수 고려' 등)는 붙이지 않는다. 제목의 판단은 QQQ·SPY 판정($ixVdSubject)이 맡는다.
 $fgSubject = if ($fearGreed) {
-    $a = Get-FearGreedAction -rating $fearGreed.rating
-    if ($a) { " · $($fearGreed.ratingKo) $($fearGreed.score) · $($a.text)" } else { "" }
+    if ($fearGreed.ratingKo) { " · $($fearGreed.ratingKo) $($fearGreed.score)" } else { "" }
 } else { " · 공포지수 수집실패" }
 # 특이사항이 공포·탐욕지수보다 앞에 온다. 지수는 매일 있는 상시 정보지만 특이사항은 있는 날만
 # 붙는 예외 정보라 먼저 읽혀야 하고, 무엇보다 받은편지함 목록(특히 모바일은 40자 안팎에서 잘림)
@@ -736,7 +752,9 @@ $topHighlights = @($highlights | Sort-Object priority -Descending | Select-Objec
 $highlightSubject = if ($topHighlights.Count -gt 0) { " · ⚠ " + ($topHighlights -join ", ") } else { "" }
 # 시장 국면(2026-11-29): 나스닥과 코스피의 국면을 특이사항 뒤, 공포·탐욕지수 앞에 둔다.
 $regSubject = if (@($regimes).Count) { " · " + ((@($regimes | Where-Object { $_.sym -eq "^IXIC" -or $_.sym -eq "^KS11" } | ForEach-Object { "$($_.name) $($_.word)" })) -join ", ") } else { "" }
-[System.IO.File]::WriteAllText((Join-Path $root "email-subject.txt"), "JH 투자 DASHBOARD - $emailDateStr$highlightSubject$ixSubject$regSubject$fgSubject", $utf8NoBom)
+# 2026-12-06 부터 QQQ·SPY 판정($ixVdSubject)과 가까워진 가격($ixSubject)을 날짜 바로 뒤, 특이사항보다 앞에 둔다(사용자는 지수 위주로 투자,
+# 가시성 추천 1·2·5번). 받은편지함 목록에서 잘려도 판정은 보이게 한다.
+[System.IO.File]::WriteAllText((Join-Path $root "email-subject.txt"), "JH 투자 DASHBOARD - $emailDateStr$ixVdSubject$ixSubject$highlightSubject$regSubject$fgSubject", $utf8NoBom)
 $emailKb = [math]::Round($utf8NoBom.GetByteCount($emailHtml) / 1KB, 1)
 Write-Host "Email summary written: email-summary.html ($emailKb KB)"
 # work-dashboard 와 같은 경고. Gmail 은 본문이 102KB 를 넘으면 뒷부분을 '[메시지 잘림]'으로 접는다(이 메일에서는

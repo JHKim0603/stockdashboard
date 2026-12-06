@@ -1266,26 +1266,6 @@ function Get-FearGreedBand {
     return @{ en = "extreme greed"; ko = "극단적 탐욕" }
 }
 
-function Get-FearGreedAction {
-    # "공포에 사고 탐욕에 팔라"는 역발상 원칙을 밴드에 그대로 얹은 것. template.html 의 FG_BANDS
-    # 와 같은 문구를 써야 페이지와 메일이 서로 다른 말을 하지 않는다 — 한쪽을 고치면 다른 쪽도
-    # 같이 고칠 것.
-    #
-    # 이건 매매 신호가 아니라 "원칙상 지금이 어느 구간인가"를 말해주는 참고 문구다. 극단적 공포는
-    # 바닥 직전에도 나오지만 하락이 더 이어지는 구간에도 나오고, 공포가 깊어질수록 매수를 키우는
-    # 건 하락장에서는 물타기와 같은 동작이 된다. 그래서 문구 옆에 항상 근거(지수와 전일 대비
-    # 방향)를 같이 붙여서, 숫자를 보지 않고 문구만 따라가지 않도록 한다.
-    param([string]$rating)
-    switch ($rating) {
-        "extreme fear"  { return @{ text = "적극 매수"; tone = "buy-strong" } }
-        "fear"          { return @{ text = "매수 고려"; tone = "buy" } }
-        "neutral"       { return @{ text = "관망";      tone = "hold" } }
-        "greed"         { return @{ text = "매도 고려"; tone = "sell" } }
-        "extreme greed" { return @{ text = "적극 매도"; tone = "sell-strong" } }
-        default         { return $null }
-    }
-}
-
 Write-Host "Fetching CNN Fear & Greed Index..."
 $fearGreed = $null
 try {

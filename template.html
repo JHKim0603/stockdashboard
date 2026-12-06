@@ -225,14 +225,6 @@
   .feargreed-pill:focus-visible { outline: 2px solid var(--accent); outline-offset: 1px; }
   .feargreed-pill.down { color: var(--bad); background: var(--bad-wash); border-color: transparent; }
   .feargreed-pill.up   { color: var(--good); background: var(--good-wash); border-color: transparent; }
-  /* 알약 안에서 지수와 구간 문구를 가르는 선. 칩 위에 칩을 얹으면 지저분해져서 배경 없이
-     세로선 하나로만 나눈다. */
-  .fg-pill-action {
-    margin-left: 8px; padding-left: 8px; border-left: 1px solid currentColor;
-    font-weight: 700; opacity: 0.95;
-  }
-  .fg-pill-action.up   { color: var(--good); }
-  .fg-pill-action.down { color: var(--bad); }
 
   .fg-score-row { display: flex; align-items: baseline; gap: 10px; flex-wrap: wrap; margin-top: 10px; }
   .fg-score { font-size: 34px; font-weight: 650; font-variant-numeric: tabular-nums; letter-spacing: -0.01em; }
@@ -241,16 +233,6 @@
   .fg-rating.down { color: var(--bad); }
   .fg-rating.px-up   { color: var(--rise); }
   .fg-rating.px-down { color: var(--fall); }
-  .fg-action {
-    font-size: 12.5px;
-    font-weight: 700;
-    border-radius: 999px;
-    padding: 4px 10px;
-    color: var(--ink-secondary);
-    background: var(--page);
-  }
-  .fg-action.up   { color: var(--good); background: var(--good-wash); }
-  .fg-action.down { color: var(--bad);  background: var(--bad-wash); }
   .fg-bands { display: flex; gap: 4px; margin-top: 14px; }
   .fg-bands .band {
     flex: 1;
@@ -263,14 +245,12 @@
     border-radius: 8px;
     padding: 6px 2px;
   }
-  .fg-bands .band .band-action { font-weight: 600; }
   .fg-bands .band.current {
     color: var(--ink-primary);
     font-weight: 700;
     border-color: var(--accent);
     background: var(--accent-wash);
   }
-  .fg-bands .band.current .band-action { color: var(--accent); }
   .fg-explain { margin-top: 16px; font-size: 13px; line-height: 1.6; color: var(--ink-secondary); }
   .fg-explain p + p { margin-top: 8px; }
   .theme-toggle {
@@ -290,6 +270,31 @@
   }
   .theme-toggle:hover { color: var(--ink-primary); }
   .theme-toggle:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+  /* 지수 위주 보기 단추(2026-12-06, 가시성 추천 3번) */
+  .mode-toggle { font: inherit; font-size: 12.5px; line-height: 1; color: var(--ink-secondary); background: var(--surface); border: 1px solid var(--border); border-radius: 999px; padding: 8px 12px; cursor: pointer; white-space: nowrap; }
+  .mode-toggle:hover { color: var(--ink-primary); }
+  .mode-toggle:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+  .mode-toggle[aria-pressed="true"] { color: #fff; background: var(--accent); border-color: var(--accent); font-weight: 700; }
+  .idx-off { display: none !important; }
+  .idx-note { max-width: var(--page-max); margin: 0 auto 10px; font-size: 12.5px; color: var(--ink-secondary); display: flex; flex-wrap: wrap; align-items: center; gap: 4px 10px; }
+  .idx-note[hidden], .today-vd[hidden] { display: none; }
+  .idx-note button { font: inherit; font-size: 12.5px; color: var(--accent); background: none; border: 0; padding: 2px 0; cursor: pointer; text-decoration: underline; }
+  /* 첫 화면 '오늘의 판정'(2026-12-06, 가시성 추천 1번). 왼쪽 띠와 아이콘은 'QQQ·SPY 매수 지표' 판정 띠와 같은 색·모양 */
+  .today-vd { max-width: var(--page-max); margin: 0 auto 12px; display: grid; gap: 6px; }
+  .tv-row { display: grid; grid-template-columns: 18px 38px minmax(0, 1fr) auto; align-items: center; gap: 3px 8px; padding: 8px 12px; border-radius: 10px; background: var(--surface); border: 1px solid var(--border); border-left: 4px solid var(--ink-muted); color: var(--ink-primary); text-decoration: none; word-break: keep-all; }
+  .tv-row:hover { border-color: var(--accent); }
+  .tv-row.good, .tv-row.mid { border-left-color: var(--accent); }
+  .tv-row.warn { border-left-color: var(--warn); }
+  .tv-row b { font-size: 15px; }
+  .tv-t { font-size: 14px; font-weight: 700; }
+  .tv-row.good .tv-t, .tv-row.mid .tv-t { color: var(--accent); }
+  .tv-row.warn .tv-t { color: var(--warn); }
+  .tv-n { font-size: 12.5px; color: var(--ink-secondary); text-align: right; font-variant-numeric: tabular-nums; }
+  .tv-n em, .ix-near { font-style: normal; font-weight: 800; color: var(--warn); }
+  .ix-near { font-size: 11.5px; border: 1px solid currentColor; border-radius: 4px; padding: 0 4px; margin-left: 4px; }
+  .tv-n .ix-near { margin: 0 4px 0 0; }
+  .tv-foot { font-size: 11.5px; color: var(--ink-muted); padding-left: 2px; }
+  @media (max-width: 600px) { .tv-row { grid-template-columns: 18px 34px minmax(0, 1fr); } .tv-n { grid-column: 2 / -1; text-align: left; } .tv-t { font-size: 13.5px; } }
 
   .grid {
     max-width: var(--page-max);
@@ -948,6 +953,21 @@
   .ix-ht td { white-space: nowrap; }
   .ix-ht th:nth-child(2), .ix-ht td:nth-child(2) { text-align: left; }
   @media (max-width: 600px) { .ix-hfig { height: 240px; } }
+  /* 내 분할 규칙 성적표(2026-12-06, 접힌 칸). 선 두 개: 규칙 − 한 번에(강조색 실선), 규칙 − 12개월 나눠(회색 점선). 0 위는 규칙이 많았던 시작 달. */
+  .ix-rsvg .la { fill: none; stroke: var(--accent); stroke-width: 2; stroke-linejoin: round; }
+  .ix-rsvg .lb { fill: none; stroke: var(--ink-muted); stroke-width: 1.6; stroke-dasharray: 4 3; stroke-linejoin: round; }
+  .ix-rsvg .z { stroke: var(--ink-secondary); stroke-width: 1.2; }
+  .ix-rsvg .cx { stroke: var(--ink-muted); stroke-width: 1; stroke-dasharray: 3 3; }
+  .ix-rsvg .da { fill: var(--accent); stroke: var(--surface); stroke-width: 1.5; }
+  .ix-rsvg .db { fill: var(--ink-muted); stroke: var(--surface); stroke-width: 1.5; }
+  .ix-rsvg text.zl { fill: var(--ink-secondary); }
+  .ix-sw.la { height: 0; width: 16px; border-top: 2.5px solid var(--accent); vertical-align: 3px; }
+  .ix-sw.lb { height: 0; width: 16px; border-top: 2px dashed var(--ink-muted); vertical-align: 3px; }
+  .ix-rt { margin: 4px 0 10px; max-width: 560px; }
+  .ix-rt td { white-space: nowrap; }
+  .ix-rt th { white-space: normal; word-break: keep-all; }
+  .ix-rt th:first-child, .ix-rt td:first-child { text-align: left; }
+  .ix-rt tr.me td { font-weight: 700; }
   @media (max-width: 600px) { .ix-vd b { font-size: 15px; } .ix-chk li { grid-template-columns: 18px 60px minmax(0, 1fr); } .ix-chk li > em { grid-column: 3 / -1; text-align: left; } .ix-mx th, .ix-mx td { padding: 7px 6px; } .ix-mx td small .nw { display: block; } .ix-mx td small .sep { display: none; } .ix-mx td b { font-size: 15px; } }
   @media (max-width: 640px) { .his-e th:nth-child(4), .his-e td:nth-child(4) { display: none; } }
   .sch-why { display: block; font-size: 12.5px; line-height: 1.5; color: var(--ink-secondary); margin-top: 2px; }
@@ -1798,12 +1818,16 @@
       <button type="button" class="fx-pill" id="fx-pill" hidden></button>
       <button type="button" class="feargreed-pill" id="feargreed-pill" hidden></button>
       <div class="updated-pill"><span class="dot"></span><span id="updated-text">불러오는 중…</span></div>
+      <button type="button" class="mode-toggle" id="idx-mode" aria-pressed="false" hidden title="QQQ·SPY 판단에 필요한 구역만 남기고 나머지를 접습니다. 이 브라우저에 기억합니다.">지수 위주 보기</button>
       <button type="button" class="theme-toggle" id="refresh-btn" aria-label="새로고침" title="페이지를 새로고침해서 최신 생성 데이터를 다시 불러옵니다">⟳</button>
       <button type="button" class="theme-toggle" id="theme-toggle" aria-label="화면 모드 전환" title="화면 모드 전환"></button>
     </div>
   </div>
 
+  <!-- 오늘의 판정(2026-12-06): 첫 화면에서 QQQ·SPY 판정이 바로 보이게 머리글 바로 아래 -->
+  <div class="today-vd" id="today-vd" hidden></div>
   <nav class="jump-nav" id="jump-nav" aria-label="구역 바로가기"></nav>
+  <div class="idx-note" id="idx-note" hidden></div>
   <div class="acct" id="acct" hidden></div>
   <div class="mkt-strip" id="mkt-strip" hidden></div>
   <div class="vis-box reg-box" id="regime" hidden></div>
@@ -2416,14 +2440,15 @@
     return rating.includes("fear") ? "down" : rating.includes("greed") ? "up" : "";
   }
 
-  // "공포에 사고 탐욕에 팔라"는 역발상 원칙을 5단계 밴드에 그대로 확장한 것 — 지수 하나만 보고
-  // 내리는 기계적인 매매 신호가 아니라 참고용 코멘트입니다(아래 fg-explain 안내문에서도 명시).
+  // CNN 구간. 예전에는 구간마다 '적극 매수·매수 고려·관망·매도 고려·적극 매도'를 붙였으나 2026-12-06 뺐다(사용자: "추천순서대로
+  // 적용해줘" — 가시성 추천 2번). 검증한 매수 지표 13개에 없는 값이 머리글과 메일 제목에서 '매수 고려'라고 말해 QQQ·SPY 판정과
+  // 엇갈렸다. 매수 판단은 'QQQ·SPY 매수 지표'의 판정 하나로 하고, 공포·탐욕은 참고 값으로만 둔다.
   const FG_BANDS = [
-    { key: "extreme fear",  ko: "극단적 공포", range: "0-24",   action: "적극 매수", actionTone: "up" },
-    { key: "fear",          ko: "공포",       range: "25-44",  action: "매수 고려", actionTone: "up" },
-    { key: "neutral",       ko: "중립",       range: "45-55",  action: "관망",     actionTone: "" },
-    { key: "greed",         ko: "탐욕",       range: "56-75",  action: "매도 고려", actionTone: "down" },
-    { key: "extreme greed", ko: "극단적 탐욕", range: "76-100", action: "적극 매도", actionTone: "down" }
+    { key: "extreme fear",  ko: "극단적 공포", range: "0-24" },
+    { key: "fear",          ko: "공포",       range: "25-44" },
+    { key: "neutral",       ko: "중립",       range: "45-55" },
+    { key: "greed",         ko: "탐욕",       range: "56-75" },
+    { key: "extreme greed", ko: "극단적 탐욕", range: "76-100" }
   ];
 
   // Shared opener for the modals: what the figure is, and the reading to avoid. Prepended so it
@@ -2478,15 +2503,12 @@
       '<b>미국 증시 전체</b> 기준이라 특정 종목, 특히 국내 종목과는 직접 관계가 없습니다.'
     ));
 
-    const currentBand = FG_BANDS.find(b => b.key === fearGreed.rating);
-
     const scoreRow = document.createElement("div");
     scoreRow.className = "fg-score-row";
     const tone = fgTone(fearGreed.rating);
     scoreRow.innerHTML =
       '<span class="fg-score">' + fearGreed.score + '</span>' +
-      '<span class="fg-rating' + (tone ? " " + tone : "") + '">' + fearGreed.ratingKo + '</span>' +
-      (currentBand ? '<span class="fg-action' + (currentBand.actionTone ? " " + currentBand.actionTone : "") + '">' + currentBand.action + '</span>' : "");
+      '<span class="fg-rating' + (tone ? " " + tone : "") + '">' + fearGreed.ratingKo + '</span>';
     body.appendChild(scoreRow);
 
     const bands = document.createElement("div");
@@ -2494,7 +2516,7 @@
     FG_BANDS.forEach(b => {
       const el = document.createElement("div");
       el.className = "band" + (b.key === fearGreed.rating ? " current" : "");
-      el.innerHTML = b.ko + '<br>' + b.range + '<br><span class="band-action">' + b.action + '</span>';
+      el.innerHTML = b.ko + '<br>' + b.range;
       bands.appendChild(el);
     });
     body.appendChild(bands);
@@ -2518,7 +2540,8 @@
     explain.className = "fg-explain";
     explain.innerHTML =
       '<p>CNN이 변동성(VIX)·풋/콜 옵션 비율·정크본드 수요·주가 모멘텀 등 7가지 지표를 종합해 만드는 미국 증시 투자심리 지수입니다. 0에 가까울수록 투자자들이 공포에 질려 있다는 뜻이고, 100에 가까울수록 탐욕(과열)이 심하다는 뜻입니다.</p>' +
-      '<p>"남들이 공포에 질려 있을 때 욕심을 내라"는 워런 버핏의 격언처럼, 극단적 공포 구간을 저가 매수 기회로, 극단적 탐욕 구간을 차익 실현 시점으로 보는 역발상 투자자들도 있습니다. 다만 지수 하나만으로 매매 시점을 정하는 것은 위험하므로 참고 지표로만 활용하시기 바랍니다.</p>';
+      '<p>"남들이 공포에 질려 있을 때 욕심을 내라"는 워런 버핏의 격언처럼, 극단적 공포 구간을 저가 매수 기회로, 극단적 탐욕 구간을 차익 실현 시점으로 보는 역발상 투자자들도 있습니다. 다만 지수 하나만으로 매매 시점을 정하는 것은 위험하므로 참고 지표로만 활용하시기 바랍니다.</p>' +
+      '<p>이 대시보드는 공포·탐욕지수를 매수 판단에 쓰지 않습니다. 긴 과거 자료를 받을 수 없어 검증한 매수 지표 13개에 넣지 못했습니다. 매수 판단은 \'QQQ·SPY 매수 지표\'의 판정을 봅니다.</p>';
     body.appendChild(explain);
 
     modal.hidden = false;
@@ -4384,7 +4407,7 @@
       return '<svg class="qd-svg" width="' + W + '" height="' + H + '" viewBox="0 0 ' + W + ' ' + H + '" role="img" aria-label="고점 대비 하락률과 최근 1개월 수익률">' + g + '</svg>';
     }
 
-    // 3) 시장 심리: 공포·탐욕지수 반원 게이지와 최근 1년 추이. 0~24(적극 매수)와 25~44(매수 고려) 구간에 색을 깐다.
+    // 3) 시장 심리: 공포·탐욕지수 반원 게이지와 최근 1년 추이. 0~24(극단적 공포)와 25~44(공포) 구간에 색을 깐다(2026-12-06 행동 문구는 뺌).
     const FG_COL = ["#c0392b", "#e67e22", "#a8a69e", "#7cb342", "#2e7d32"];
     function fgHtml(width) {
       const fg = fearGreed;
@@ -4429,9 +4452,9 @@
           '<circle cx="' + X(tr.length - 1).toFixed(1) + '" cy="' + Y(tr[tr.length - 1].s).toFixed(1) + '" r="3.5" class="fg-hub"/>';
         const lowDays = tr.filter(p => p.s < 25).length;
         trendSvg = '<div class="fg-trend"><svg width="' + W + '" height="' + H + '" viewBox="0 0 ' + W + ' ' + H + '" role="img" aria-label="공포·탐욕지수 최근 1년">' + g + '</svg>' +
-          '<div class="vis-sub">최근 1년 중 24 이하(극단적 공포, 적극 매수 구간)였던 날은 ' + lowDays + '일입니다.</div></div>';
+          '<div class="vis-sub">최근 1년 중 24 이하(극단적 공포)였던 날은 ' + lowDays + '일입니다.</div></div>';
       }
-      return '<div class="fg-row"><div class="fg-gauge">' + gaugeSvg + '<div class="fg-cap"><b>' + esc(fg.ratingKo) + '</b>' + (band ? ', ' + esc(band.action) : '') + '</div></div>' + trendSvg + '</div>';
+      return '<div class="fg-row"><div class="fg-gauge">' + gaugeSvg + '<div class="fg-cap"><b>' + esc(fg.ratingKo) + '</b>' + (band ? ' ' + esc(band.range.replace("-", "~")) : '') + '</div></div>' + trendSvg + '</div>';
     }
 
     function render() {
@@ -5679,6 +5702,9 @@
     // 상장 이후 3단계 그림(2026-12-06)에 쓸 종목과 3단계 기준(종목 카드와 같은 값)
     const HS = items.filter(it => it.hist && it.hist.months && it.hist.months.length > 24 && it.hist.s3);
     let hSym = HS.length ? HS[0].sym : null;
+    // 내 분할 규칙 성적표(고도화 추천 8번): backtest/index_signals.py 의 rulecard(index-signal-stats.json)
+    const RC = ((D && D.stats) || {}).rulecard || {}, RS = ["QQQ", "SPY"].filter(k => RC[k] && RC[k].series && RC[k].series.s.length > 24);
+    let rcSym = RS.length ? RS[0] : null, rP = null;
     const H3 = (() => {
       const s = stocks.find(x => x.dip && x.dip.vixRule && HS.some(it => it.sym === x.symbol));
       return { dd: s ? Number(stepsOf(s)[2]) : 30, vix: s ? +s.dip.vixRule.vix : 40 };
@@ -5738,6 +5764,21 @@
       return { st, nm, cb, key, cell, base };
     };
     // 상태 아이콘(색만으로 구분하지 않게 모양도 다르게): ✓ 켜짐, ! 주의, – 없음
+    // 가까워진 가격(2026-12-06, 고도화 추천 5번): 다음 단계 가격까지 2% 안, 또는 월말까지 7일 안이고 10개월선이 바뀌는 가격과 2% 안.
+    // 메일 제목·글(stock-mail.ps1)과 메일 그림(mail_charts.py stock_idxgauge)도 같은 기준이다.
+    const NEAR = 0.02, NEAR_DAYS = 7;
+    const nearOf = (it, S) => {
+      const out = [], tr = it.trend;
+      if (S.lv < 3) {
+        const np = S.high * (1 - S.steps[S.lv] / 100), g = 1 - np / S.px;
+        if (g >= 0 && g <= NEAR) out.push({ k: "stage", short: (S.lv + 1) + "단계까지 " + (g * 100).toFixed(1) + "%" });
+      }
+      if (tr && tr.flipPx && it.date) {
+        const d = new Date(it.date + "T00:00:00Z"), left = new Date(Date.UTC(d.getUTCFullYear(), d.getUTCMonth() + 1, 0)).getUTCDate() - d.getUTCDate();
+        if (left <= NEAR_DAYS && Math.abs(it.close / tr.flipPx - 1) <= NEAR) out.push({ k: "flip", short: "10개월선 경계(" + (d.getUTCMonth() + 1) + "월 말 " + usd(tr.flipPx) + ")" });
+      }
+      return out;
+    };
     const icon = k => '<svg class="ix-ic ' + k + '" viewBox="0 0 18 18" aria-hidden="true"><circle cx="9" cy="9" r="9"/>' +
       (k === "ok" ? '<path d="M5 9.3l2.6 2.6L13 6.5"/>' : k === "warn" ? '<path d="M9 4.6v5.6M9 12.6v.4"/>' : '<path d="M5.5 9h7"/>') + '</svg>';
 
@@ -5746,7 +5787,7 @@
       const end = st[2] + (st[2] - st[1]);
       const P = x => Math.max(0, Math.min(100, x / end * 100));
       const th = st.map(x => S.high * (1 - x / 100));
-      const V = verdictOf(it, S);
+      const V = verdictOf(it, S), N = nearOf(it, S), nearTag = k => N.some(x => x.k === k) ? ' <i class="ix-near">가까움</i>' : '';
       let c = '<div class="ix-card" data-sym="' + esc(it.sym) + '"><div class="ix-head"><span class="ix-name">' + esc(it.name) + '<small>' + esc(it.index) + ' 따라감</small></span>' +
         '<span class="ix-date">' + md(it.date) + ' 종가 ' + usd(it.close) + '</span></div>';
       // ① 판정 띠
@@ -5766,7 +5807,7 @@
       // ③ 체크리스트: 지금 상태와 다음에 볼 가격
       const row = (k, name, val, next) => '<li>' + icon(k) + '<b>' + name + '</b><span>' + val + '</span><em>' + next + '</em></li>';
       let rows = row(lv ? "ok" : "off", "분할 단계", (lv ? lv + '단계' : '단계 전') + ' · 고점 대비 −' + S.dd.toFixed(1) + '%',
-        lv >= 3 ? '마지막 단계' : '다음 ' + (lv + 1) + '단계 <b>' + usd(th[lv]) + '</b>(−' + Math.max(0, (1 - th[lv] / S.px) * 100).toFixed(1) + '%)');
+        (lv >= 3 ? '마지막 단계' : '다음 ' + (lv + 1) + '단계 <b>' + usd(th[lv]) + '</b>(−' + Math.max(0, (1 - th[lv] / S.px) * 100).toFixed(1) + '%)') + nearTag("stage"));
       if (tr) {
         const mo = tr.flipMonth ? +tr.flipMonth.slice(5, 7) + '월 말' : '이번 달 말', fp = tr.flipPx, cur = it.close;
         let nx = '';
@@ -5775,7 +5816,7 @@
           nx = tr.hold ? (cur >= fp ? mo + ' <b>' + usd(fp) + '</b> 아래면 아래로(' + one(fp / cur - 1) + ')' : mo + ' 지금 가격이면 아래로(<b>' + usd(fp) + '</b> 넘어야 유지)')
             : (cur < fp ? mo + ' <b>' + usd(fp) + '</b> 넘으면 위로(+' + g.toFixed(1) + '%)' : mo + ' 지금 가격이면 위로(<b>' + usd(fp) + '</b> 넘음)');
         }
-        rows += row(tr.hold ? "ok" : "warn", "10개월선", (tr.hold ? '위' : '아래') + ' · ' + (+tr.monthEnd.slice(5, 7)) + '월 말 ' + one(tr.gap), nx);
+        rows += row(tr.hold ? "ok" : "warn", "10개월선", (tr.hold ? '위' : '아래') + ' · ' + (+tr.monthEnd.slice(5, 7)) + '월 말 ' + one(tr.gap), nx + nearTag("flip"));
       }
       if (typeof S.vix === "number") {
         const vl = S.vr ? +S.vr.vix : 40;
@@ -5926,10 +5967,42 @@
           '<div class="fc-scroll"><table class="his-t ix-ht"></table></div>' +
           '<div class="ix-note">과거 흐름이며 앞으로도 같다는 뜻은 아닙니다. 매매를 권하는 것이 아닙니다.</div></details>';
       }
+      // 내 분할 규칙 성적표(2026-12-06, 사용자: "추천순서대로 적용해줘" — 고도화 추천 8번). 접힌 칸. 목돈을 내 분할 규칙대로 넣었다면
+      // 한 번에·12개월 나눠 넣은 것보다 10년 뒤 많았나. 방법은 결과를 보기 전에 정했고(backtest/index_signals.py rulecard), 결과가 어떻든 그대로 보인다.
+      if (RS.length) {
+        const r0 = RC[RS[0]];
+        h += '<details class="ix-more ix-rc"><summary>내 분할 규칙 성적표 · 목돈을 규칙대로 넣었다면 ' + r0.years + '년 뒤</summary>' +
+          '<div class="vis-sub">목돈 1을 \'떨어질 때 사려고\' 들고 있을 때 세 방법의 ' + r0.years + '년 뒤 금액을, 시작 달을 한 달씩 옮겨 가며 셌습니다. ' +
+          '<b>한 번에</b>는 시작일에 모두, <b>12개월 나눠</b>는 매달 첫 거래일에 나눠서, <b>내 분할 규칙</b>은 단계가 처음 켜진 다음 날 누적 ' +
+          r0.alloc.map((a, i) => Math.round(r0.alloc.slice(0, i + 1).reduce((x, y) => x + y, 0) * 100) + '%(' + (i + 1) + '단계)').join('·') +
+          ' 넣고 남은 돈은 현금(3개월 국채 이자)으로 둡니다. 단계는 지금 화면과 같은 규칙이고 비율은 \'내 보유\'의 기본값입니다. 배당 포함 ETF 가격이며 세금·수수료·환율은 뺐습니다. ' +
+          '방법과 적을 숫자는 결과를 보기 전에 정했습니다.</div>' +
+          '<div class="ix-seg" role="group" aria-label="종목 고르기">' + RS.map(k => '<button type="button" class="size-toggle' + (k === rcSym ? ' on' : '') + '" aria-pressed="' + (k === rcSym) + '" data-sym="' + k + '">' + k + '</button>').join("") + '</div>' +
+          '<p class="ix-hsum ix-rsum"></p><div class="fc-scroll"><table class="his-t ix-rt"></table></div>' +
+          '<div class="ix-hfig ix-rfig"><svg class="ix-hsvg ix-rsvg" role="img"></svg><div class="ix-tip" hidden></div></div>' +
+          '<div class="ix-legend"><span><i class="ix-sw la"></i>규칙 − 한 번에</span><span><i class="ix-sw lb"></i>규칙 − 12개월 나눠</span><span>가로: 시작 달, 세로: 10년 뒤 금액 차이(0 위면 규칙이 많음)</span></div>' +
+          '<div class="ix-note">시작 달이 한 달씩만 다른 창이 겹쳐 있어 창 수만큼 독립된 결과가 아닙니다. 미국 지수가 크게 오른 기간의 결과이며 앞으로도 같다는 뜻은 아닙니다. 매매를 권하는 것이 아닙니다.</div></details>';
+      }
     }
     if (F.note) h += '<div class="his-fail">' + esc(F.note) + '</div>';
     host.innerHTML = h;
     host.hidden = false;
+
+    // 첫 화면 '오늘의 판정'(2026-12-06, 사용자: "추천순서대로 적용해줘" — 가시성 추천 1번). 휴대폰 첫 화면은 시세 칸으로 차 있고
+    // 판정은 약 2,000px 아래에 있었다. 종목마다 판정, 다음 단계 가격, 가까워진 가격(추천 5번)을 한 줄로 두고 누르면 이 구역으로 간다.
+    const tv = document.getElementById("today-vd");
+    if (tv && items.length) {
+      tv.innerHTML = items.map(it => {
+        const S = stageOf(it), V = verdictOf(it, S), N = nearOf(it, S);
+        const np = S.lv < 3 ? S.high * (1 - S.steps[S.lv] / 100) : null;
+        const nx = np ? '다음 ' + (S.lv + 1) + '단계 ' + usd(np) + '(−' + Math.max(0, (1 - np / S.px) * 100).toFixed(1) + '%)' : '마지막 단계';
+        const nst = N.some(x => x.k === "stage"), nfl = N.find(x => x.k === "flip");
+        const parts = [nst ? '<em>' + nx + '</em>' : nx].concat(nfl ? ['<em>' + esc(nfl.short) + '</em>'] : []);
+        return '<a class="tv-row ' + V.st + '" href="#idxsig">' + icon(VD[V.st].ic) + '<b>' + esc(it.sym) + '</b><span class="tv-t">' + VD[V.st].t + '</span>' +
+          '<span class="tv-n">' + (N.length ? '<i class="ix-near">가까움</i> ' : '') + parts.join(' · ') + '</span></a>';
+      }).join("") + '<div class="tv-foot">판정 = 내 분할 매수 규칙 + 과거 같은 자리 성적. 매매를 권하는 것이 아닙니다.</div>';
+      tv.hidden = false;
+    }
 
     // 10개월선 작은 그림: 최근 24개 월말 종가(배당 포함)와 10개월 평균, 마지막 점은 이번 달 지금 값. 색은 CSS(테마 따라감).
     const drawTen = () => host.querySelectorAll("svg.ix-ten").forEach(svg => {
@@ -6043,14 +6116,85 @@
         });
       }
     }
+    // 내 분할 규칙 성적표 그리기(접힌 칸이 열려 있을 때만). 표: 세 방법의 10년 뒤 가운데·가장 적었던 창·최대 낙폭 가운데. 그림: 시작 달마다 규칙 − 한 번에, 규칙 − 12개월 나눠.
+    const drawRc = () => {
+      const box = host.querySelector(".ix-rc"), r = RC[rcSym];
+      if (!box || !box.open || !r) return;
+      const S = r.series, n = S.s.length, ym = s => s.slice(0, 4) + '년 ' + (+s.slice(5, 7)) + '월', x2 = v => v.toFixed(2) + '배';
+      const p0 = v => (v > 0.0005 ? '+' : v < -0.0005 ? '−' : '') + Math.round(Math.abs(v) * 100) + '%';
+      const pc = v => Math.round(v * 100) + '%';
+      box.querySelector(".ix-rsum").innerHTML = '<b>' + esc(rcSym) + '</b> ' + ym(r.from) + '~' + ym(r.to) + '에 시작한 ' + r.windows + '개 창에서 ' + r.years + '년 뒤 금액 가운데는 한 번에 <b>' + x2(r.med.a) +
+        '</b>, 12개월 나눠 ' + x2(r.med.b) + ', 내 분할 규칙 <b>' + x2(r.med.c) + '</b>였습니다. 규칙은 한 번에보다 많았던 창 <b>' + pc(r.winA) + '</b>, ' + (r.tieA ? '같았던 창 ' + pc(r.tieA) + '(시작할 때 이미 3단계), ' : '') +
+        '적었던 창 <b>' + pc(Math.max(0, 1 - r.winA - (r.tieA || 0))) + '</b>이고, 12개월 나눠보다는 ' + pc(r.winB) + '의 창에서 많았습니다. ' +
+        (r.fullMedYears !== null ? '규칙은 가운데 ' + r.fullMedYears + '년 만에 다 넣었고' : '') +
+        (r.notFull ? ', 끝까지 다 못 넣은 창이 ' + pc(r.notFull) + '였습니다. ' : ', 끝까지 다 못 넣은 창은 없었습니다(VIX 40 이상도 3단계라). ') +
+        '시작한 뒤 큰 하락이 온 창에서는 규칙이 많았고, 오르는 장이 길게 이어진 창에서는 적었습니다(아래 그림).';
+      box.querySelector(".ix-rt").innerHTML = '<thead><tr><th>넣는 방법</th><th>' + r.years + '년 뒤 가운데</th><th>가장 적었던 창</th><th>최대 낙폭 가운데</th></tr></thead><tbody>' +
+        [["a", "한 번에"], ["b", "12개월 나눠"], ["c", "내 분할 규칙"]].map(([k, l]) => '<tr' + (k === "c" ? ' class="me"' : '') + '><td>' + l + '</td><td>' + x2(r.med[k]) + '</td><td>' + x2(r.worst[k]) + '</td><td>' + p0(r.mdd[k]) + '</td></tr>').join("") + '</tbody>';
+      const fig = box.querySelector(".ix-rfig"), svg = fig.querySelector("svg"), W = fig.clientWidth, H = fig.clientHeight;
+      if (!W) return;
+      const A = S.c.map((c, i) => c / S.a[i] - 1), B = S.c.map((c, i) => c / S.b[i] - 1);
+      const top = Math.max(0.1, Math.ceil(Math.max(...A, ...B) * 10) / 10), bot = Math.min(-0.1, Math.floor(Math.min(...A, ...B) * 10) / 10);
+      const small = W < 520, padL = 42, padR = 12, padT = 10, padB = 20;
+      const X = i => padL + i / (n - 1) * (W - padL - padR), Y = v => padT + (top - v) / (top - bot) * (H - padT - padB);
+      let g = '';
+      const stp = top - bot > 0.8 ? 0.2 : 0.1;
+      for (let v = Math.ceil(bot / stp - 1e-9) * stp; v <= top + 1e-9; v += stp) {
+        const vv = Math.round(v * 10) / 10;
+        if (Math.abs(vv) < 1e-9) continue;
+        g += '<line class="gl" x1="' + padL + '" x2="' + (W - padR) + '" y1="' + Y(vv).toFixed(1) + '" y2="' + Y(vv).toFixed(1) + '"/><text x="' + (padL - 5) + '" y="' + (Y(vv) + 4).toFixed(1) + '" text-anchor="end">' + p0(vv) + '</text>';
+      }
+      g += '<line class="z" x1="' + padL + '" x2="' + (W - padR) + '" y1="' + Y(0).toFixed(1) + '" y2="' + Y(0).toFixed(1) + '"/><text x="' + (padL - 5) + '" y="' + (Y(0) + 4).toFixed(1) + '" text-anchor="end">0</text>';
+      // 이름표는 오른쪽 위·아래에 둔다(왼쪽 아래는 SPY 1994년 시작 창이 −40% 근처라 선과 겹쳤다)
+      g += '<text class="zl" x="' + (W - padR - 4) + '" y="' + (padT + 11) + '" text-anchor="end">규칙이 많음 ↑</text><text class="zl" x="' + (W - padR - 4) + '" y="' + (H - padB - 5) + '" text-anchor="end">규칙이 적음 ↓</text>';
+      S.s.forEach((s, i) => { const y = +s.slice(0, 4); if (s.slice(5, 7) === "01" && !(y % (small ? 10 : 5))) g += '<text x="' + X(i).toFixed(1) + '" y="' + (H - 4) + '" text-anchor="middle">' + y + '</text>'; });
+      const line = (v, c) => '<path class="' + c + '" d="' + v.map((x, i) => (i ? "L" : "M") + X(i).toFixed(1) + "," + Y(x).toFixed(1)).join("") + '"/>';
+      g += line(B, "lb") + line(A, "la") + '<g class="hov"></g><rect class="hit" x="0" y="0" width="' + W + '" height="' + H + '"/>';
+      svg.setAttribute("viewBox", "0 0 " + W + " " + H);
+      svg.setAttribute("aria-label", rcSym + " 시작 달마다 내 분할 규칙과 한 번에·12개월 나눠의 " + r.years + "년 뒤 금액 차이");
+      svg.innerHTML = g;
+      rP = { n, X, Y, A, B, S, padL, padR, W, ym, x2, p0 };
+    };
+    {
+      const box = host.querySelector(".ix-rc");
+      if (box) {
+        const fig = box.querySelector(".ix-rfig"), tip = fig.querySelector(".ix-tip"), svg = fig.querySelector("svg");
+        const move = e => {
+          if (!rP) return;
+          const r0 = fig.getBoundingClientRect(), px = e.clientX - r0.left;
+          const i = Math.max(0, Math.min(rP.n - 1, Math.round((px - rP.padL) / (rP.W - rP.padL - rP.padR) * (rP.n - 1))));
+          const x = rP.X(i), S = rP.S;
+          svg.querySelector(".hov").innerHTML = '<line class="cx" x1="' + x.toFixed(1) + '" x2="' + x.toFixed(1) + '" y1="0" y2="' + fig.clientHeight + '"/>' +
+            '<circle class="db" cx="' + x.toFixed(1) + '" cy="' + rP.Y(rP.B[i]).toFixed(1) + '" r="4"/><circle class="da" cx="' + x.toFixed(1) + '" cy="' + rP.Y(rP.A[i]).toFixed(1) + '" r="4.5"/>';
+          tip.innerHTML = '<b>' + rP.ym(S.s[i]) + ' 시작</b>, 10년 뒤<br>한 번에 ' + rP.x2(S.a[i]) + ' · 12개월 ' + rP.x2(S.b[i]) + ' · 규칙 <b>' + rP.x2(S.c[i]) + '</b>' +
+            '<br>규칙 − 한 번에 <b>' + rP.p0(rP.A[i]) + '</b>, 규칙 − 12개월 ' + rP.p0(rP.B[i]);
+          tip.hidden = false;
+          const w = tip.offsetWidth, W = fig.clientWidth;
+          tip.style.left = Math.max(0, Math.min(W - w, x + 12 + w > W ? x - w - 12 : x + 12)) + "px";
+          tip.style.top = "4px";
+        };
+        svg.addEventListener("pointermove", move);
+        svg.addEventListener("pointerdown", move);
+        svg.addEventListener("pointerleave", e => { if (e.pointerType !== "touch") { tip.hidden = true; const g = svg.querySelector(".hov"); if (g) g.innerHTML = ""; } });
+        box.addEventListener("click", e => {
+          const b = e.target.closest(".ix-seg button");
+          if (!b) return;
+          rcSym = b.dataset.sym;
+          box.querySelectorAll(".ix-seg button").forEach(x => { x.classList.toggle("on", x === b); x.setAttribute("aria-pressed", String(x === b)); });
+          tip.hidden = true;
+          drawRc();
+        });
+      }
+    }
     drawTen();
     host.addEventListener("toggle", e => {
       if (!e.target.classList || !e.target.open) return;
       if (e.target.classList.contains("ix-fig")) drawTen();
       if (e.target.classList.contains("ix-hist")) drawHist();
+      if (e.target.classList.contains("ix-rc")) drawRc();
     }, true);
     let lastW = window.innerWidth, rt;
-    window.addEventListener("resize", () => { clearTimeout(rt); rt = setTimeout(() => { if (window.innerWidth !== lastW) { lastW = window.innerWidth; drawTen(); drawHist(); } }, 150); });
+    window.addEventListener("resize", () => { clearTimeout(rt); rt = setTimeout(() => { if (window.innerWidth !== lastW) { lastW = window.innerWidth; drawTen(); drawHist(); drawRc(); } }, 150); });
     host.addEventListener("click", e => { const r = e.target.closest(".ix-name"); if (!r) return; const c = r.closest("[data-sym]"); const i = c ? idxOfSymbol(c.dataset.sym) : -1; if (i >= 0) goCard(i); });
   })();
 
@@ -6142,6 +6286,32 @@
     nav.innerHTML = links.map(([id, label]) => '<a href="#' + id + '">' + esc(label) + '</a>').join("");
   })();
 
+  // ---- 지수 위주 보기(2026-12-06, 사용자: "추천순서대로 적용해줘" — 가시성 추천 3번) ----------------------------------
+  // 지수(QQQ·SPY) 위주로 바꾼 뒤 페이지가 데스크톱 약 15,000px, 휴대폰 약 32,000px 이었다. 단추 하나로 지수에 필요한 구역만 남긴다.
+  // 남기는 것: 오늘의 판정, 시세 칸, 시장 국면, QQQ·SPY 매수 지표, 내 보유, 일정, 지수·ETF 카드 묶음. 선택은 이 브라우저에만 기억한다.
+  (function idxMode() {
+    const KEY = "stockDashboardIdxMode", btn = document.getElementById("idx-mode"), note = document.getElementById("idx-note");
+    if (!btn || !note) return;
+    const keepGrp = (g, gi) => /ETF/.test(g) || stocks.some(s => (s.group || "기타") === g && (s.kind === "index" || /^(QQQ|SPY)$/.test(s.symbol)));
+    const hideIds = ["overview", "compare", "visual", "issues", "indicators", "history", "forecast", "siglog"]
+      .concat(groupNames.map((g, gi) => keepGrp(g, gi) ? null : "grp-" + gi).filter(Boolean))
+      .filter(id => { const el = document.getElementById(id); return el && !el.hidden; });
+    const names = hideIds.map(id => { const a = document.querySelector('#jump-nav a[href="#' + id + '"]'); return a ? a.textContent : id; });
+    const apply = on => {
+      hideIds.forEach(id => document.getElementById(id).classList.toggle("idx-off", on));
+      document.querySelectorAll("#jump-nav a").forEach(a => a.classList.toggle("idx-off", on && hideIds.includes(a.getAttribute("href").slice(1))));
+      btn.setAttribute("aria-pressed", String(on));
+      btn.textContent = on ? "지수 위주 보기 켜짐" : "지수 위주 보기";
+      note.hidden = !on;
+    };
+    note.innerHTML = '<span>지수 위주 보기: ' + esc(names.join(", ")) + ' 구역을 접었습니다.</span><button type="button">모두 보기</button>';
+    note.querySelector("button").addEventListener("click", () => { apply(false); try { localStorage.setItem(KEY, "0"); } catch (e) {} });
+    btn.hidden = false;
+    btn.addEventListener("click", () => { const on = btn.getAttribute("aria-pressed") !== "true"; apply(on); try { localStorage.setItem(KEY, on ? "1" : "0"); } catch (e) {} });
+    let saved = null; try { saved = localStorage.getItem(KEY); } catch (e) {}
+    apply(saved === "1");
+  })();
+
   const financeModal = document.getElementById("finance-modal");
   document.getElementById("finance-modal-close").addEventListener("click", closeFinanceModal);
   financeModal.addEventListener("click", (e) => { if (e.target === financeModal) closeFinanceModal(); });
@@ -6181,18 +6351,8 @@
     fgPill.hidden = false;
     const tone = fgTone(fearGreed.rating);
     fgPill.className = "feargreed-pill" + (tone ? " " + tone : "");
-    // 구간 문구를 알약에 같이 싣는다. 여태 "적극 매수"는 모달 안에만 있어서, 이 숫자로 매수
-    // 시점을 잡는 사람에게 정작 결론이 클릭 한 번 뒤에 숨어 있었다.
+    // 2026-12-06 부터 알약에 '매수 고려' 같은 행동 문구를 싣지 않는다(가시성 추천 2번). 판정은 바로 아래 '오늘의 판정' 줄.
     fgPill.textContent = "공포·탐욕지수 " + fearGreed.score + " (" + fearGreed.ratingKo + ")";
-    const pillBand = FG_BANDS.find(b => b.key === fearGreed.rating);
-    if (pillBand) {
-      // 밴드 색이 아니라 '행동' 색. 알약 바탕은 공포면 빨강인데, 그 위의 문구는 매수라서
-      // 같은 색으로 칠하면 한눈에 반대로 읽힌다.
-      const act = document.createElement("span");
-      act.className = "fg-pill-action" + (pillBand.actionTone ? " " + pillBand.actionTone : "");
-      act.textContent = pillBand.action;
-      fgPill.appendChild(act);
-    }
     fgPill.title = "CNN 공포·탐욕지수입니다. 미국 증시 전반의 투자 심리를 나타냅니다. 누르면 자세히 볼 수 있습니다.";
     fgPill.addEventListener("click", openFearGreedModal);
   }
