@@ -85,7 +85,9 @@ def trend10(rows):
     if len(d) - 1 > ends[j]:
         months.append([d[-1][:7], r4(adj[-1]), r4(now_avg)])
     return {"monthEnd": d[ends[j]], "hold": hold, "gap": r4(gap), "changed": hold != prev,
-            "since": d[ends[since]], "daysAfter": len(d) - 1 - ends[j], "nowGap": r4(adj[-1] / now_avg - 1), "months": months}
+            "since": d[ends[since]], "daysAfter": len(d) - 1 - ends[j], "nowGap": r4(adj[-1] / now_avg - 1), "months": months,
+            # 이번 달 말 종가가 이 값보다 높으면 10개월 평균 위(평균 = 지난 9개 월말 + 이번 달 말, 2026-12-06 계기판 체크리스트)
+            "flipPx": r4(sum(adj[x] for x in ends[j - 8:j + 1]) / 9), "flipMonth": d[-1][:7]}
 
 
 def main():

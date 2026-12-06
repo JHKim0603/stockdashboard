@@ -336,126 +336,164 @@ def stock_returns(page):
             "alt": "3개월 수익률 순위: " + ", ".join(f"{x.get('name', '')} {pct_list(x['perf']['m3'])}" for x in rows)}
 
 
-# ------------------------------------------------------------------ 주식: QQQ·SPY 신호 계기판(2026-12-05)
+# ------------------------------------------------------------------ 주식: QQQ·SPY 신호 계기판(2026-12-05, 판정 중심 2026-12-06)
 def stock_idxgauge(page):
-    # 화면 'QQQ·SPY 매수 지표' 카드와 같은 값이다(사용자: "어떻게 그 매수하라는 신호를 잘 시각화해서 보여줄지 검토해줘" →
-    # "1,2번 적용해줘"). 종목마다 ① 분할 단계 사다리(52주 고점 대비, 가격 눈금) ② VIX 눈금(40 이상이면 3단계)
-    # ③ 10개월선 작은 그림을 두 종목 나란히 그린다. 단계는 대시보드 stocks 의 dip(종목 카드와 같은 값), 10개월선과 VIX 는 IDXSIG.
+    # 화면 'QQQ·SPY 매수 지표' 카드와 같은 값, 같은 말이다. 사용자: "가시성 개선할 수 있는 것도 최대한 해줘 내가 원하는건 이미지를
+    # 보고 내가 매수할지 안할지 가이드를 얻는것임"(2026-12-06). 그림 한 장으로 판단이 서도록 종목마다 위에서부터
+    # ① 판정 띠(내 규칙이 켜졌는지 + 과거 같은 자리 성적이 아무 날보다 3%p 넘게 높은지·낮은지) ② 과거 같은 자리 vs 아무 날 막대
+    # ③ 체크리스트(분할 단계·10개월선·VIX 의 지금 상태와 다음에 볼 가격) ④ 분할 단계 가격 사다리를 위아래로 쌓는다.
+    # 단계는 대시보드 stocks 의 dip(종목 카드와 같은 값), 10개월선·VIX·과거 성적은 IDXSIG.
     D = (grab(page, "IDXSIG") or {}).get("d") or {}
     items = [it for it in (D.get("items") or []) if it.get("trend")][:2]
     if not items:
         return None
     stk = {x.get("symbol"): x for x in (grab(page, "stocks") or [])}
     vix = (D.get("vix") or {}).get("v")
-    ACC, UP, DN = "#0f766e", "#c62828", "#1f5fcc"
+    CB = ((D.get("stats") or {}).get("combo")) or {}
+    ACC, WARN, UP, DN = "#0f766e", "#8f5200", "#c62828", "#1f5fcc"
+    TONE = {"good": (ACC, "#e6f1f0", "ok"), "mid": (ACC, "#e6f1f0", "ok"), "warn": (WARN, "#f6ecdc", "warn"), "off": ("#6e6c66", "#f3f2ee", "off")}
+    VT = {"good": "매수 신호 켜짐 · 과거 성적 평소보다 높음", "mid": "매수 신호 켜짐 · 과거 성적 평소와 비슷",
+          "warn": "매수 신호 켜짐 · 과거 성적 평소보다 낮음", "off": "추가 매수 신호 없음"}
     ZN = ["관망", "1차 매수", "추가 매수", "적극 매수"]
     WD = "월화수목금토일"
-    W, GAP, H = 532, 20, 352   # 'QQQ·SPY 매수 지표' 상자(왼쪽 굵은 선 4px) 안 폭
-    CW = (W - GAP * (len(items) - 1)) / len(items)
+    W, BH, GAP = 532, 310, 28   # 'QQQ·SPY 매수 지표' 상자(왼쪽 굵은 선 4px) 안 폭, 종목 한 칸 높이, 칸 사이
+    H = BH * len(items) + GAP * (len(items) - 1) + 50
     usd = lambda v: f"${v:,.2f}"
     md = lambda s: f"{day(s).month}/{day(s).day}({WD[day(s).weekday()]})"
+    hit = lambda v: f"{round(v * 100):.0f}%"
     g, alts = [], []
+
+    def icon(x, y, k, r=8):   # ✓ 켜짐, ! 주의, – 없음(색만으로 구분하지 않게 모양도 다름)
+        col = {"ok": ACC, "warn": WARN, "off": "#a8a69e"}[k]
+        out = [f'<circle cx="{x:.1f}" cy="{y:.1f}" r="{r}" fill="{col}"/>']
+        s = r / 9
+        if k == "ok":
+            out.append(f'<path d="M{x - 4 * s:.1f},{y + 0.3 * s:.1f}l{2.6 * s:.1f},{2.6 * s:.1f}l{5.4 * s:.1f},{-5.4 * s:.1f}" fill="none" stroke="#fff" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/>')
+        elif k == "warn":
+            out.append(f'<path d="M{x:.1f},{y - 4.4 * s:.1f}v{5.6 * s:.1f}M{x:.1f},{y + 3.6 * s:.1f}v0.4" fill="none" stroke="#fff" stroke-width="2.2" stroke-linecap="round"/>')
+        else:
+            out.append(f'<path d="M{x - 3.5 * s:.1f},{y:.1f}h{7 * s:.1f}" fill="none" stroke="#fff" stroke-width="2.2" stroke-linecap="round"/>')
+        return "".join(out)
 
     def tri(x, y):   # 지금 위치 삼각형(아래를 가리킴)
         return f'<path d="M{x - 6:.1f},{y:.1f}L{x + 6:.1f},{y:.1f}L{x:.1f},{y + 7:.1f}Z" fill="{INK}"/>'
 
-    def lab(x, y, s, x0, cw):   # 삼각형 위 글자: 가장자리에서는 안쪽으로 붙인다
-        a = "start" if x - x0 < 40 else "end" if x0 + cw - x < 40 else "middle"
-        return text(max(x0, x - 4) if a == "start" else min(x0 + cw - 4, x + 4) if a == "end" else x, y, s, 12, INK, 700, a)
-
-    def track(x0, y, h, bounds, X, fills, on, names):
-        out = []
-        for k in range(len(bounds) - 1):
-            a, b = X(bounds[k]) + (1 if k else 0), X(bounds[k + 1]) - (1 if k < len(bounds) - 2 else 0)
-            col, op = fills[k]
-            out.append(f'<rect x="{a:.1f}" y="{y}" width="{max(0, b - a):.1f}" height="{h}" fill="{col}" fill-opacity="{op}"/>')
-            if k == on:
-                out.append(f'<rect x="{a + 1:.1f}" y="{y + 1}" width="{max(0, b - a - 2):.1f}" height="{h - 2}" fill="none" stroke="{ACC}" stroke-width="2"/>')
-            out.append(text((a + b) / 2, y + h / 2 + 4, names[k], 12, INK if k == on else INK2, 800 if k == on else 400, "middle"))
-        return out
-
     for n, it in enumerate(items):
-        x0 = n * (CW + GAP)
+        y0 = n * (BH + GAP)
         s = stk.get(it["sym"]) or {}
         dip = s.get("dip") or {}
         steps = [float(v) for v in (dip.get("steps") or [10, 20, 30])][:3]
         ser = s.get("series") or []
         px = float(ser[-1]) if ser else float(it["close"])
-        high = float(s.get("rangeHigh") or float(it["close"]) / (1 - float(it["dd"])))
+        close = float(it["close"])
+        high = float(s.get("rangeHigh") or close / (1 - float(it["dd"])))
         dd = float(dip["dd"]) if isinstance(dip.get("dd"), (int, float)) else max(0.0, float(it["dd"]) * 100)
         dlv = sum(1 for v in steps if dd >= v)
         lv = min(3, int(dip.get("level") or 0)) if dip else dlv
         vr = dip.get("vixRule") or {}
         tr = it["trend"]
         hold = bool(tr.get("hold"))
-        tcol = UP if hold else DN
-        # 머리와 결론
-        g.append(f'<text x="{x0:.1f}" y="16" fill="{INK}"><tspan font-size="15" font-weight="800">{esc(it.get("name", it["sym"]))}</tspan>'
-                 f'<tspan dx="6" font-size="12" fill="{MUTED}">{esc(it.get("index", ""))}</tspan></text>')
-        g.append(text(x0 + CW - 4, 16, f'{md(it["date"])} {usd(float(it["close"]))}', 12, MUTED, anchor="end"))   # 끝 글자가 잘리지 않게 4px 안쪽
-        verdict = ZN[lv] + " 구간" if lv else "단계 전(관망)"
-        g.append(f'<text x="{x0:.1f}" y="42"><tspan font-size="16" font-weight="800" fill="{ACC if lv else INK2}">{esc(verdict)}</tspan>'
-                 f'<tspan dx="8" font-size="13" font-weight="700" fill="{tcol}">10개월선 {"위" if hold else "아래"}</tspan></text>')
-        if lv >= 3:
-            nx = "적극 매수 구간, 더 아래 단계는 없습니다"
+        # 판정: 화면 verdictOf 와 같은 계산(그 종목이 따라가는 지수의 기록, 단계 전이면 1단계에 들어갈 때 놓일 자리)
+        nm = it.get("index") if it.get("index") in CB else (next(iter(CB)) if CB else None)
+        cb = CB.get(nm) or {}
+        key = ("3" if lv >= 3 else "1-2") + "|" + ("위" if hold else "아래")
+        cell, base = (cb.get("cells") or {}).get(key), cb.get("base")
+        if not lv:
+            vs = "off"
+        elif cell and base and cell["hit"] > base["hit"] + 0.03:
+            vs = "good"
+        elif cell and base and cell["hit"] < base["hit"] - 0.03:
+            vs = "warn"
         else:
-            p = high * (1 - steps[lv] / 100)
-            nx = f"{ZN[lv + 1]} {usd(p)}부터 · {max(0.0, (1 - p / px) * 100):.1f}% 아래"
-        g.append(text(x0, 62, nx, 12.5, INK2))
-        # ① 분할 단계 사다리
-        end = steps[2] + (steps[2] - steps[1])
-        X = lambda v, x0=x0, end=end: x0 + max(0.0, min(v, end)) / end * CW
-        g.append(text(x0, 86, f"분할 단계 · 52주 고점 {usd(high)} 대비", 12, MUTED))
-        mx = X(dd)
-        g.append(lab(mx, 104, f"지금 −{dd:.1f}%", x0, CW))
-        g.append(tri(mx, 107))
-        g += track(x0, 116, 22, [0] + steps + [end], X, [(MUTED, .10), (ACC, .08), (ACC, .15), (ACC, .24)], dlv, ZN)
-        g.append(text(x0, 153, "0", 12, MUTED))
-        for k, v in enumerate(steps):
-            g.append(text(X(v), 153, f"−{v:g}%", 12, MUTED, anchor="middle"))
-            g.append(text(X(v), 168, usd(high * (1 - v / 100)), 12, MUTED, anchor="middle"))
-        g.append(text(x0 + CW - 4, 153, f"−{end:g}%", 12, MUTED, anchor="end"))
-        # ② VIX 눈금
+            vs = "mid"
+        col, wash, ik = TONE[vs]
+        # 머리
+        g.append(f'<text x="0" y="{y0 + 16}" fill="{INK}"><tspan font-size="16" font-weight="800">{esc(it.get("name", it["sym"]))}</tspan>'
+                 f'<tspan dx="7" font-size="12" fill="{MUTED}">{esc(it.get("index", ""))} 따라감</tspan></text>')
+        g.append(text(W - 4, y0 + 16, f'{md(it["date"])} 종가 {usd(close)}', 12, MUTED, anchor="end"))
+        # ① 판정 띠
+        g.append(f'<rect x="0" y="{y0 + 26}" width="{W}" height="48" rx="6" fill="{wash}"/>')
+        g.append(f'<rect x="0" y="{y0 + 26}" width="4" height="48" fill="{col}"/>')
+        g.append(icon(22, y0 + 50, ik, 10))
+        g.append(text(42, y0 + 46, VT[vs], 16, col if vs != "off" else INK, 800))
+        rule = (f"{ZN[lv]} 구간({lv}단계" + (f", VIX {vr.get('vix', 40):g} 이상" if dip.get("byVix") else "") + ")") if lv else "단계 전(관망) · 적립은 그대로"
+        g.append(text(42, y0 + 65, f"내 규칙: {rule} · 10개월선 {'위' if hold else '아래'}", 12.5, INK2))
+        # ② 과거 같은 자리 vs 아무 날
+        yb = y0 + 96
+        if cell and base:
+            tag = f"{'3단계' if lv >= 3 else '1·2단계'} + 10개월선 {'위' if hold else '아래'}"
+            head = f"과거 같은 자리({tag}) 1년 뒤 오른 비율" if lv else f"1단계가 켜지면({tag}) 1년 뒤 오른 비율"
+            g.append(text(0, yb, head, 12.5, INK2))
+            g.append(text(W - 4, yb, f"{nm} {cb.get('from', '')}년~, {cell['n']}번", 12, MUTED, anchor="end"))
+            L0, L1 = 58, W - 64
+            BX = lambda v: L0 + v * (L1 - L0)
+            for k, (lab, v, c) in enumerate([("이 자리" if lv else "그 자리", cell["hit"], col), ("아무 날", base["hit"], "#b9b7b0")]):
+                yy = yb + 10 + k * 22
+                g.append(text(0, yy + 11, lab, 12.5, INK2))
+                g.append(f'<rect x="{L0}" y="{yy}" width="{L1 - L0}" height="13" rx="3" fill="#f3f2ee"/>')
+                g.append(f'<rect x="{L0}" y="{yy}" width="{BX(v) - L0:.1f}" height="13" rx="3" fill="{c}"/>')
+                g.append(text(W - 4, yy + 12, hit(v), 15 if k == 0 else 13, INK if k == 0 else INK2, 800 if k == 0 else 600, "end"))
+            g.append(f'<line x1="{BX(base["hit"]):.1f}" x2="{BX(base["hit"]):.1f}" y1="{yb + 6}" y2="{yb + 27}" stroke="{INK}" stroke-width="2" stroke-dasharray="3 2"/>')
+        # ③ 체크리스트
+        rows = []
+        nxt = "마지막 단계" if lv >= 3 else f"다음 {lv + 1}단계 {usd(high * (1 - steps[lv] / 100))}(−{max(0.0, (1 - high * (1 - steps[lv] / 100) / px) * 100):.1f}%)"
+        rows.append(("ok" if lv else "off", "분할 단계", f"{lv}단계 · 고점 대비 −{dd:.1f}%" if lv else f"단계 전 · 고점 대비 −{dd:.1f}%", nxt))
+        fp = tr.get("flipPx")
+        mo = f"{int(str(tr.get('flipMonth', '0000-00'))[5:7])}월 말" if tr.get("flipMonth") else "이번 달 말"
+        if fp:
+            fp = float(fp)
+            if hold:
+                tn = f"{mo} {usd(fp)} 아래면 아래로({pct((fp / close - 1) * 100)})" if close >= fp else f"{mo} 지금 가격이면 아래로({usd(fp)} 넘어야 유지)"
+            else:
+                tn = f"{mo} {usd(fp)} 넘으면 위로(+{(fp / close - 1) * 100:.1f}%)" if close < fp else f"{mo} 지금 가격이면 위로({usd(fp)} 넘음)"
+        else:
+            tn = ""
+        rows.append(("ok" if hold else "warn", "10개월선", f"{'위' if hold else '아래'} · {day(tr['monthEnd']).month}월 말 {pct(float(tr['gap']) * 100)}", tn))
         if isinstance(vix, (int, float)):
             vl = float(vr.get("vix") or 40)
-            VX = lambda v, x0=x0, vl=vl: x0 + (max(10.0, min(vl + 10, v)) - 10) / vl * CW
-            vk = 3 if vix >= vl else 2 if vix >= 30 else 1 if vix >= 20 else 0
-            g.append(text(x0, 194, f"VIX · {vl:g} 이상이면 하락 폭과 관계없이 {int(vr.get('level') or 3)}단계" if vr else "VIX", 12, MUTED))
-            vxm = VX(vix)
-            g.append(lab(vxm, 212, f"VIX {vix:.1f}" + ("" if vix >= vl else f" · {vl:g}까지 {vl - vix:.1f}"), x0, CW))
-            g.append(tri(vxm, 215))
-            g += track(x0, 224, 18, [10, 20, 30, vl, vl + 10], VX, [(MUTED, .06), (MUTED, .11), (MUTED, .17), (ACC, .24)], vk,
-                       ["안정", "보통", "불안", f"{int(vr.get('level') or 3)}단계" if vr else f"{vl:g} 이상"])
-            for k, v in enumerate([10, 20, 30, vl, vl + 10]):
-                g.append(text(VX(v) - (4 if k == 4 else 0), 258, f"{v:g}" + ("+" if k == 4 else ""), 12, MUTED,
-                              anchor="start" if k == 0 else "end" if k == 4 else "middle"))
-        # ③ 10개월선(지난 월말 기준) + 최근 24개 월말 작은 그림
-        g.append(f'<text x="{x0:.1f}" y="282" font-size="12"><tspan fill="{MUTED}">10개월선 · </tspan>'
-                 f'<tspan font-weight="700" fill="{tcol}">{"위" if hold else "아래"}</tspan>'
-                 f'<tspan fill="{MUTED}"> · {day(tr["monthEnd"]).month}월 말 {pct(float(tr["gap"]) * 100)}(지금 {pct(float(tr["nowGap"]) * 100)})</tspan></text>')
-        m = [r for r in (tr.get("months") or []) if r[1] is not None and r[2] is not None]
-        if len(m) >= 3:
-            T0, T1, R = 292, 334, 56
-            ys = [v for r in m for v in (r[1], r[2])]
-            lo, hi = min(ys) * 0.99, max(ys) * 1.01
-            MX = lambda i, x0=x0, k=len(m): x0 + 3 + i / (k - 1) * (CW - R - 3)   # 첫 점이 가장자리에 걸리지 않게
-            MY = lambda v, lo=lo, hi=hi: T0 + (1 - (v - lo) / (hi - lo)) * (T1 - T0)
-            pth = lambda j: "".join(("M" if i == 0 else "L") + f"{MX(i):.1f},{MY(r[j]):.1f}" for i, r in enumerate(m))
-            g.append(f'<path d="{pth(2)}" fill="none" stroke="{MUTED}" stroke-width="2" stroke-dasharray="4 3"/>')
-            g.append(f'<path d="{pth(1)}" fill="none" stroke="{INK2}" stroke-width="1.6"/>')
-            for i, r in enumerate(m):
-                c = UP if r[1] > r[2] else DN
-                last = i == len(m) - 1
-                g.append(f'<circle cx="{MX(i):.1f}" cy="{MY(r[1]):.1f}" r="{3.5 if last else 2.6}" fill="{"#fff" if last else c}" '
-                         f'stroke="{c if last else "#fff"}" stroke-width="{2 if last else 0.8}"/>')
-            g.append(text(MX(len(m) - 1) + 8, MY(m[-1][2]) + 4, "10개월", 12, MUTED))
-            g.append(text(x0, H - 2, f"{m[0][0][:4]}.{int(m[0][0][5:7])}", 12, MUTED))
-            g.append(text(x0 + CW - R, H - 2, "지금", 12, MUTED, anchor="end"))
-        alts.append(f'{it.get("name", it["sym"])} {verdict}(고점 대비 −{dd:.1f}%), 10개월선 {"위" if hold else "아래"}')
-    if len(items) > 1:
-        g.append(f'<line x1="{CW + GAP / 2:.1f}" x2="{CW + GAP / 2:.1f}" y1="4" y2="{H - 4}" stroke="{GRID}"/>')
+            rows.append(("ok" if vix >= vl else "off", "VIX", f"{vix:.1f} · {vl:g} {'이상' if vix >= vl else '미만'}",
+                         f"{int(vr.get('level') or 3)}단계 조건 켜짐" if vix >= vl else f"{vl:g} 이상이면 {int(vr.get('level') or 3)}단계(+{vl - vix:.1f})"))
+        yc = y0 + 166
+        for k, (st, name, val, nx) in enumerate(rows):
+            yy = yc + k * 24
+            g.append(f'<line x1="0" x2="{W}" y1="{yy - 16}" y2="{yy - 16}" stroke="{GRID}" stroke-dasharray="3 3"/>')
+            g.append(icon(8, yy - 4, st, 8))
+            g.append(text(22, yy, name, 13, INK, 700))
+            g.append(text(92, yy, val, 13, INK))
+            g.append(text(W - 4, yy, nx, 12.5, INK2, anchor="end"))
+        # ④ 분할 단계 가격 사다리
+        end = steps[2] + (steps[2] - steps[1])
+        X = lambda v, end=end: max(0.0, min(v, end)) / end * W
+        yl = y0 + 244
+        g.append(text(0, yl, f"분할 단계 가격 · 52주 고점 {usd(high)} 대비", 12, MUTED))
+        mx = X(dd)
+        a = "start" if mx < 40 else "end" if W - mx < 40 else "middle"
+        g.append(text(max(0, mx - 4) if a == "start" else min(W - 4, mx + 4) if a == "end" else mx, yl + 17, f"지금 −{dd:.1f}%", 12, INK, 700, a))
+        g.append(tri(mx, yl + 20))
+        bounds = [0] + steps + [end]
+        fills = [("#6e6c66", .10), (ACC, .08), (ACC, .15), (ACC, .24)]
+        for k in range(4):
+            x1, x2 = X(bounds[k]) + (1 if k else 0), X(bounds[k + 1]) - (1 if k < 3 else 0)
+            g.append(f'<rect x="{x1:.1f}" y="{yl + 29}" width="{max(0, x2 - x1):.1f}" height="22" fill="{fills[k][0]}" fill-opacity="{fills[k][1]}"/>')
+            if k == dlv:
+                g.append(f'<rect x="{x1 + 1:.1f}" y="{yl + 30}" width="{max(0, x2 - x1 - 2):.1f}" height="20" fill="none" stroke="{ACC}" stroke-width="2"/>')
+            g.append(text((x1 + x2) / 2, yl + 44, ZN[k], 12, INK if k == dlv else INK2, 800 if k == dlv else 400, "middle"))
+        g.append(text(0, yl + 64, "0", 12, MUTED))
+        for v in steps:
+            g.append(text(X(v), yl + 64, f"−{v:g}%  {usd(high * (1 - v / 100))}", 12, MUTED, anchor="middle"))
+        g.append(text(W - 4, yl + 64, f"−{end:g}%", 12, MUTED, anchor="end"))
+        if n + 1 < len(items):
+            g.append(f'<line x1="0" x2="{W}" y1="{y0 + BH + GAP / 2:.1f}" y2="{y0 + BH + GAP / 2:.1f}" stroke="{INK2}" stroke-width="1"/>')
+        alts.append(f'{it.get("name", it["sym"])}: {VT[vs]}, 내 규칙 {rule}, 10개월선 {"위" if hold else "아래"}'
+                    + (f", 과거 같은 자리 1년 뒤 오른 비율 {hit(cell['hit'])}(아무 날 {hit(base['hit'])})" if cell and base else ""))
+    # 읽는 법과 매매 권유 아님(그림만 따로 보더라도 알 수 있게)
+    yf = H - 26
+    g.append(icon(7, yf - 4, "ok", 7) + text(18, yf, "켜짐", 12, MUTED) + icon(58, yf - 4, "warn", 7) + text(69, yf, "주의", 12, MUTED)
+             + icon(109, yf - 4, "off", 7) + text(120, yf, "없음", 12, MUTED)
+             + text(158, yf, "판정: 내 규칙 신호 + 과거 같은 자리 성적(아무 날과 3%p 넘게 차이)", 12, MUTED))
+    g.append(text(0, H - 6, "내 분할 매수 규칙과 과거 기록을 그대로 적용한 표시이며 매매를 권하는 것이 아닙니다.", 12, MUTED))
     return {"file": "stock-idxgauge.png", "w": W, "h": H, "svg": "".join(g), "marker": "<!--MAIL_CHART_IDX-->", "width": W,
-            "title": "QQQ·SPY 신호 계기판", "sub": f"{md(items[0]['date'])} 종가 · 분할 단계, VIX, 10개월선",
+            "title": "QQQ·SPY 신호 계기판", "sub": f"{md(items[0]['date'])} 종가 · 판정, 과거 같은 자리, 체크리스트",
             "alt": "; ".join(alts) + (f"; VIX {vix:.1f}" if isinstance(vix, (int, float)) else "")}
 
 

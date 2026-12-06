@@ -841,14 +841,43 @@
   .ix-t td b.on { color: var(--accent); }
   .ix-t td.ix-ok b { color: var(--accent); }
   /* QQQ·SPY 계기판(2026-12-05): 결론 줄, 분할 단계 사다리, VIX 눈금, 10개월선 작은 그림, 단계 × 10개월선 표 */
-  .ix-verdict { display: flex; flex-wrap: wrap; gap: 4px 8px; align-items: center; }
-  .ix-stage { font-size: 19px; font-weight: 800; color: var(--accent); line-height: 1.3; }
-  .ix-stage.s0 { color: var(--ink-secondary); }
-  .ix-chip { font-size: 12.5px; font-weight: 700; border-radius: 6px; padding: 1px 8px; white-space: nowrap; }
-  .ix-chip.up { color: var(--rise); background: var(--rise-wash); }
-  .ix-chip.down { color: var(--fall); background: var(--fall-wash); }
-  .ix-next { font-size: 13.5px; line-height: 1.55; color: var(--ink-secondary); }
-  .ix-next b { color: var(--ink-primary); white-space: nowrap; }
+  /* 판정 띠·막대 비교·체크리스트(2026-12-06). 상태색은 청록(켜짐)·주황(주의)·회색(없음), 모양(✓ ! –)도 함께 바꾼다. */
+  .ix-ic { width: 18px; height: 18px; flex: none; display: inline-block; }
+  .ix-ic circle { fill: color-mix(in srgb, var(--ink-muted) 60%, transparent); }
+  .ix-ic path { fill: none; stroke: var(--surface); stroke-width: 2.2; stroke-linecap: round; stroke-linejoin: round; }
+  .ix-ic.ok circle { fill: var(--accent); }
+  .ix-ic.warn circle { fill: var(--warn); }
+  .ix-vd { display: flex; gap: 10px; align-items: flex-start; border-radius: 8px; padding: 9px 12px; border-left: 4px solid var(--ink-muted); background: var(--surface-raised); }
+  .ix-vd .ix-ic { width: 22px; height: 22px; margin-top: 1px; }
+  .ix-vd b { display: block; font-size: 16px; line-height: 1.35; color: var(--ink-primary); }
+  .ix-vd span { display: block; font-size: 13px; line-height: 1.5; color: var(--ink-secondary); margin-top: 1px; }
+  .ix-vd.good, .ix-vd.mid { border-left-color: var(--accent); background: var(--accent-wash); }
+  .ix-vd.good b, .ix-vd.mid b { color: var(--accent); }
+  .ix-vd.warn { border-left-color: var(--warn); background: var(--warn-wash); }
+  .ix-vd.warn b { color: var(--warn); }
+  .ix-cmp { display: flex; flex-direction: column; gap: 5px; }
+  .ix-cmp-h { font-size: 12.5px; line-height: 1.5; color: var(--ink-secondary); }
+  .ix-cmp-h small { color: var(--ink-muted); font-size: 12px; margin-left: 6px; white-space: nowrap; }
+  .ix-cmp-r { display: grid; grid-template-columns: 46px minmax(0, 1fr) 42px; gap: 8px; align-items: center; font-size: 12.5px; }
+  .ix-cmp-r span { color: var(--ink-secondary); white-space: nowrap; }
+  .ix-cmp-r i { position: relative; height: 12px; border-radius: 3px; background: var(--surface-raised); box-shadow: inset 0 0 0 1px var(--gridline); }
+  .ix-cmp-r b { position: absolute; left: 0; top: 0; bottom: 0; border-radius: 3px; background: var(--ink-muted); }
+  .ix-cmp-r b.good, .ix-cmp-r b.mid { background: var(--accent); }
+  .ix-cmp-r b.warn { background: var(--warn); }
+  .ix-cmp-r b.base { background: color-mix(in srgb, var(--ink-muted) 55%, transparent); }
+  .ix-cmp-r u { position: absolute; top: -4px; bottom: -4px; width: 0; border-left: 2px dashed var(--ink-primary); }
+  .ix-cmp-r em { font-style: normal; font-weight: 800; font-size: 14px; color: var(--ink-primary); text-align: right; font-variant-numeric: tabular-nums; }
+  .ix-chk { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; }
+  .ix-chk li { display: grid; grid-template-columns: 18px 64px minmax(0, 1fr) auto; gap: 2px 8px; align-items: center; padding: 6px 0; border-top: 1px dashed var(--gridline); font-size: 13px; line-height: 1.45; }
+  .ix-chk li > b { color: var(--ink-primary); font-weight: 700; white-space: nowrap; }
+  .ix-chk li > span { color: var(--ink-primary); font-variant-numeric: tabular-nums; }
+  .ix-chk li > em { font-style: normal; color: var(--ink-secondary); font-size: 12.5px; text-align: right; font-variant-numeric: tabular-nums; }
+  .ix-chk li > em b { color: var(--ink-primary); }
+  .ix-fig > summary { cursor: pointer; font-size: 12.5px; font-weight: 650; color: var(--ink-secondary); }
+  .ix-fig[open] > summary { margin-bottom: 2px; }
+  .ix-fig { border-top: 1px dashed var(--gridline); padding-top: 6px; }
+  .ix-legend { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 12px; font-size: 12px; color: var(--ink-muted); margin-top: 8px; line-height: 1.5; }
+  .ix-legend .ix-ic { width: 14px; height: 14px; vertical-align: -2px; margin-right: 4px; }
   .ix-kk { font-size: 12.5px; color: var(--ink-muted); display: flex; justify-content: space-between; gap: 2px 10px; flex-wrap: wrap; margin-top: 4px; }
   .ix-kk b { color: var(--ink-secondary); font-weight: 700; margin-right: 4px; }
   .ix-bar { position: relative; padding-top: 22px; }
@@ -893,7 +922,7 @@
   .ix-mx td.now { box-shadow: inset 0 0 0 3px var(--ink-primary); }
   .ix-now { display: inline-block; font-size: 11.5px; font-weight: 800; color: var(--surface); background: var(--ink-primary); border-radius: 4px; padding: 0 6px; margin-left: 6px; vertical-align: 2px; }
   .ix-more .ix-grid { margin: 8px 0 10px; }
-  @media (max-width: 600px) { .ix-stage { font-size: 17px; } .ix-mx th, .ix-mx td { padding: 7px 6px; } .ix-mx td small .nw { display: block; } .ix-mx td small .sep { display: none; } .ix-mx td b { font-size: 15px; } }
+  @media (max-width: 600px) { .ix-vd b { font-size: 15px; } .ix-chk li { grid-template-columns: 18px 60px minmax(0, 1fr); } .ix-chk li > em { grid-column: 3 / -1; text-align: left; } .ix-mx th, .ix-mx td { padding: 7px 6px; } .ix-mx td small .nw { display: block; } .ix-mx td small .sep { display: none; } .ix-mx td b { font-size: 15px; } }
   @media (max-width: 640px) { .his-e th:nth-child(4), .his-e td:nth-child(4) { display: none; } }
   .sch-why { display: block; font-size: 12.5px; line-height: 1.5; color: var(--ink-secondary); margin-top: 2px; }
 
@@ -5640,55 +5669,99 @@
       zones.map(z => '<div class="ix-zone' + (z.on ? ' on' : '') + '" style="background:' + z.bg + '">' + esc(z.t) + '</div>').join("") +
       '</div></div><div class="ix-ticks' + (two ? '' : ' one') + '" aria-hidden="true">' + ticks + '</div></div>';
 
+    // 판정(2026-12-06, 사용자: "가시성 개선할 수 있는 것도 최대한 해줘 내가 원하는건 이미지를 보고 내가 매수할지 안할지 가이드를 얻는것임").
+    // 내 규칙(분할 단계)이 켜졌는지와, 과거 같은 자리(단계 × 10개월선)의 1년 뒤 오른 비율이 아무 날보다 3%p 넘게 높은지·낮은지로 넷 중 하나.
+    // 비교는 그 종목이 따라가는 지수(QQQ 나스닥100, SPY S&P 500)의 기록. 단계 전이면 '1단계에 들어가면 놓일 자리'를 미리 보여 준다.
+    // 메일 그림(mail_charts.py stock_idxgauge)과 메일 글(stock-mail.ps1 $ixVerdict)이 같은 기준, 같은 말을 쓴다.
+    const VD = {
+      good: { t: "매수 신호 켜짐 · 과거 성적 평소보다 높음", ic: "ok" },
+      mid: { t: "매수 신호 켜짐 · 과거 성적 평소와 비슷", ic: "ok" },
+      warn: { t: "매수 신호 켜짐 · 과거 성적 평소보다 낮음", ic: "warn" },
+      off: { t: "추가 매수 신호 없음", ic: "off" },
+    };
+    const verdictOf = (it, S) => {
+      const tr = it.trend, nm = CB[it.index] ? it.index : CBN[0], cb = nm ? CB[nm] : null;
+      const key = tr ? comboKey(Math.max(1, S.lv), tr.hold) : null;
+      const cell = cb && key ? cb.cells[key] : null, base = cb ? cb.base : null;
+      const w = cell && base ? relW(cell.hit, base.hit) : null;
+      const st = !S.lv ? "off" : w === "높았" ? "good" : w === "낮았" ? "warn" : "mid";
+      return { st, nm, cb, key, cell, base };
+    };
+    // 상태 아이콘(색만으로 구분하지 않게 모양도 다르게): ✓ 켜짐, ! 주의, – 없음
+    const icon = k => '<svg class="ix-ic ' + k + '" viewBox="0 0 18 18" aria-hidden="true"><circle cx="9" cy="9" r="9"/>' +
+      (k === "ok" ? '<path d="M5 9.3l2.6 2.6L13 6.5"/>' : k === "warn" ? '<path d="M9 4.6v5.6M9 12.6v.4"/>' : '<path d="M5.5 9h7"/>') + '</svg>';
+
     const card = it => {
       const S = stageOf(it), tr = it.trend, lv = S.lv, st = S.steps;
       const end = st[2] + (st[2] - st[1]);
       const P = x => Math.max(0, Math.min(100, x / end * 100));
       const th = st.map(x => S.high * (1 - x / 100));
+      const V = verdictOf(it, S);
       let c = '<div class="ix-card" data-sym="' + esc(it.sym) + '"><div class="ix-head"><span class="ix-name">' + esc(it.name) + '<small>' + esc(it.index) + ' 따라감</small></span>' +
         '<span class="ix-date">' + md(it.date) + ' 종가 ' + usd(it.close) + '</span></div>';
-      // 결론: 지금 단계와 10개월선
-      c += '<div class="ix-verdict"><span class="ix-stage s' + lv + '">' + (lv ? ZN[lv] + ' 구간' : '단계 전(관망)') + '</span>' +
-        (tr ? '<span class="ix-chip ' + (tr.hold ? 'up' : 'down') + '">10개월선 ' + (tr.hold ? '위' : '아래') + '</span>' : '') + '</div>';
-      let nx;
-      if (lv >= 3) nx = '적극 매수 구간입니다' + (S.byVix && S.vr ? '(VIX ' + S.vr.vix + ' 이상)' : '') + '. 더 아래 단계는 없습니다.';
-      else {
-        const p = th[lv];
-        nx = ZN[lv + 1] + '(' + (lv + 1) + '단계)는 <b>' + usd(p) + '</b>부터입니다. 지금보다 ' + Math.max(0, (1 - p / S.px) * 100).toFixed(1) + '% 아래입니다.';
+      // ① 판정 띠
+      c += '<div class="ix-vd ' + V.st + '" role="status">' + icon(VD[V.st].ic) + '<div><b>' + VD[V.st].t + '</b><span>내 규칙: ' +
+        (lv ? ZN[lv] + ' 구간(' + lv + '단계' + (S.byVix && S.vr ? ', VIX ' + S.vr.vix + ' 이상' : '') + ')' : '단계 전(관망) · 적립은 그대로') +
+        (tr ? ' · 10개월선 ' + (tr.hold ? '위' : '아래') : '') + '</span></div></div>';
+      // ② 과거 같은 자리 vs 아무 날(막대)
+      if (V.cell && V.base) {
+        const tag = (lv >= 3 ? '3단계' : '1·2단계') + ' + 10개월선 ' + (tr.hold ? '위' : '아래');
+        const bar = (lab, v, cls, extra) => '<div class="ix-cmp-r"><span>' + lab + '</span><i>' + '<b class="' + cls + '" style="width:' + (v * 100).toFixed(1) + '%"></b>' +
+          (extra || '') + '</i><em>' + pc(v) + '</em></div>';
+        c += '<div class="ix-cmp"><div class="ix-cmp-h">' + (lv ? '과거 같은 자리(' + tag + ')' : '1단계가 켜지면(' + tag + ')') + ' 1년 뒤 오른 비율' +
+          '<small>' + esc(V.nm) + ' ' + V.cb.from + '년~, ' + V.cell.n + '번</small></div>' +
+          bar(lv ? '이 자리' : '그 자리', V.cell.hit, V.st, '<u style="left:' + (V.base.hit * 100).toFixed(1) + '%" title="아무 날 ' + pc(V.base.hit) + '"></u>') +
+          bar('아무 날', V.base.hit, 'base') + '</div>';
       }
-      c += '<div class="ix-next">' + nx + '</div>';
-      const ck = tr ? comboKey(lv, tr.hold) : null, jt = ck ? judge(ck) : "";
-      if (jt) c += '<div class="ix-next">과거 이 조합(' + (lv >= 3 ? '3단계' : '1·2단계') + ' + 10개월선 ' + (tr.hold ? '위' : '아래') + ')에서 1년 뒤 오른 비율은 ' + jt + '습니다.</div>';
-      // ① 분할 단계 사다리
+      // ③ 체크리스트: 지금 상태와 다음에 볼 가격
+      const row = (k, name, val, next) => '<li>' + icon(k) + '<b>' + name + '</b><span>' + val + '</span><em>' + next + '</em></li>';
+      let rows = row(lv ? "ok" : "off", "분할 단계", (lv ? lv + '단계' : '단계 전') + ' · 고점 대비 −' + S.dd.toFixed(1) + '%',
+        lv >= 3 ? '마지막 단계' : '다음 ' + (lv + 1) + '단계 <b>' + usd(th[lv]) + '</b>(−' + Math.max(0, (1 - th[lv] / S.px) * 100).toFixed(1) + '%)');
+      if (tr) {
+        const mo = tr.flipMonth ? +tr.flipMonth.slice(5, 7) + '월 말' : '이번 달 말', fp = tr.flipPx, cur = it.close;
+        let nx = '';
+        if (fp) {
+          const g = (fp / cur - 1) * 100;
+          nx = tr.hold ? (cur >= fp ? mo + ' <b>' + usd(fp) + '</b> 아래면 아래로(' + one(fp / cur - 1) + ')' : mo + ' 지금 가격이면 아래로(<b>' + usd(fp) + '</b> 넘어야 유지)')
+            : (cur < fp ? mo + ' <b>' + usd(fp) + '</b> 넘으면 위로(+' + g.toFixed(1) + '%)' : mo + ' 지금 가격이면 위로(<b>' + usd(fp) + '</b> 넘음)');
+        }
+        rows += row(tr.hold ? "ok" : "warn", "10개월선", (tr.hold ? '위' : '아래') + ' · ' + (+tr.monthEnd.slice(5, 7)) + '월 말 ' + one(tr.gap), nx);
+      }
+      if (typeof S.vix === "number") {
+        const vl = S.vr ? +S.vr.vix : 40;
+        rows += row(S.vix >= vl ? "ok" : "off", "VIX", S.vix.toFixed(1) + (S.vix >= vl ? ' · ' + vl + ' 이상' : ' · ' + vl + ' 미만'),
+          S.vix >= vl ? (S.vr ? S.vr.level + '단계 조건 켜짐' : '') : vl + ' 이상이면 ' + (S.vr ? S.vr.level : 3) + '단계(+' + (vl - S.vix).toFixed(1) + ')');
+      }
+      c += '<ul class="ix-chk">' + rows + '</ul>';
+      // ④ 분할 단계 가격 사다리
       const zb = [0, st[0], st[1], st[2], end];
-      // 고점 가격은 제목 줄에(휴대폰에서 맨 왼쪽 눈금 글자와 붙지 않게, 메일 그림과 같은 배치)
-      c += '<div class="ix-kk"><span><b>분할 단계</b> 52주 고점 ' + usd(S.high) + ' 대비 하락</span></div>';
+      c += '<div class="ix-kk"><span><b>분할 단계 가격</b> 52주 고점 ' + usd(S.high) + ' 대비</span></div>';
       c += meter('분할 단계: 52주 고점 대비 −' + S.dd.toFixed(1) + '%, ' + (S.ddLv ? ZN[S.ddLv] + ' 구간' : '관망'),
         ZN.map((t, k) => ({ t, w: zb[k + 1] - zb[k], on: k === S.ddLv, bg: k ? ACC([8, 15, 24][k - 1]) : NEU(8) })),
         mark(P(S.dd), '지금 −' + S.dd.toFixed(1) + '%'),
         tick(0, '0') + st.map((x, k) => tick(P(x), '−' + x + '%<br>' + usd(th[k]))).join("") + tick(100, '−' + end + '%', 'end'), true);
-      // ② VIX 눈금(10 ~ 기준+10)
+      // ⑤ 접힌 칸: VIX 눈금과 10개월선 그림
+      let fig = '';
       if (typeof S.vix === "number") {
         const vl = S.vr ? +S.vr.vix : 40, v = S.vix, vb = [10, 20, 30, vl, vl + 10];
         const VP = x => (Math.max(10, Math.min(vl + 10, x)) - 10) / vl * 100;
         const vk = v >= vl ? 3 : v >= 30 ? 2 : v >= 20 ? 1 : 0;
         const VZ = ["안정", "보통", "불안", S.vr ? S.vr.level + "단계" : vl + " 이상"];
-        c += '<div class="ix-kk"><span><b>VIX</b> ' + (S.vr ? vl + ' 이상이면 하락 폭과 관계없이 ' + S.vr.level + '단계' : '미국 증시 불안 정도') + '</span>' +
-          '<span>' + (v >= vl ? vl + ' 이상' : vl + '까지 ' + (vl - v).toFixed(1)) + '</span></div>';
-        c += meter('VIX ' + v.toFixed(1) + ', ' + VZ[vk],
+        fig += '<div class="ix-kk"><span><b>VIX</b> ' + (S.vr ? vl + ' 이상이면 하락 폭과 관계없이 ' + S.vr.level + '단계' : '미국 증시 불안 정도') + '</span></div>';
+        fig += meter('VIX ' + v.toFixed(1) + ', ' + VZ[vk],
           VZ.map((t, k) => ({ t, w: vb[k + 1] - vb[k], on: k === vk, bg: k === 3 ? ACC(24) : NEU([6, 11, 17][k]) })),
           mark(VP(v), 'VIX ' + v.toFixed(1)),
           vb.map((x, k) => tick(VP(x), x + (k === 4 ? '+' : ''), k === 4 ? 'end' : '')).join(""), false);
-        if (vl === 40 && D.vix && D.vix.last40) c += '<div class="ix-note">마지막으로 VIX가 40 이상이던 날은 ' + md(D.vix.last40) + '입니다.</div>';
+        if (vl === 40 && D.vix && D.vix.last40) fig += '<div class="ix-note">마지막으로 VIX가 40 이상이던 날은 ' + md(D.vix.last40) + '입니다.</div>';
       }
-      // ③ 10개월선
       if (tr) {
-        c += '<div class="ix-kk"><span><b>10개월선</b> 보유 기준</span><span>' + md(tr.monthEnd) + ' 월말 ' + one(tr.gap) + '</span></div>';
-        if (tr.months && tr.months.length > 3) c += '<div class="ix-tenfig"><svg class="ix-ten" data-sym="' + esc(it.sym) + '" role="img" aria-label="' + esc(it.name) + ' 최근 2년 월말 종가와 10개월 평균"></svg></div>';
-        c += '<div class="ix-note">' + (+tr.monthEnd.slice(5, 7)) + '월 말 종가(배당 포함)가 10개월 평균보다 ' + neg(Math.abs(tr.gap)) + (tr.gap < 0 ? ' 아래' : ' 위') + '입니다' +
+        fig += '<div class="ix-kk"><span><b>10개월선</b> 최근 2년 월말 종가와 10개월 평균</span></div>';
+        if (tr.months && tr.months.length > 3) fig += '<div class="ix-tenfig"><svg class="ix-ten" data-sym="' + esc(it.sym) + '" role="img" aria-label="' + esc(it.name) + ' 최근 2년 월말 종가와 10개월 평균"></svg></div>';
+        fig += '<div class="ix-note">' + (+tr.monthEnd.slice(5, 7)) + '월 말 종가(배당 포함)가 10개월 평균보다 ' + neg(Math.abs(tr.gap)) + (tr.gap < 0 ? ' 아래' : ' 위') + '입니다' +
           (tr.changed ? '(이번 월말에 ' + (tr.hold ? '아래에서 위로' : '위에서 아래로') + ' 바뀜)' : '(' + md(tr.since) + ' 월말부터 ' + (tr.hold ? '위' : '아래') + ')') +
           '. 지금 값으로는 ' + neg(Math.abs(tr.nowGap)) + (tr.nowGap < 0 ? ' 아래' : ' 위') + '입니다. 점선은 10개월 평균, 빨간 점은 평균 위, 파란 점은 아래인 달, 빈 점은 지금 값입니다.</div>';
       }
+      if (fig) c += '<details class="ix-fig"><summary>VIX 눈금과 10개월선 그림</summary>' + fig + '</details>';
       return c + '</div>';
     };
 
@@ -5715,6 +5788,9 @@
     let h = '<h3>QQQ·SPY 매수 지표</h3><div class="vis-sub">분할 매수 단계, VIX, 10개월선을 한 카드에 모았습니다. 단계와 VIX 기준은 종목 카드와 같고, VIX 40 이상과 10개월선은 S&amp;P 500(1950년~)과 나스닥100(1985년~)으로 검증을 통과한 지표입니다. 과거 흐름이며 앞으로도 같다는 뜻은 아닙니다. 매매를 권하는 것이 아닙니다.</div>';
     if (items.length) {
       h += '<div class="ix-grid">' + items.map(card).join("") + '</div>';
+      h += '<div class="ix-legend"><span>' + icon("ok") + '켜짐</span><span>' + icon("warn") + '주의</span><span>' + icon("off") + '없음</span>' +
+        '<span>판정은 내 분할 매수 규칙(52주 고점 대비 −10·−20·−30%, 미국 지수는 VIX 40 이상이면 3단계)이 켜졌는지와, 과거 같은 자리의 1년 뒤 오른 비율이 ' +
+        '아무 날보다 3%p 넘게 높은지·낮은지로 정합니다. 내 규칙과 과거 기록을 그대로 적용한 표시이며 매매를 권하는 것이 아닙니다.</span></div>';
       // 단계와 10개월선을 함께 보면(검증 표). 지금 자리에 굵은 테두리.
       if (CBN.length) {
         const nowAt = {};
@@ -5814,6 +5890,7 @@
       svg.innerHTML = g;
     });
     drawTen();
+    host.addEventListener("toggle", e => { if (e.target.classList && e.target.classList.contains("ix-fig") && e.target.open) drawTen(); }, true);
     let lastW = window.innerWidth, rt;
     window.addEventListener("resize", () => { clearTimeout(rt); rt = setTimeout(() => { if (window.innerWidth !== lastW) { lastW = window.innerWidth; drawTen(); } }, 150); });
     host.addEventListener("click", e => { const r = e.target.closest(".ix-name"); if (!r) return; const c = r.closest("[data-sym]"); const i = c ? idxOfSymbol(c.dataset.sym) : -1; if (i >= 0) goCard(i); });
