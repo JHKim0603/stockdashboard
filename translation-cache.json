@@ -5300,7 +5300,7 @@
     "ko": "Microsoft(토큰화된 주식 증권화) 가격: MSFT/USD 실시간 가격 차트, 시가총액 및 오늘의 뉴스"
   },
   "Microsoft (Securitize Tokenized Stock): Funding, Investors, Team and Key Events": {
-    "seen": "2026-12-05",
+    "seen": "2026-12-06",
     "ko": "Microsoft(토큰화된 주식 증권화): 자금 조달, 투자자, 팀 및 주요 이벤트"
   },
   "Microsoft After The Selloff: A 24x P/E With A $47 Billion Customer (NASDAQ:MSFT)": {
@@ -6217,8 +6217,8 @@
   },
   "Musk Will Give Every U.S. Child a SpaceX Share “Every Year.” That’s About $9 Billion a Year at Today’s Price": {
     "seen": "2026-11-28",
-    "ko": "머스크는 모든 미국 어린이에게 “매년” SpaceX 주식을 제공할 것입니다. 현재 가격으로 환산하면 연간 약 90억 달러에 달합니다.",
-    "fix": 1
+    "fix": 1,
+    "ko": "머스크는 모든 미국 어린이에게 “매년” SpaceX 주식을 제공할 것입니다. 현재 가격으로 환산하면 연간 약 90억 달러에 달합니다."
   },
   "Nasdaq 100 and S&P500: E-mini Futures Slip as Traders Await ADP Jobs Report": {
     "seen": "2026-12-02",
