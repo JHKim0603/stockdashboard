@@ -20,8 +20,10 @@
   - `scripts/index_signals_live.py`: QQQ·SPY 매수 지표의 지금 값(검증 함수를 그대로 씀) → `index-signals.json`(저장소에 올리지 않음).
     화면 'QQQ·SPY 매수 지표'는 계기판입니다(2026-12-05): 카드마다 분할 단계 사다리(단계는 `stocks` 의 `dip`, 종목 카드와 같은 값), VIX 눈금,
     10개월선 작은 그림(`trend.months`), 그 아래 단계 × 10개월선 표(`index-signal-stats.json` 의 `combo`). 메일은 같은 계기판을 그림으로
-    (`mail_charts.py` 의 `stock_idxgauge`, `<!--MAIL_CHART_IDX-->`) 넣고 같은 문장을 글로 둡니다. '과거 이 조합' 문장의 높다·낮다 기준(3%p)은
-    화면 `judge` 와 메일 `$ixJudge` 가 같아야 합니다.
+    (`mail_charts.py` 의 `stock_idxgauge`, `<!--MAIL_CHART_IDX-->`) 넣고 같은 문장을 글로 둡니다.
+    2026-12-06 부터 카드와 메일 그림은 판정 중심입니다(판정 띠 → 과거 같은 자리 vs 아무 날 막대 → 체크리스트 → 가격 사다리). 판정 기준(내 규칙이
+    켜졌는지 + 그 종목이 따라가는 지수의 같은 자리 성적이 아무 날보다 3%p 넘게 높은지·낮은지)과 문구는 화면 `verdictOf`·`VD`, 메일 그림
+    `stock_idxgauge`, 메일 글 `$ixVdTitle` 세 곳이 같아야 합니다. 표 아래 설명의 `judge` 도 같은 3%p 기준입니다.
   - `backtest/index_rules.py`(결과 `INDEX-RULES.md`): 지수 분할 단계 기준 비교(2026-12-05). 하락 기준(−10·−20·−30%)은 그대로 두고 미국 지수(QQQ, SPY,
     나스닥, S&P 500)만 VIX 40 이상이면 3단계입니다(`buy-rules.json` 의 `dip.vixRule`). 대시보드 `Get-DipSignal` 과 `backtest/backtest.py` 가 같은 규칙을
     씁니다(VIX 는 그날이나 그 앞 가장 가까운 날 종가). 결과를 본 뒤 고른 규칙이라 기준값을 성적에 맞춰 더 고치지 않습니다.

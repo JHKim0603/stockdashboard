@@ -5785,7 +5785,7 @@
       return c + '</div>';
     };
 
-    let h = '<h3>QQQ·SPY 매수 지표</h3><div class="vis-sub">분할 매수 단계, VIX, 10개월선을 한 카드에 모았습니다. 단계와 VIX 기준은 종목 카드와 같고, VIX 40 이상과 10개월선은 S&amp;P 500(1950년~)과 나스닥100(1985년~)으로 검증을 통과한 지표입니다. 과거 흐름이며 앞으로도 같다는 뜻은 아닙니다. 매매를 권하는 것이 아닙니다.</div>';
+    let h = '<h3>QQQ·SPY 매수 지표</h3><div class="vis-sub">카드 맨 위 띠가 판정입니다(내 분할 매수 규칙 + 과거 같은 자리 성적). 그 아래는 근거와 다음에 볼 가격입니다. 단계와 VIX 기준은 종목 카드와 같고, VIX 40 이상과 10개월선은 S&amp;P 500(1950년~)과 나스닥100(1985년~)으로 검증을 통과한 지표입니다. 과거 흐름이며 앞으로도 같다는 뜻은 아닙니다. 매매를 권하는 것이 아닙니다.</div>';
     if (items.length) {
       h += '<div class="ix-grid">' + items.map(card).join("") + '</div>';
       h += '<div class="ix-legend"><span>' + icon("ok") + '켜짐</span><span>' + icon("warn") + '주의</span><span>' + icon("off") + '없음</span>' +
