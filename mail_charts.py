@@ -2,14 +2,14 @@
 
 업무 대시보드와 주식 대시보드가 같은 파일을 쓴다(두 저장소에 같은 내용으로 둔다).
   python3 mail_charts.py work    # 업무 참고지표 메일: 핵심 지표 6개월 흐름, 내륙운송료
-  python3 mail_charts.py stock   # 주식 메일: 매수 단계 지도, 공포·탐욕지수 1년, 3개월 수익률 순위
+  python3 mail_charts.py stock   # 주식 메일: 매수 단계 지도, 공포·탐욕지수 1년, 3개월 수익률 순위, QQQ·SPY 신호 계기판
 
 메일 프로그램은 화면의 그래프(SVG, 자바스크립트)를 보여 주지 않는다. 그래서 대시보드와 같은 자료(생성된
 dashboard.html 안의 JSON)로 SVG 를 그리고 크롬으로 2배 해상도 PNG 를 찍는다. 메일 발송 도구
 (dawidd6/action-send-mail)는 첨부 파일마다 파일 이름을 cid 로 붙이므로 본문에서 <img src="cid:파일이름"> 으로 부른다.
 그림을 하나도 만들지 못하면 자리표시를 그대로 두어(보이지 않는 주석) 메일은 지금처럼 글로만 나간다.
 그림에 "marker" 를 적으면 공통 자리(<!--MAIL_CHARTS-->)가 아니라 그 자리표시에 따로 들어간다(주식의 수익률 순위는
-'기간별 등락' 상자 안). 따로 들어가는 그림은 FALLBACK 부분을 지우지 않는다.
+'기간별 등락' 상자 안, QQQ·SPY 신호 계기판은 'QQQ·SPY 매수 지표' 상자 안). 따로 들어가는 그림은 FALLBACK 부분을 지우지 않는다.
 표준 라이브러리만 쓴다(실행 환경에 따로 설치할 것 없음, 한글 글꼴만 필요).
 """
 import datetime as dt
@@ -34,11 +34,12 @@ FONT = "'Malgun Gothic','NanumGothic','Noto Sans KR',sans-serif"
 
 
 def grab(src, name):
-    m = re.search(r"^\s*const " + name + r" = (.*?);\n", src, re.S | re.M)
+    # 값 뒤에 주석이 붙은 줄(const IDXSIG = {...};  // ...)도 읽도록 JSON 이 끝나는 곳까지만 읽는다(2026-12-05).
+    m = re.search(r"^\s*const " + name + r" = ", src, re.M)
     if not m:
         return None
     try:
-        return json.loads(m.group(1))
+        return json.JSONDecoder().raw_decode(src, m.end())[0]
     except ValueError:
         return None
 
@@ -335,6 +336,129 @@ def stock_returns(page):
             "alt": "3개월 수익률 순위: " + ", ".join(f"{x.get('name', '')} {pct_list(x['perf']['m3'])}" for x in rows)}
 
 
+# ------------------------------------------------------------------ 주식: QQQ·SPY 신호 계기판(2026-12-05)
+def stock_idxgauge(page):
+    # 화면 'QQQ·SPY 매수 지표' 카드와 같은 값이다(사용자: "어떻게 그 매수하라는 신호를 잘 시각화해서 보여줄지 검토해줘" →
+    # "1,2번 적용해줘"). 종목마다 ① 분할 단계 사다리(52주 고점 대비, 가격 눈금) ② VIX 눈금(40 이상이면 3단계)
+    # ③ 10개월선 작은 그림을 두 종목 나란히 그린다. 단계는 대시보드 stocks 의 dip(종목 카드와 같은 값), 10개월선과 VIX 는 IDXSIG.
+    D = (grab(page, "IDXSIG") or {}).get("d") or {}
+    items = [it for it in (D.get("items") or []) if it.get("trend")][:2]
+    if not items:
+        return None
+    stk = {x.get("symbol"): x for x in (grab(page, "stocks") or [])}
+    vix = (D.get("vix") or {}).get("v")
+    ACC, UP, DN = "#0f766e", "#c62828", "#1f5fcc"
+    ZN = ["관망", "1차 매수", "추가 매수", "적극 매수"]
+    WD = "월화수목금토일"
+    W, GAP, H = 532, 20, 352   # 'QQQ·SPY 매수 지표' 상자(왼쪽 굵은 선 4px) 안 폭
+    CW = (W - GAP * (len(items) - 1)) / len(items)
+    usd = lambda v: f"${v:,.2f}"
+    md = lambda s: f"{day(s).month}/{day(s).day}({WD[day(s).weekday()]})"
+    g, alts = [], []
+
+    def tri(x, y):   # 지금 위치 삼각형(아래를 가리킴)
+        return f'<path d="M{x - 6:.1f},{y:.1f}L{x + 6:.1f},{y:.1f}L{x:.1f},{y + 7:.1f}Z" fill="{INK}"/>'
+
+    def lab(x, y, s, x0, cw):   # 삼각형 위 글자: 가장자리에서는 안쪽으로 붙인다
+        a = "start" if x - x0 < 40 else "end" if x0 + cw - x < 40 else "middle"
+        return text(max(x0, x - 4) if a == "start" else min(x0 + cw - 4, x + 4) if a == "end" else x, y, s, 12, INK, 700, a)
+
+    def track(x0, y, h, bounds, X, fills, on, names):
+        out = []
+        for k in range(len(bounds) - 1):
+            a, b = X(bounds[k]) + (1 if k else 0), X(bounds[k + 1]) - (1 if k < len(bounds) - 2 else 0)
+            col, op = fills[k]
+            out.append(f'<rect x="{a:.1f}" y="{y}" width="{max(0, b - a):.1f}" height="{h}" fill="{col}" fill-opacity="{op}"/>')
+            if k == on:
+                out.append(f'<rect x="{a + 1:.1f}" y="{y + 1}" width="{max(0, b - a - 2):.1f}" height="{h - 2}" fill="none" stroke="{ACC}" stroke-width="2"/>')
+            out.append(text((a + b) / 2, y + h / 2 + 4, names[k], 12, INK if k == on else INK2, 800 if k == on else 400, "middle"))
+        return out
+
+    for n, it in enumerate(items):
+        x0 = n * (CW + GAP)
+        s = stk.get(it["sym"]) or {}
+        dip = s.get("dip") or {}
+        steps = [float(v) for v in (dip.get("steps") or [10, 20, 30])][:3]
+        ser = s.get("series") or []
+        px = float(ser[-1]) if ser else float(it["close"])
+        high = float(s.get("rangeHigh") or float(it["close"]) / (1 - float(it["dd"])))
+        dd = float(dip["dd"]) if isinstance(dip.get("dd"), (int, float)) else max(0.0, float(it["dd"]) * 100)
+        dlv = sum(1 for v in steps if dd >= v)
+        lv = min(3, int(dip.get("level") or 0)) if dip else dlv
+        vr = dip.get("vixRule") or {}
+        tr = it["trend"]
+        hold = bool(tr.get("hold"))
+        tcol = UP if hold else DN
+        # 머리와 결론
+        g.append(f'<text x="{x0:.1f}" y="16" fill="{INK}"><tspan font-size="15" font-weight="800">{esc(it.get("name", it["sym"]))}</tspan>'
+                 f'<tspan dx="6" font-size="12" fill="{MUTED}">{esc(it.get("index", ""))}</tspan></text>')
+        g.append(text(x0 + CW - 4, 16, f'{md(it["date"])} {usd(float(it["close"]))}', 12, MUTED, anchor="end"))   # 끝 글자가 잘리지 않게 4px 안쪽
+        verdict = ZN[lv] + " 구간" if lv else "단계 전(관망)"
+        g.append(f'<text x="{x0:.1f}" y="42"><tspan font-size="16" font-weight="800" fill="{ACC if lv else INK2}">{esc(verdict)}</tspan>'
+                 f'<tspan dx="8" font-size="13" font-weight="700" fill="{tcol}">10개월선 {"위" if hold else "아래"}</tspan></text>')
+        if lv >= 3:
+            nx = "적극 매수 구간, 더 아래 단계는 없습니다"
+        else:
+            p = high * (1 - steps[lv] / 100)
+            nx = f"{ZN[lv + 1]} {usd(p)}부터 · {max(0.0, (1 - p / px) * 100):.1f}% 아래"
+        g.append(text(x0, 62, nx, 12.5, INK2))
+        # ① 분할 단계 사다리
+        end = steps[2] + (steps[2] - steps[1])
+        X = lambda v, x0=x0, end=end: x0 + max(0.0, min(v, end)) / end * CW
+        g.append(text(x0, 86, f"분할 단계 · 52주 고점 {usd(high)} 대비", 12, MUTED))
+        mx = X(dd)
+        g.append(lab(mx, 104, f"지금 −{dd:.1f}%", x0, CW))
+        g.append(tri(mx, 107))
+        g += track(x0, 116, 22, [0] + steps + [end], X, [(MUTED, .10), (ACC, .08), (ACC, .15), (ACC, .24)], dlv, ZN)
+        g.append(text(x0, 153, "0", 12, MUTED))
+        for k, v in enumerate(steps):
+            g.append(text(X(v), 153, f"−{v:g}%", 12, MUTED, anchor="middle"))
+            g.append(text(X(v), 168, usd(high * (1 - v / 100)), 12, MUTED, anchor="middle"))
+        g.append(text(x0 + CW - 4, 153, f"−{end:g}%", 12, MUTED, anchor="end"))
+        # ② VIX 눈금
+        if isinstance(vix, (int, float)):
+            vl = float(vr.get("vix") or 40)
+            VX = lambda v, x0=x0, vl=vl: x0 + (max(10.0, min(vl + 10, v)) - 10) / vl * CW
+            vk = 3 if vix >= vl else 2 if vix >= 30 else 1 if vix >= 20 else 0
+            g.append(text(x0, 194, f"VIX · {vl:g} 이상이면 하락 폭과 관계없이 {int(vr.get('level') or 3)}단계" if vr else "VIX", 12, MUTED))
+            vxm = VX(vix)
+            g.append(lab(vxm, 212, f"VIX {vix:.1f}" + ("" if vix >= vl else f" · {vl:g}까지 {vl - vix:.1f}"), x0, CW))
+            g.append(tri(vxm, 215))
+            g += track(x0, 224, 18, [10, 20, 30, vl, vl + 10], VX, [(MUTED, .06), (MUTED, .11), (MUTED, .17), (ACC, .24)], vk,
+                       ["안정", "보통", "불안", f"{int(vr.get('level') or 3)}단계" if vr else f"{vl:g} 이상"])
+            for k, v in enumerate([10, 20, 30, vl, vl + 10]):
+                g.append(text(VX(v) - (4 if k == 4 else 0), 258, f"{v:g}" + ("+" if k == 4 else ""), 12, MUTED,
+                              anchor="start" if k == 0 else "end" if k == 4 else "middle"))
+        # ③ 10개월선(지난 월말 기준) + 최근 24개 월말 작은 그림
+        g.append(f'<text x="{x0:.1f}" y="282" font-size="12"><tspan fill="{MUTED}">10개월선 · </tspan>'
+                 f'<tspan font-weight="700" fill="{tcol}">{"위" if hold else "아래"}</tspan>'
+                 f'<tspan fill="{MUTED}"> · {day(tr["monthEnd"]).month}월 말 {pct(float(tr["gap"]) * 100)}(지금 {pct(float(tr["nowGap"]) * 100)})</tspan></text>')
+        m = [r for r in (tr.get("months") or []) if r[1] is not None and r[2] is not None]
+        if len(m) >= 3:
+            T0, T1, R = 292, 334, 56
+            ys = [v for r in m for v in (r[1], r[2])]
+            lo, hi = min(ys) * 0.99, max(ys) * 1.01
+            MX = lambda i, x0=x0, k=len(m): x0 + 3 + i / (k - 1) * (CW - R - 3)   # 첫 점이 가장자리에 걸리지 않게
+            MY = lambda v, lo=lo, hi=hi: T0 + (1 - (v - lo) / (hi - lo)) * (T1 - T0)
+            pth = lambda j: "".join(("M" if i == 0 else "L") + f"{MX(i):.1f},{MY(r[j]):.1f}" for i, r in enumerate(m))
+            g.append(f'<path d="{pth(2)}" fill="none" stroke="{MUTED}" stroke-width="2" stroke-dasharray="4 3"/>')
+            g.append(f'<path d="{pth(1)}" fill="none" stroke="{INK2}" stroke-width="1.6"/>')
+            for i, r in enumerate(m):
+                c = UP if r[1] > r[2] else DN
+                last = i == len(m) - 1
+                g.append(f'<circle cx="{MX(i):.1f}" cy="{MY(r[1]):.1f}" r="{3.5 if last else 2.6}" fill="{"#fff" if last else c}" '
+                         f'stroke="{c if last else "#fff"}" stroke-width="{2 if last else 0.8}"/>')
+            g.append(text(MX(len(m) - 1) + 8, MY(m[-1][2]) + 4, "10개월", 12, MUTED))
+            g.append(text(x0, H - 2, f"{m[0][0][:4]}.{int(m[0][0][5:7])}", 12, MUTED))
+            g.append(text(x0 + CW - R, H - 2, "지금", 12, MUTED, anchor="end"))
+        alts.append(f'{it.get("name", it["sym"])} {verdict}(고점 대비 −{dd:.1f}%), 10개월선 {"위" if hold else "아래"}')
+    if len(items) > 1:
+        g.append(f'<line x1="{CW + GAP / 2:.1f}" x2="{CW + GAP / 2:.1f}" y1="4" y2="{H - 4}" stroke="{GRID}"/>')
+    return {"file": "stock-idxgauge.png", "w": W, "h": H, "svg": "".join(g), "marker": "<!--MAIL_CHART_IDX-->", "width": W,
+            "title": "QQQ·SPY 신호 계기판", "sub": f"{md(items[0]['date'])} 종가 · 분할 단계, VIX, 10개월선",
+            "alt": "; ".join(alts) + (f"; VIX {vix:.1f}" if isinstance(vix, (int, float)) else "")}
+
+
 # ------------------------------------------------------------------ 그림 찍기, 메일에 끼우기
 def find_chrome():
     for c in ("google-chrome", "google-chrome-stable", "chromium", "chromium-browser", "chrome"):
@@ -376,7 +500,7 @@ def main():
     kind = sys.argv[1] if len(sys.argv) > 1 else ""
     page_path = ROOT / (sys.argv[2] if len(sys.argv) > 2 else "dashboard.html")
     mail_path = ROOT / (sys.argv[3] if len(sys.argv) > 3 else "email-summary.html")
-    makers = {"work": ([work_trends, work_freight], 536), "stock": ([stock_stages, stock_fg, stock_returns], 568)}
+    makers = {"work": ([work_trends, work_freight], 536), "stock": ([stock_stages, stock_fg, stock_returns, stock_idxgauge], 568)}
     if kind not in makers:
         sys.exit("사용법: python3 mail_charts.py work|stock")
     funcs, width = makers[kind]

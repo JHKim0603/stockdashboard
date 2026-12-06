@@ -80,8 +80,12 @@ def trend10(rows):
     while since - 1 >= 9 and state_at(since - 1)[0] == hold:
         since -= 1
     now_avg = (sum(adj[x] for x in ends[j - 8:j + 1]) + adj[-1]) / 10
+    # 계기판의 작은 그림(2026-12-05): 최근 24개 월말 [월, 종가(배당 포함), 10개월 평균] + 이번 달(지금 값으로 미리 본 평균).
+    months = [[d[ends[k]][:7], r4(adj[ends[k]]), r4(sum(adj[x] for x in ends[k - 9:k + 1]) / 10)] for k in range(max(9, j - 23), j + 1)]
+    if len(d) - 1 > ends[j]:
+        months.append([d[-1][:7], r4(adj[-1]), r4(now_avg)])
     return {"monthEnd": d[ends[j]], "hold": hold, "gap": r4(gap), "changed": hold != prev,
-            "since": d[ends[since]], "daysAfter": len(d) - 1 - ends[j], "nowGap": r4(adj[-1] / now_avg - 1)}
+            "since": d[ends[since]], "daysAfter": len(d) - 1 - ends[j], "nowGap": r4(adj[-1] / now_avg - 1), "months": months}
 
 
 def main():
@@ -99,7 +103,8 @@ def main():
     if not vix:
         out["vixFail"] = True
     if vix:
-        out["vix"] = {"date": vrows[-1][0], "v": r4(vrows[-1][1]), "v3m": r4(v3rows[-1][1]) if v3rows else None}
+        out["vix"] = {"date": vrows[-1][0], "v": r4(vrows[-1][1]), "v3m": r4(v3rows[-1][1]) if v3rows else None,
+                      "last40": max((r[0] for r in vrows if r[1] >= 40), default=None)}  # 마지막으로 VIX 종가 40 이상인 날(계기판)
     for sym, name, index in ETFS:
         rows = S.fetch_one(sym, "1998-01-01"); time.sleep(0.4)
         if not rows or len(rows) < 300:

@@ -389,11 +389,13 @@ def main():
                           tim[nm][rule]["rule"]["cagr"] - tim[nm][rule]["bh"]["cagr"] >= TPASS["cagrGap"] for nm in ("SPY", "QQQ"))
                 for rule in ("ma200", "m10")}
     print("dca/timing done", tverdict)
-    write_md(res, per, verdict, dca, tim, tverdict)
-    write_stats(res, verdict, dca, tim, X_of, tverdict)
+    cmb = {nm: combo(X_of[nm], O_of[nm]) for nm in MAIN}
+    print("combo", {nm: {k: (v["n"], v["hit"]) for k, v in cmb[nm]["cells"].items()} for nm in MAIN})
+    write_md(res, per, verdict, dca, tim, tverdict, cmb)
+    write_stats(res, verdict, dca, tim, X_of, tverdict, cmb)
 
 
-def write_md(res, per, verdict, dca, tim, tverdict):
+def write_md(res, per, verdict, dca, tim, tverdict, cmb):
     L = ["# QQQ·SPY 매수 지표 검토 (2026-12-05)", "",
          "사용자 요청: \"특히 qqq SPY의 매수신호를 줄 수 있는 지표도 검토해줘 반영해줘 이제 지수투자 위주로 진행할거야\". 스크립트는 `backtest/index_signals.py` 입니다.", "",
          "## 방법", "",
@@ -474,12 +476,62 @@ def write_md(res, per, verdict, dca, tim, tverdict):
             L.append(f"| {nm} | {'200일선' if rule == 'ma200' else '10개월선'} | {t['from'][:4]} | {sp(r['cagr'])} ({sp(b['cagr'])}) | {sp(r['mdd'], 0)} ({sp(b['mdd'], 0)}) | "
                      f"{r['lossYears']} ({b['lossYears']}) | {sp(r['worstYear'], 0)} ({sp(b['worstYear'], 0)}) | {pc(t['inShare'])} | {t['switchesPerYear']:.1f} |")
     L += ["", "S&P 500(배당 빠짐)은 1950년부터의 가격 지수라 계속 보유 쪽 배당(연 2~4%)이 빠져 규칙 쪽에 유리합니다. SPY·QQQ 결과를 기준으로 봅니다.", ""]
+    L += ["## 분할 매수 단계와 10개월선을 함께 보면 (2026-12-05)", "",
+          "분할 매수 단계(고점 대비 −10·−20·−30%, VIX 40 이상이면 3단계)에 들어간 날을 그 전 월말의 10개월선 위·아래로 나눠 1년 뒤 결과를 셌습니다.",
+          "결과를 본 뒤 나눈 것이라 실제 차이는 이보다 작을 수 있습니다. 화면 'QQQ·SPY 매수 지표'의 표와 같은 숫자입니다.", "",
+          "| 지수 | 들어간 때 | 횟수 | 1년 뒤 오른 비율 | 1년 가운데 등락 |", "|---|---|---:|---:|---:|"]
+    for nm in MAIN:
+        cb = cmb[nm]
+        for key, lab in (("1-2|위", "1·2단계, 10개월선 위"), ("1-2|아래", "1·2단계, 10개월선 아래"), ("3|위", "3단계, 10개월선 위"), ("3|아래", "3단계, 10개월선 아래")):
+            v = cb["cells"].get(key)
+            if v: L.append(f"| {nm}({cb['from']}~) | {lab} | {v['n']} | {pc(v['hit'])} | {sp(v['med'], 0)} |")
+        L.append(f"| {nm}({cb['from']}~) | 아무 날 | {cb['base']['n']} | {pc(cb['base']['hit'])} | {sp(cb['base']['med'], 0)} |")
+    L += [""]
     L += ["## 읽을 때 주의할 점", "",
           "- 미국 지수는 지난 70년 동안 크게 올랐습니다. '떨어질 때 사기'는 그 덕을 본 것이고, 오래 오르지 못한 시장(코스피 2011~2016, 일본 1990~2012)에서는 다를 수 있습니다.",
           "- 하락장 수는 S&P 500 약세장(−20%) 기준 1950년 이후 열 번 남짓입니다. 사건 수가 많아 보여도 서로 다른 하락장 수는 적습니다.",
           "- 수수료, 세금, 환율은 반영하지 않았습니다. 과거 결과가 앞으로의 결과를 보장하지 않습니다.", ""]
     (ROOT / "backtest" / "INDEX-SIGNALS.md").write_text("\n".join(L), encoding="utf-8", newline="\r\n")
     print("INDEX-SIGNALS.md")
+
+
+def combo(X, O):
+    """분할 매수 단계에 들어간 날을 그 전 월말의 10개월선 위·아래로 나눈 1년 뒤 결과(2026-12-05, 화면 '단계와 10개월선을 함께 보면').
+    단계는 대시보드와 같은 규칙(buy-rules.json 의 dip.drawdownSteps, 미국 지수는 VIX 가 dip.vixRule.vix 이상이면 3단계)이고,
+    단계가 오른 날을 세며 같은 단계가 20거래일 안에 다시 켜지면 하나로 본다(backtest.py 와 같음). 10개월선은 월말 종가 기준.
+    결과를 본 뒤 나눈 것이라 화면과 문서에 그 점을 적는다."""
+    rules = json.load(open(ROOT / "buy-rules.json", encoding="utf-8")).get("dip", {})
+    steps = [float(x) for x in rules.get("drawdownSteps", [10, 20, 30])]
+    vr = rules.get("vixRule") or {}
+    vlim, vlv = float(vr.get("vix", 1e9)), int(vr.get("level", 3))
+    d, c, dd, V = X["d"], X["c"], X["dd"], X["vix"]
+    n = len(c)
+    lv = [None] * n
+    for i in range(n):
+        if dd[i] is None: continue
+        k = sum(1 for s_ in steps if dd[i] >= s_)
+        if V[i] is not None and V[i] >= vlim: k = max(k, vlv)
+        lv[i] = min(3, k)
+    ends = [i for i in range(n - 1) if d[i][:7] != d[i + 1][:7]]
+    at_end = {ends[j]: c[ends[j]] > sum(c[x] for x in ends[j - 9:j + 1]) / 10 for j in range(9, len(ends))}
+    hold_at, state = [None] * n, None
+    for i in range(n):
+        hold_at[i] = state
+        if i in at_end: state = at_end[i]
+    cells, last = {}, {}
+    for i in range(1, n):
+        if lv[i] is None or lv[i - 1] is None or lv[i] <= lv[i - 1] or lv[i] < 1: continue
+        k = lv[i]
+        if k in last and i - last[k] <= COOL:
+            last[k] = i; continue
+        last[k] = i
+        y = O[i]["1년"]
+        if hold_at[i] is None or y is None: continue
+        cells.setdefault(("3" if k >= 3 else "1-2") + "|" + ("위" if hold_at[i] else "아래"), []).append(y)
+    base = [O[i]["1년"] for i in range(n) if lv[i] is not None and O[i]["1년"] is not None]
+    # 비율은 소수 넷째 자리까지(셋째에서 줄이면 47/57=82.46% 가 0.825 → 화면 83% 로 두 번 반올림됐다)
+    st = lambda v: {"n": len(v), "hit": round(sum(x > 0 for x in v) / len(v), 4), "med": round(stt.median(v), 4)} if v else None
+    return {"from": next(d[i] for i in range(n) if lv[i] is not None)[:4], "base": st(base), "cells": {k: st(v) for k, v in sorted(cells.items())}}
 
 
 def episodes(dates, gap=180):
@@ -492,7 +544,7 @@ def episodes(dates, gap=180):
     return n
 
 
-def write_stats(res, verdict, dca, tim, X_of, tverdict):
+def write_stats(res, verdict, dca, tim, X_of, tverdict, cmb):
     items = {}
     for k, name, cat in SIGNALS:
         ent = {"name": name, "cat": cat, "pass": verdict[k]["pass"], "why": verdict[k]["why"], "by": {}}
@@ -516,7 +568,7 @@ def write_stats(res, verdict, dca, tim, X_of, tverdict):
                          "lossYears": t["rule"]["lossYears"], "lossYearsBH": t["bh"]["lossYears"],
                          "switches": round(t["switchesPerYear"], 1), "pass": tverdict[rule]} for rule, t in tim[nm].items()}
     out = {"//": "backtest/index_signals.py 가 만든 QQQ·SPY 매수 지표 검증 성적입니다. 대시보드 '지수 매수 지표'가 씁니다. 지표나 기준을 바꾸면 다시 만듭니다.",
-           "made": X_of["S&P 500"]["d"][-1], "pass": PASS, "items": items, "timing": tm}
+           "made": X_of["S&P 500"]["d"][-1], "pass": PASS, "items": items, "timing": tm, "combo": cmb}
     (ROOT / "index-signal-stats.json").write_text(json.dumps(out, ensure_ascii=False, indent=1), encoding="utf-8")
     print("index-signal-stats.json")
 

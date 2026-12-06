@@ -829,12 +829,6 @@
   .ix-row { border-top: 1px dashed var(--gridline); padding-top: 7px; display: flex; flex-direction: column; gap: 3px; }
   .ix-k { font-size: 13px; font-weight: 700; color: var(--ink-secondary); display: flex; align-items: center; gap: 6px; flex-wrap: wrap; }
   .ix-tag { font-size: 11.5px; font-weight: 650; padding: 0 6px; border-radius: 999px; background: var(--surface-raised); color: var(--ink-muted); }
-  .ix-v { font-size: 13.5px; line-height: 1.55; color: var(--ink-primary); }
-  .ix-st { display: inline-block; font-weight: 800; margin-right: 6px; }
-  .ix-st.on { color: var(--accent); }
-  .ix-st.off { color: var(--ink-muted); }
-  .ix-st.up { color: var(--rise); }
-  .ix-st.down { color: var(--fall); }
   .ix-rec { font-size: 12.5px; line-height: 1.55; color: var(--ink-secondary); }
   .ix-other { font-size: 12.5px; line-height: 1.55; color: var(--ink-secondary); border-top: 1px dashed var(--gridline); padding-top: 7px; }
   .ix-more { margin-top: 12px; }
@@ -846,6 +840,60 @@
   .ix-t td:first-child { min-width: 180px; }
   .ix-t td b.on { color: var(--accent); }
   .ix-t td.ix-ok b { color: var(--accent); }
+  /* QQQ·SPY 계기판(2026-12-05): 결론 줄, 분할 단계 사다리, VIX 눈금, 10개월선 작은 그림, 단계 × 10개월선 표 */
+  .ix-verdict { display: flex; flex-wrap: wrap; gap: 4px 8px; align-items: center; }
+  .ix-stage { font-size: 19px; font-weight: 800; color: var(--accent); line-height: 1.3; }
+  .ix-stage.s0 { color: var(--ink-secondary); }
+  .ix-chip { font-size: 12.5px; font-weight: 700; border-radius: 6px; padding: 1px 8px; white-space: nowrap; }
+  .ix-chip.up { color: var(--rise); background: var(--rise-wash); }
+  .ix-chip.down { color: var(--fall); background: var(--fall-wash); }
+  .ix-next { font-size: 13.5px; line-height: 1.55; color: var(--ink-secondary); }
+  .ix-next b { color: var(--ink-primary); white-space: nowrap; }
+  .ix-kk { font-size: 12.5px; color: var(--ink-muted); display: flex; justify-content: space-between; gap: 2px 10px; flex-wrap: wrap; margin-top: 4px; }
+  .ix-kk b { color: var(--ink-secondary); font-weight: 700; margin-right: 4px; }
+  .ix-bar { position: relative; padding-top: 22px; }
+  .ix-track { display: grid; height: 28px; border-radius: 6px; overflow: hidden; }
+  .ix-zone { display: flex; align-items: center; justify-content: center; font-size: 12px; color: var(--ink-secondary); white-space: nowrap; overflow: hidden; border-right: 2px solid var(--surface); }
+  .ix-zone:last-child { border-right: 0; }
+  .ix-zone.on { color: var(--ink-primary); font-weight: 800; box-shadow: inset 0 0 0 2px var(--accent); }
+  .ix-ticks { position: relative; height: 32px; font-size: 11.5px; color: var(--ink-muted); font-variant-numeric: tabular-nums; }
+  .ix-ticks.one { height: 18px; }
+  .ix-ticks span { position: absolute; top: 3px; transform: translateX(-50%); text-align: center; line-height: 1.25; white-space: nowrap; }
+  .ix-ticks span:first-child { transform: none; text-align: left; }
+  .ix-ticks span.end { transform: translateX(-100%); text-align: right; }
+  .ix-mk { position: absolute; top: 0; bottom: 0; width: 0; }
+  .ix-mk i { position: absolute; top: 14px; left: -7px; width: 0; height: 0; border-left: 7px solid transparent; border-right: 7px solid transparent; border-top: 8px solid var(--ink-primary); }
+  .ix-mk em { position: absolute; top: 0; font-style: normal; font-size: 12px; font-weight: 800; line-height: 14px; color: var(--ink-primary); white-space: nowrap; transform: translateX(-50%); }
+  .ix-mk.l em { transform: none; left: -4px; }
+  .ix-mk.r em { transform: translateX(-100%); left: 4px; }
+  .ix-tenfig { position: relative; height: 92px; }
+  .ix-tenfig svg { position: absolute; inset: 0; width: 100%; height: 100%; overflow: visible; }
+  .ix-ten .avg { fill: none; stroke: var(--ink-muted); stroke-width: 2; stroke-dasharray: 4 3; }
+  .ix-ten .px { fill: none; stroke: var(--ink-secondary); stroke-width: 1.6; }
+  .ix-ten circle { stroke: var(--surface); stroke-width: 1; }
+  .ix-ten circle.up { fill: var(--rise); }
+  .ix-ten circle.down { fill: var(--fall); }
+  .ix-ten circle.last { fill: var(--surface); stroke-width: 2; }
+  .ix-ten circle.last.up { stroke: var(--rise); }
+  .ix-ten circle.last.down { stroke: var(--fall); }
+  .ix-ten text { fill: var(--ink-muted); font-size: 11px; }
+  .ix-note { font-size: 12.5px; line-height: 1.55; color: var(--ink-secondary); }
+  .ix-mxh { font-size: 14px; font-weight: 700; color: var(--ink-primary); margin: 16px 0 2px; }
+  .ix-mx { border-collapse: collapse; width: 100%; font-variant-numeric: tabular-nums; }
+  .ix-mx th, .ix-mx td { border: 1px solid var(--gridline); padding: 8px 10px; text-align: left; vertical-align: top; }
+  .ix-mx th { font-size: 12.5px; color: var(--ink-muted); font-weight: 650; background: var(--surface-raised); }
+  .ix-mx th { word-break: keep-all; }
+  .ix-mx tbody th, .ix-mx thead th:first-child { min-width: 72px; }
+  .ix-mx td { color: var(--ink-primary); font-size: 13px; }
+  .ix-mx td b { font-size: 17px; }
+  .ix-mx td small { display: block; font-size: 12px; color: var(--ink-muted); line-height: 1.45; margin-top: 2px; }
+  .ix-mx td small .nw { white-space: nowrap; }
+  .fc-scroll + .ix-note { margin-top: 6px; }
+  .ix-mx td.good { background: var(--accent-wash); }
+  .ix-mx td.now { box-shadow: inset 0 0 0 3px var(--ink-primary); }
+  .ix-now { display: inline-block; font-size: 11.5px; font-weight: 800; color: var(--surface); background: var(--ink-primary); border-radius: 4px; padding: 0 6px; margin-left: 6px; vertical-align: 2px; }
+  .ix-more .ix-grid { margin: 8px 0 10px; }
+  @media (max-width: 600px) { .ix-stage { font-size: 17px; } .ix-mx th, .ix-mx td { padding: 7px 6px; } .ix-mx td small .nw { display: block; } .ix-mx td small .sep { display: none; } .ix-mx td b { font-size: 15px; } }
   @media (max-width: 640px) { .his-e th:nth-child(4), .his-e td:nth-child(4) { display: none; } }
   .sch-why { display: block; font-size: 12.5px; line-height: 1.5; color: var(--ink-secondary); margin-top: 2px; }
 
@@ -5521,7 +5569,12 @@
   // ---- QQQ·SPY 매수 지표(2026-12-05) ------------------------------------------------------------
   // 사용자 요청: "특히 qqq SPY의 매수신호를 줄 수 있는 지표도 검토해줘 반영해줘 이제 지수투자 위주로 진행할거야".
   // 후보 13개를 S&P 500(1950~)·나스닥100(1985~)으로 검증해(backtest/index_signals.py, 통과 조건은 결과를 보기 전에 정함)
-  // 통과한 'VIX 40 이상'과 보유 기준 '10개월선'을 카드에, 13개 전부의 지금 값과 성적을 접힌 표에 둔다. 메일(stock-mail.ps1)과 같은 문장.
+  // 'VIX 40 이상'과 보유 기준 '10개월선'이 통과했다.
+  // 같은 날 계기판으로 바꿨다(사용자: "어떻게 그 매수하라는 신호를 잘 시각화해서 보여줄지 검토해줘" → "1,2번 적용해줘").
+  // 카드마다 ① 분할 단계 사다리(52주 고점 대비, 가격 눈금) ② VIX 눈금(40 이상이면 3단계) ③ 10개월선 작은 그림을 두고,
+  // 그 아래 '단계와 10개월선을 함께 보면' 표(index-signal-stats.json 의 combo)를 둔다. 검증 글과 지표 13개 표는 접힌 칸.
+  // 단계 색은 매수 단계 지도와 같은 청록 농도(.08·.15·.24), 10개월선 위·아래는 상승·하락 색이다.
+  // 메일은 mail_charts.py 의 stock_idxgauge 가 같은 계기판을 그림으로 넣고 stock-mail.ps1 이 같은 문장을 글로 싣는다.
   (function buildIdxSig() {
     const host = document.getElementById("idxsig");
     const F = IDXSIG || {};
@@ -5530,6 +5583,8 @@
     const ST = (D && D.stats) || {};
     const IT = ST.items || {};
     const TM = ST.timing || {};
+    const CB = ST.combo || {};
+    const CBN = Object.keys(CB).filter(nm => CB[nm] && CB[nm].cells && CB[nm].base);
     const yNow = D && D.asOf ? +D.asOf.slice(0, 4) : new Date().getFullYear();
     const md = d => {
       if (!d) return "–";
@@ -5545,51 +5600,145 @@
       const f = v => (v < 0 ? "−" : sign && v > 0 ? "+" : "") + (big ? Math.round(Math.abs(v) * 100) : (Math.abs(v) * 100).toFixed(1)) + "%";
       return [f(a), f(b)];
     };
+    const usd = v => "$" + Number(v).toLocaleString("en-US", { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+    const ZN = ["관망", "1차 매수", "추가 매수", "적극 매수"];
     const NM = {}; (D && D.signals || []).forEach(s => { NM[s.k] = s.name; });
-    let h = '<h3>QQQ·SPY 매수 지표</h3><div class="vis-sub">매수 신호로 쓸 만한지 S&amp;P 500(1950년~)과 나스닥100(1985년~)으로 검증한 지표입니다. 과거 흐름이며 앞으로도 같다는 뜻은 아닙니다. 매매를 권하는 것이 아닙니다.</div>';
     const items = (D && D.items) || [];
+
+    // 분할 단계는 종목 카드와 같은 값(stocks 의 dip: 52주 고점, 단계 기준, VIX 기준)을 쓴다. 종목이 빠져 있으면 지표 파일 값으로.
+    const stageOf = it => {
+      const s = stocks.find(x => x.symbol === it.sym);
+      const dip = (s && s.dip) || null;
+      const steps = (s ? stepsOf(s) : [10, 20, 30]).map(Number);
+      const px = s && s.series && s.series.length ? s.series[s.series.length - 1] : it.close;
+      const high = s && s.rangeHigh ? s.rangeHigh : it.close / (1 - it.dd);
+      const dd = dip && typeof dip.dd === "number" ? dip.dd : Math.max(0, it.dd * 100);
+      const lv = Math.min(3, dip ? dip.level || 0 : steps.filter(x => dd >= x).length);
+      const vix = D.vix && typeof D.vix.v === "number" ? D.vix.v : dip && typeof dip.vix === "number" ? dip.vix : null;
+      return { steps, px, high, dd, lv, ddLv: steps.filter(x => dd >= x).length, vix, vr: dip && dip.vixRule, byVix: !!(dip && dip.byVix) };
+    };
+    // 단계와 10개월선 조합(검증 표의 칸 이름). 단계 전이면 없음.
+    const comboKey = (lv, hold) => lv ? (lv >= 3 ? "3" : "1-2") + "|" + (hold ? "위" : "아래") : null;
+    // 아무 날과 3%p 넘게 차이 나면 높다·낮다, 아니면 비슷하다. 메일(stock-mail.ps1)과 같은 기준, 같은 문장.
+    const relW = (a, b) => a > b + 0.03 ? "높았" : a < b - 0.03 ? "낮았" : "비슷했";
+    const judge = key => {
+      const r = CBN.map(nm => { const c = CB[nm].cells[key]; return c ? { nm, hit: c.hit, b: CB[nm].base.hit, w: relW(c.hit, CB[nm].base.hit) } : null; }).filter(Boolean);
+      if (!r.length) return "";
+      const head = r.map(x => esc(x.nm) + " " + pc(x.hit)).join(", ") + "로 ";
+      const tail = x => x.w === "비슷했" ? "과 비슷했" : "보다 " + x.w;
+      if (r.every(x => x.w === r[0].w)) return head + (r.length > 1 ? "두 지수 모두 " : "") + "아무 날(" + r.map(x => pc(x.b)).join(", ") + ")" + tail(r[0]);
+      return head + r.map(x => esc(x.nm) + "은 아무 날(" + pc(x.b) + ")" + tail(x)).join("고 ");
+    };
+
+    // 눈금 막대 하나: 구간 띠, 지금 위치 삼각형, 아래 눈금 글자
+    const ACC = p => "color-mix(in srgb, var(--accent) " + p + "%, transparent)";
+    const NEU = p => "color-mix(in srgb, var(--ink-muted) " + p + "%, transparent)";
+    const mark = (pos, label) => '<div class="ix-mk' + (pos < 14 ? ' l' : pos > 86 ? ' r' : '') + '" style="left:' + pos.toFixed(2) + '%"><em>' + esc(label) + '</em><i></i></div>';
+    const tick = (pos, html, cls) => '<span' + (cls ? ' class="' + cls + '"' : '') + ' style="left:' + pos.toFixed(2) + '%">' + html + '</span>';
+    const meter = (aria, zones, mk, ticks, two) => '<div class="ix-meter" role="img" aria-label="' + esc(aria) + '"><div class="ix-bar">' + mk +
+      '<div class="ix-track" style="grid-template-columns:' + zones.map(z => z.w + 'fr').join(" ") + '">' +
+      zones.map(z => '<div class="ix-zone' + (z.on ? ' on' : '') + '" style="background:' + z.bg + '">' + esc(z.t) + '</div>').join("") +
+      '</div></div><div class="ix-ticks' + (two ? '' : ' one') + '" aria-hidden="true">' + ticks + '</div></div>';
+
+    const card = it => {
+      const S = stageOf(it), tr = it.trend, lv = S.lv, st = S.steps;
+      const end = st[2] + (st[2] - st[1]);
+      const P = x => Math.max(0, Math.min(100, x / end * 100));
+      const th = st.map(x => S.high * (1 - x / 100));
+      let c = '<div class="ix-card" data-sym="' + esc(it.sym) + '"><div class="ix-head"><span class="ix-name">' + esc(it.name) + '<small>' + esc(it.index) + ' 따라감</small></span>' +
+        '<span class="ix-date">' + md(it.date) + ' 종가 ' + usd(it.close) + '</span></div>';
+      // 결론: 지금 단계와 10개월선
+      c += '<div class="ix-verdict"><span class="ix-stage s' + lv + '">' + (lv ? ZN[lv] + ' 구간' : '단계 전(관망)') + '</span>' +
+        (tr ? '<span class="ix-chip ' + (tr.hold ? 'up' : 'down') + '">10개월선 ' + (tr.hold ? '위' : '아래') + '</span>' : '') + '</div>';
+      let nx;
+      if (lv >= 3) nx = '적극 매수 구간입니다' + (S.byVix && S.vr ? '(VIX ' + S.vr.vix + ' 이상)' : '') + '. 더 아래 단계는 없습니다.';
+      else {
+        const p = th[lv];
+        nx = ZN[lv + 1] + '(' + (lv + 1) + '단계)는 <b>' + usd(p) + '</b>부터입니다. 지금보다 ' + Math.max(0, (1 - p / S.px) * 100).toFixed(1) + '% 아래입니다.';
+      }
+      c += '<div class="ix-next">' + nx + '</div>';
+      const ck = tr ? comboKey(lv, tr.hold) : null, jt = ck ? judge(ck) : "";
+      if (jt) c += '<div class="ix-next">과거 이 조합(' + (lv >= 3 ? '3단계' : '1·2단계') + ' + 10개월선 ' + (tr.hold ? '위' : '아래') + ')에서 1년 뒤 오른 비율은 ' + jt + '습니다.</div>';
+      // ① 분할 단계 사다리
+      const zb = [0, st[0], st[1], st[2], end];
+      // 고점 가격은 제목 줄에(휴대폰에서 맨 왼쪽 눈금 글자와 붙지 않게, 메일 그림과 같은 배치)
+      c += '<div class="ix-kk"><span><b>분할 단계</b> 52주 고점 ' + usd(S.high) + ' 대비 하락</span></div>';
+      c += meter('분할 단계: 52주 고점 대비 −' + S.dd.toFixed(1) + '%, ' + (S.ddLv ? ZN[S.ddLv] + ' 구간' : '관망'),
+        ZN.map((t, k) => ({ t, w: zb[k + 1] - zb[k], on: k === S.ddLv, bg: k ? ACC([8, 15, 24][k - 1]) : NEU(8) })),
+        mark(P(S.dd), '지금 −' + S.dd.toFixed(1) + '%'),
+        tick(0, '0') + st.map((x, k) => tick(P(x), '−' + x + '%<br>' + usd(th[k]))).join("") + tick(100, '−' + end + '%', 'end'), true);
+      // ② VIX 눈금(10 ~ 기준+10)
+      if (typeof S.vix === "number") {
+        const vl = S.vr ? +S.vr.vix : 40, v = S.vix, vb = [10, 20, 30, vl, vl + 10];
+        const VP = x => (Math.max(10, Math.min(vl + 10, x)) - 10) / vl * 100;
+        const vk = v >= vl ? 3 : v >= 30 ? 2 : v >= 20 ? 1 : 0;
+        const VZ = ["안정", "보통", "불안", S.vr ? S.vr.level + "단계" : vl + " 이상"];
+        c += '<div class="ix-kk"><span><b>VIX</b> ' + (S.vr ? vl + ' 이상이면 하락 폭과 관계없이 ' + S.vr.level + '단계' : '미국 증시 불안 정도') + '</span>' +
+          '<span>' + (v >= vl ? vl + ' 이상' : vl + '까지 ' + (vl - v).toFixed(1)) + '</span></div>';
+        c += meter('VIX ' + v.toFixed(1) + ', ' + VZ[vk],
+          VZ.map((t, k) => ({ t, w: vb[k + 1] - vb[k], on: k === vk, bg: k === 3 ? ACC(24) : NEU([6, 11, 17][k]) })),
+          mark(VP(v), 'VIX ' + v.toFixed(1)),
+          vb.map((x, k) => tick(VP(x), x + (k === 4 ? '+' : ''), k === 4 ? 'end' : '')).join(""), false);
+        if (vl === 40 && D.vix && D.vix.last40) c += '<div class="ix-note">마지막으로 VIX가 40 이상이던 날은 ' + md(D.vix.last40) + '입니다.</div>';
+      }
+      // ③ 10개월선
+      if (tr) {
+        c += '<div class="ix-kk"><span><b>10개월선</b> 보유 기준</span><span>' + md(tr.monthEnd) + ' 월말 ' + one(tr.gap) + '</span></div>';
+        if (tr.months && tr.months.length > 3) c += '<div class="ix-tenfig"><svg class="ix-ten" data-sym="' + esc(it.sym) + '" role="img" aria-label="' + esc(it.name) + ' 최근 2년 월말 종가와 10개월 평균"></svg></div>';
+        c += '<div class="ix-note">' + (+tr.monthEnd.slice(5, 7)) + '월 말 종가(배당 포함)가 10개월 평균보다 ' + neg(Math.abs(tr.gap)) + (tr.gap < 0 ? ' 아래' : ' 위') + '입니다' +
+          (tr.changed ? '(이번 월말에 ' + (tr.hold ? '아래에서 위로' : '위에서 아래로') + ' 바뀜)' : '(' + md(tr.since) + ' 월말부터 ' + (tr.hold ? '위' : '아래') + ')') +
+          '. 지금 값으로는 ' + neg(Math.abs(tr.nowGap)) + (tr.nowGap < 0 ? ' 아래' : ' 위') + '입니다. 점선은 10개월 평균, 빨간 점은 평균 위, 파란 점은 아래인 달, 빈 점은 지금 값입니다.</div>';
+      }
+      return c + '</div>';
+    };
+
+    // 접힌 칸: 검증을 통과한 두 지표의 근거와 그 밖에 켜진 지표
+    const proof = it => {
+      const b40 = IT.vix40 && IT.vix40.by && IT.vix40.by[it.sym], tm = TM[it.sym] && TM[it.sym].m10, m2 = it.ma200;
+      let c = '<div class="ix-card" data-sym="' + esc(it.sym) + '"><div class="ix-head"><span class="ix-name">' + esc(it.name) + '<small>' + esc(it.index) + ' 따라감</small></span></div>';
+      c += '<div class="ix-pos">' + (it.dd < 0.0005 ? '52주 고점에 있고' : '52주 고점보다 ' + neg(it.dd) + ' 낮고') + ', 200일선보다 ' + neg(Math.abs(m2)) + (m2 < 0 ? ' 아래' : ' 위') + '입니다.</div>';
+      if (b40) {
+        const [m1, m0] = pair(b40.med1y, b40.baseMed1y, true);
+        c += '<div class="ix-row"><div class="ix-k">VIX 40 이상<span class="ix-tag">검증 통과</span></div><div class="ix-rec">' + esc(b40.index) + ' 기준 ' + b40.from + '년 이후 ' + b40.n + '번(서로 다른 시기 ' + b40.episodes + '번) 켜졌고, 1년 뒤 오른 비율 ' + pc(b40.hit1y) + '(평소 ' + pc(b40.baseHit1y) + '), ' +
+          '1년 가운데 등락 ' + m1 + '(평소 ' + m0 + ')였습니다. 산 뒤 3개월 안에 더 빠진 폭은 가운데 ' + neg(b40.mae3) + ', 나쁜 10%는 ' + neg(b40.mae3p10) + '였습니다.</div></div>';
+      }
+      if (tm) {
+        const [c1, c0] = pair(tm.cagr, tm.cagrBH, false);
+        c += '<div class="ix-row"><div class="ix-k">10개월선 보유 기준<span class="ix-tag">검증 통과</span></div><div class="ix-rec">규칙: 월말 종가가 10개월 평균 아래면 다음 달 현금, 위면 보유. ' + tm.from + '년 이후 ' + esc(it.sym) + '에 이 규칙을 썼다면 최대 낙폭 ' + neg(tm.mddBH) + ' → ' + neg(tm.mdd) +
+          ', 연 수익률 ' + c0 + ' → ' + c1 + ', 손실 난 해 ' + tm.lossYearsBH + '번 → ' + tm.lossYears + '번이었습니다(왼쪽이 계속 보유).</div></div>';
+      }
+      const others = it.sig.filter(s => s.on && !(IT[s.k] && IT[s.k].pass)).map(s => NM[s.k] || s.k);
+      c += '<div class="ix-other">' + (others.length ? '그 밖에 켜진 지표: ' + esc(others.join(", ")) + '. 검증에서 아무 날 산 것과 큰 차이가 없던 지표입니다.' : '그 밖에 켜진 지표는 없습니다.') + '</div>';
+      return c + '</div>';
+    };
+
+    let h = '<h3>QQQ·SPY 매수 지표</h3><div class="vis-sub">분할 매수 단계, VIX, 10개월선을 한 카드에 모았습니다. 단계와 VIX 기준은 종목 카드와 같고, VIX 40 이상과 10개월선은 S&amp;P 500(1950년~)과 나스닥100(1985년~)으로 검증을 통과한 지표입니다. 과거 흐름이며 앞으로도 같다는 뜻은 아닙니다. 매매를 권하는 것이 아닙니다.</div>';
     if (items.length) {
-      h += '<div class="ix-grid">' + items.map(it => {
-        const sg = {}; it.sig.forEach(s => { sg[s.k] = s; });
-        const v40 = sg.vix40, b40 = IT.vix40 && IT.vix40.by && IT.vix40.by[it.sym];
-        const vNow = D.vix && D.vix.v;
-        let c = '<div class="ix-card" data-sym="' + esc(it.sym) + '"><div class="ix-head"><span class="ix-name">' + esc(it.name) + '<small>' + esc(it.index) + ' 따라감</small></span>' +
-          '<span class="ix-date">' + md(it.date) + ' 종가 ' + Number(it.close).toLocaleString("en-US", { minimumFractionDigits: 2, maximumFractionDigits: 2 }) + '</span></div>';
-        const m2 = it.ma200;
-        c += '<div class="ix-pos">' + (it.dd < 0.0005 ? '52주 고점에 있고' : '52주 고점보다 ' + neg(it.dd) + ' 낮고') + ', 200일선보다 ' + neg(Math.abs(m2)) + (m2 < 0 ? ' 아래' : ' 위') + '입니다.</div>';
-        // 검증 통과 1: VIX 40 이상
-        if (v40) {
-          const st = v40.on === null ? '<span class="ix-st off">자료 없음</span>' : v40.on ? '<span class="ix-st on">켜짐</span>' : '<span class="ix-st off">꺼짐</span>';
-          let v = st + (vNow !== null && vNow !== undefined ? '지금 VIX ' + vNow.toFixed(1) + (v40.on ? '' : ', 40까지 ' + (40 - vNow).toFixed(1) + ' 남았습니다.') : '') +
-            (v40.new ? ' 오늘 새로 켜졌습니다.' : '') + (v40.last ? ' 마지막으로 켜진 날은 ' + md(v40.last) + '입니다.' : '');
-          let rec = '';
-          if (b40) {
-            const [m1, m0] = pair(b40.med1y, b40.baseMed1y, true);
-            rec = esc(b40.index) + ' 기준 ' + b40.from + '년 이후 ' + b40.n + '번(서로 다른 시기 ' + b40.episodes + '번) 켜졌고, 1년 뒤 오른 비율 ' + pc(b40.hit1y) + '(평소 ' + pc(b40.baseHit1y) + '), ' +
-              '1년 가운데 등락 ' + m1 + '(평소 ' + m0 + ')였습니다. 산 뒤 3개월 안에 더 빠진 폭은 가운데 ' + neg(b40.mae3) + ', 나쁜 10%는 ' + neg(b40.mae3p10) + '였습니다.';
-          }
-          c += '<div class="ix-row"><div class="ix-k">VIX 40 이상<span class="ix-tag">검증 통과</span></div><div class="ix-v">' + v + '</div>' + (rec ? '<div class="ix-rec">' + rec + '</div>' : '') + '</div>';
-        }
-        // 검증 통과 2: 10개월선 보유 기준
-        const tr = it.trend, tm = TM[it.sym] && TM[it.sym].m10;
-        if (tr) {
-          const st = tr.hold ? '<span class="ix-st up">위</span>' : '<span class="ix-st down">아래</span>';
-          let v = st + md(tr.monthEnd) + ' 월말 종가가 10개월 평균보다 ' + neg(Math.abs(tr.gap)) + (tr.gap < 0 ? ' 아래' : ' 위') + '입니다' +
-            (tr.changed ? '(이번 월말에 ' + (tr.hold ? '아래에서 위로' : '위에서 아래로') + ' 바뀜).' : '(' + md(tr.since) + ' 월말부터 ' + (tr.hold ? '위' : '아래') + ').') +
-            ' 지금 값으로는 ' + neg(Math.abs(tr.nowGap)) + (tr.nowGap < 0 ? ' 아래' : ' 위') + '입니다.';
-          let rec = '';
-          if (tm) {
-            const [c1, c0] = pair(tm.cagr, tm.cagrBH, false);
-            rec = '규칙: 월말 종가가 10개월 평균 아래면 다음 달 현금, 위면 보유. ' + tm.from + '년 이후 ' + esc(it.sym) + '에 이 규칙을 썼다면 최대 낙폭 ' + neg(tm.mddBH) + ' → ' + neg(tm.mdd) +
-              ', 연 수익률 ' + c0 + ' → ' + c1 + ', 손실 난 해 ' + tm.lossYearsBH + '번 → ' + tm.lossYears + '번이었습니다(왼쪽이 계속 보유).';
-          }
-          c += '<div class="ix-row"><div class="ix-k">10개월선 보유 기준<span class="ix-tag">검증 통과</span></div><div class="ix-v">' + v + '</div>' + (rec ? '<div class="ix-rec">' + rec + '</div>' : '') + '</div>';
-        }
-        const others = it.sig.filter(s => s.on && !(IT[s.k] && IT[s.k].pass)).map(s => NM[s.k] || s.k);
-        c += '<div class="ix-other">' + (others.length ? '그 밖에 켜진 지표: ' + esc(others.join(", ")) + '. 검증에서 아무 날 산 것과 큰 차이가 없던 지표입니다.' : '그 밖에 켜진 지표는 없습니다.') + '</div>';
-        return c + '</div>';
-      }).join("") + '</div>';
-      // 검토한 지표 13개 전부
+      h += '<div class="ix-grid">' + items.map(card).join("") + '</div>';
+      // 단계와 10개월선을 함께 보면(검증 표). 지금 자리에 굵은 테두리.
+      if (CBN.length) {
+        const nowAt = {};
+        items.forEach(it => { const k = it.trend ? comboKey(stageOf(it).lv, it.trend.hold) : null; if (k) (nowAt[k] = nowAt[k] || []).push(it.name); });
+        const good = key => CBN.every(nm => { const c = CB[nm].cells[key]; return c && c.hit > CB[nm].base.hit + 0.03; });
+        const cell = key => {
+          const cs = CBN.map(nm => CB[nm].cells[key]), now = nowAt[key] || [];
+          return '<td class="' + (good(key) ? 'good' : '') + (now.length ? ' now' : '') + '">' + cs.map(x => '<b>' + pc(x && x.hit) + '</b>').join(' · ') +
+            now.map(s => '<span class="ix-now">' + esc(s) + ' 지금</span>').join("") +
+            '<small>' + cs.map(x => '<span class="nw">' + (x ? x.n + '번, 가운데 ' + one(x.med) : '–') + '</span>').join('<span class="sep"> · </span>') + '</small></td>';
+        };
+        const base = CBN.map(nm => CB[nm].base);
+        h += '<div class="ix-mxh">단계와 10개월선을 함께 보면</div><div class="vis-sub">분할 단계에 들어간 날을 그 전 월말의 10개월선 위·아래로 나눠 1년 뒤 오른 비율을 셌습니다(' +
+          CBN.map(nm => esc(nm) + ' ' + CB[nm].from + '년~').join(', ') + ', 지금 단계 규칙 그대로). 칸의 두 숫자는 ' + CBN.map(esc).join(' · ') + ' 순서이고, 작은 글씨는 횟수와 1년 뒤 가운데 등락입니다.</div>';
+        h += '<div class="fc-scroll"><table class="ix-mx"><thead><tr><th>단계에 들어간 날</th><th>그때 10개월선 위</th><th>그때 10개월선 아래</th></tr></thead><tbody>' +
+          '<tr><th>1차·추가 매수(1·2단계)</th>' + cell("1-2|위") + cell("1-2|아래") + '</tr>' +
+          '<tr><th>적극 매수(3단계)</th>' + cell("3|위") + cell("3|아래") + '</tr>' +
+          '<tr><th>아무 날(비교 기준)</th><td colspan="2">' + base.map(b => '<b>' + pc(b.hit) + '</b>').join(' · ') + '<small>모든 날, 1년 뒤 가운데 등락 ' + base.map(b => one(b.med)).join(' · ') + '</small></td></tr></tbody></table></div>';
+        const ja = judge("1-2|아래"), jb = judge("3|아래");
+        h += '<div class="ix-note">청록 칸은 두 지수 모두 아무 날보다 3%p 넘게 높았던 칸, 굵은 테두리는 지금 자리입니다.' +
+          (ja ? ' 10개월선 아래에서 들어간 경우 1·2단계는 ' + ja + (jb ? '고, 3단계는 ' + jb : '') + '습니다.' : '') +
+          ' 이 표는 통과 조건을 미리 정해 시험한 것이 아니라 나눠 본 결과이고 3단계는 횟수가 적어, 앞으로는 차이가 이보다 작을 수 있습니다.</div>';
+      }
+      // 접힌 칸: 두 지표 근거 + 검토한 지표 13개 전부
       const byIdx = items.reduce((o, it) => { o[it.sym] = {}; it.sig.forEach(s => { o[it.sym][s.k] = s; }); return o; }, {});
       const cellNow = (sym, k) => {
         const s = byIdx[sym] && byIdx[sym][k];
@@ -5609,7 +5758,9 @@
           '<td class="' + (it.pass ? 'ix-ok' : '') + '">' + (it.pass ? '<b>통과</b>' : '넣지 않음') + (why ? '<small>' + esc(why) + '</small>' : '') + '</td></tr>';
       }).join("");
       const idxName = sy => (items.find(x => x.sym === sy) || {}).index || sy;
-      h += '<details class="ix-more"><summary>검토한 지표 ' + (D.signals || []).length + '개와 검증 성적</summary><div class="fc-scroll"><table class="his-t ix-t"><thead><tr><th>지표</th>' +
+      h += '<details class="ix-more"><summary>VIX 40 이상·10개월선 검증과 지표 ' + (D.signals || []).length + '개</summary>' +
+        '<div class="ix-grid">' + items.map(proof).join("") + '</div>' +
+        '<div class="fc-scroll"><table class="his-t ix-t"><thead><tr><th>지표</th>' +
         syms.map(sy => '<th>' + esc(sy) + ' 지금</th>').join("") + syms.map(sy => '<th>' + esc(idxName(sy)) + '<br>1년 뒤 오른 비율</th>').join("") + '<th>판정</th></tr></thead><tbody>' + rows + '</tbody></table></div>';
       // 표 아래 설명
       const P = ST.pass || {};
@@ -5639,6 +5790,32 @@
     if (F.note) h += '<div class="his-fail">' + esc(F.note) + '</div>';
     host.innerHTML = h;
     host.hidden = false;
+
+    // 10개월선 작은 그림: 최근 24개 월말 종가(배당 포함)와 10개월 평균, 마지막 점은 이번 달 지금 값. 색은 CSS(테마 따라감).
+    const drawTen = () => host.querySelectorAll("svg.ix-ten").forEach(svg => {
+      const it = items.find(x => x.sym === svg.dataset.sym);
+      const m = it && it.trend && it.trend.months ? it.trend.months.filter(r => r[1] != null && r[2] != null) : [];
+      const W = svg.parentNode.clientWidth, H = svg.parentNode.clientHeight;
+      if (!W || m.length < 3) return;
+      const padR = 46, padB = 16, ys = m.flatMap(r => [r[1], r[2]]);
+      const lo = Math.min(...ys) * 0.99, hi = Math.max(...ys) * 1.01;
+      const X = i => i / (m.length - 1) * (W - padR), Y = v => 6 + (1 - (v - lo) / (hi - lo)) * (H - 6 - padB);
+      const path = k => m.map((r, i) => (i ? "L" : "M") + X(i).toFixed(1) + "," + Y(r[k]).toFixed(1)).join("");
+      let g = '<path class="avg" d="' + path(2) + '"/><path class="px" d="' + path(1) + '"/>';
+      m.forEach((r, i) => {
+        const last = i === m.length - 1;
+        g += '<circle class="' + (r[1] > r[2] ? 'up' : 'down') + (last ? ' last' : '') + '" cx="' + X(i).toFixed(1) + '" cy="' + Y(r[1]).toFixed(1) + '" r="' + (last ? 4 : 3) + '"><title>' +
+          (last ? '지금(이번 달)' : r[0].slice(0, 4) + '년 ' + (+r[0].slice(5, 7)) + '월 말') + ' ' + usd(r[1]) + ', 10개월 평균 ' + usd(r[2]) + '</title></circle>';
+      });
+      const ly = Y(m[m.length - 1][2]);
+      g += '<text x="' + (X(m.length - 1) + 8).toFixed(1) + '" y="' + (ly + 4).toFixed(1) + '">10개월</text>' +
+        '<text x="0" y="' + (H - 2) + '">' + m[0][0].slice(0, 4) + '.' + (+m[0][0].slice(5, 7)) + '</text><text x="' + (W - padR).toFixed(1) + '" y="' + (H - 2) + '" text-anchor="end">지금</text>';
+      svg.setAttribute("viewBox", "0 0 " + W + " " + H);
+      svg.innerHTML = g;
+    });
+    drawTen();
+    let lastW = window.innerWidth, rt;
+    window.addEventListener("resize", () => { clearTimeout(rt); rt = setTimeout(() => { if (window.innerWidth !== lastW) { lastW = window.innerWidth; drawTen(); } }, 150); });
     host.addEventListener("click", e => { const r = e.target.closest(".ix-name"); if (!r) return; const c = r.closest("[data-sym]"); const i = c ? idxOfSymbol(c.dataset.sym) : -1; if (i >= 0) goCard(i); });
   })();
 

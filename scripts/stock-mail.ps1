@@ -270,7 +270,9 @@ if (@($regimes).Count) {
     $regMailHtml = "$(Get-MailLabel '시장 국면')<div style='$mailCard'>$($regRows -join '')<div style='font-size:12px;color:#898781;line-height:1.5;'>국면은 52주 고점 대비 하락률(10%면 조정, 20%면 약세장)과 200일선으로 정합니다. ▲는 상승 요인, ▼는 하락 요인입니다. 과거 비교는 지난 흐름이며 앞으로도 같다는 뜻은 아닙니다.</div></div>"
 }
 # QQQ·SPY 매수 지표(2026-12-05, 사용자 요청 "특히 qqq SPY의 매수신호를 줄 수 있는 지표도 검토해줘 반영해줘 이제 지수투자 위주로").
-# 화면 'QQQ·SPY 매수 지표'와 같은 값. 검증을 통과한 VIX 40 이상과 10개월선 보유 기준, 그 밖에 켜진 지표를 싣는다. 시장 국면 바로 다음.
+# 화면 'QQQ·SPY 매수 지표'와 같은 값. 시장 국면 바로 다음.
+# 같은 날 계기판으로 바꿨다(사용자: "1,2번 적용해줘"). 표 대신 mail_charts.py 가 <!--MAIL_CHART_IDX--> 자리에 계기판 그림을
+# 넣고, 그림을 못 만든 날에도 같은 내용이 글로 나가도록 종목마다 한 줄(단계, 다음 가격, VIX, 10개월선)과 '과거 이 조합' 문장을 둔다.
 $ixMailHtml = ""
 $ixSubject = ""
 $ixEnc = { param($t) [System.Net.WebUtility]::HtmlEncode([string]$t) }
@@ -281,30 +283,66 @@ $ixPct = {
 }
 $ixHit = { param($v) "$([math]::Round([double]$v * 100, [MidpointRounding]::AwayFromZero).ToString('0', $invC))%" }
 $ixMd = { param($d) $t = [datetime]::ParseExact([string]$d, "yyyy-MM-dd", $invC); "$($t.Month)/$($t.Day)($('일월화수목금토'[[int]$t.DayOfWeek]))" }
+$ixZn = @("관망", "1차 매수", "추가 매수", "적극 매수")
+# 단계와 10개월선 조합의 과거 1년 뒤 오른 비율을 아무 날과 견준 말(화면 judge 와 같은 기준·문장, 3%p 넘게 차이 나야 높다·낮다).
+$ixJudge = {
+    param($key)
+    $cbx = if ($idxSig.stats) { $idxSig.stats.combo } else { $null }
+    if (-not $cbx) { return "" }
+    $r = @(foreach ($p in $cbx.PSObject.Properties) {
+        $c = $p.Value.cells.$key
+        if ($c) {
+            $h = [double]$c.hit; $bb = [double]$p.Value.base.hit
+            $w = if ($h -gt $bb + 0.03) { "높았" } elseif ($h -lt $bb - 0.03) { "낮았" } else { "비슷했" }
+            [pscustomobject]@{ nm = (& $ixEnc $p.Name); hit = $h; b = $bb; w = $w }
+        }
+    })
+    if (-not $r.Count) { return "" }
+    $head = (@($r | ForEach-Object { "$($_.nm) $(& $ixHit $_.hit)" }) -join ", ") + "로 "
+    $tail = { param($x) if ($x.w -eq "비슷했") { "과 비슷했" } else { "보다 $($x.w)" } }
+    if (@($r | Select-Object -ExpandProperty w -Unique).Count -eq 1) {
+        return $head + $(if ($r.Count -gt 1) { "두 지수 모두 " } else { "" }) + "아무 날($(@($r | ForEach-Object { & $ixHit $_.b }) -join ', '))" + (& $tail $r[0])
+    }
+    return $head + (@($r | ForEach-Object { "$($_.nm)은 아무 날($(& $ixHit $_.b))$(& $tail $_)" }) -join "고 ")
+}
 if ($idxSig -and @($idxSig.items).Count) {
     $ixNames = @{}; foreach ($s in @($idxSig.signals)) { $ixNames[[string]$s.k] = [string]$s.name }
     $ixPass = @{}; if ($idxSig.stats) { foreach ($p in $idxSig.stats.items.PSObject.Properties) { $ixPass[$p.Name] = [bool]$p.Value.pass } }
     $vNow = if ($idxSig.vix) { [double]$idxSig.vix.v } else { $null }
     $ixOthers = @()
+    $ixCombo = @()
     $ixRows = foreach ($it in @($idxSig.items)) {
-        $sg = @{}; foreach ($s in @($it.sig)) { $sg[[string]$s.k] = $s }
-        $v40 = $sg["vix40"]
-        $vTxt = if ($null -eq $v40 -or $null -eq $v40.on) { "–" } elseif ($v40.on) { "<font color=#0f766e><b>켜짐</b></font>" } else { "꺼짐" }
-        if ($null -ne $vNow) { $vTxt += " <font color=#898781>$($vNow.ToString('0.0', $invC))</font>" }
+        # 분할 단계는 종목 카드와 같은 값(stocks 의 dip)
+        $stk = @($stocks | Where-Object { $_.symbol -eq $it.sym }) | Select-Object -First 1
+        $dip = if ($stk) { $stk.dip } else { $null }
+        $steps = if ($dip -and @($dip.steps).Count -ge 3) { @(@($dip.steps)[0..2] | ForEach-Object { [double]$_ }) } else { @(10.0, 20.0, 30.0) }
+        $ddP = if ($dip -and $null -ne $dip.dd) { [double]$dip.dd } else { [double]$it.dd * 100 }
+        $lv = if ($dip) { [math]::Min(3, [int]$dip.level) } else { @($steps | Where-Object { $ddP -ge $_ }).Count }
+        $hi = if ($stk -and $stk.rangeHigh) { [double]$stk.rangeHigh } else { [double]$it.close / (1 - [double]$it.dd) }
+        $px = if ($stk -and @($stk.series).Count) { [double]@($stk.series)[-1] } else { [double]$it.close }
+        $stTxt = if ($lv) { "<font color=#0f766e><b>$($ixZn[$lv]) 구간</b></font>" } else { "<b>단계 전(관망)</b>" }
+        $mEnd = if ($it.trend) { [datetime]::ParseExact([string]$it.trend.monthEnd, "yyyy-MM-dd", $invC).Month } else { 0 }
+        $nextTxt = if ($lv -ge 3) { "더 아래 단계는 없습니다." } else {
+            $np = $hi * (1 - $steps[$lv] / 100)
+            "$($ixZn[$lv + 1])($($lv + 1)단계)는 `$$($np.ToString('#,0.00', $invC))부터(지금보다 $([math]::Max(0.0, (1 - $np / $px) * 100).ToString('0.0', $invC))% 아래)."
+        }
+        $vTxt = if ($null -ne $vNow) { " VIX $($vNow.ToString('0.0', $invC))$(if ($vNow -ge 40) { '(40 이상)' } else { "(40까지 $((40 - $vNow).ToString('0.0', $invC)))" })." } else { "" }
         $tr = $it.trend
         $tTxt = if ($tr) {
-            $gapTxt = & $ixPct $tr.gap
             $w = if ($tr.hold) { "<font color=#c62828><b>위</b></font>" } else { "<font color=#1f5fcc><b>아래</b></font>" }
-            "$w <font color=#898781>${gapTxt}, $(& $ixMd $tr.monthEnd) 월말$(if ($tr.changed) { ', 이번에 바뀜' })</font>"
-        } else { "–" }
-        $pos = "$(if ([double]$it.dd -lt 0.0005) { '고점' } else { "−$(& $ixPct $it.dd)" })"
-        $m2 = [double]$it.ma200
-        $m2Txt = "$(if ($m2 -lt 0) { '−' } else { '+' })$(& $ixPct $m2)"
+            " 10개월선 $w(${mEnd}월 말 $(if ([double]$tr.gap -lt 0) { '−' } else { '+' })$(& $ixPct $tr.gap)$(if ($tr.changed) { ', 이번에 바뀜' }), 지금 값 $(if ([double]$tr.nowGap -lt 0) { '−' } else { '+' })$(& $ixPct $tr.nowGap))."
+        } else { "" }
+        if ($lv -and $tr) {
+            $key = "$(if ($lv -ge 3) { '3' } else { '1-2' })|$(if ($tr.hold) { '위' } else { '아래' })"
+            $jt = & $ixJudge $key
+            if ($jt) { $ixCombo += "$(& $ixEnc $it.name)는 과거 이 조합($(if ($lv -ge 3) { '3단계' } else { '1·2단계' }) + 10개월선 $(if ($tr.hold) { '위' } else { '아래' }))에서 1년 뒤 오른 비율이 ${jt}습니다." }
+        }
+        $sg = @{}; foreach ($s in @($it.sig)) { $sg[[string]$s.k] = $s }
         $on = @($it.sig | Where-Object { $_.on -and -not $ixPass[[string]$_.k] } | ForEach-Object { $ixNames[[string]$_.k] })
         if ($on.Count) { $ixOthers += "$($it.name) $($on -join ', ')" }
-        if ($v40 -and $v40.new) { $ixSubject = " · VIX 40 넘음" }
+        if ($sg["vix40"] -and $sg["vix40"].new) { $ixSubject = " · VIX 40 넘음" }
         if ($tr -and $tr.changed -and [int]$tr.daysAfter -eq 1) { $ixSubject += " · $($it.name) 10개월선 $(if ($tr.hold) { '위로' } else { '아래로' })" }
-        "<tr><td><b>$(& $ixEnc $it.name)</b></td><td align=right>$vTxt</td><td align=right>$tTxt</td><td align=right>$pos</td><td align=right>$m2Txt</td></tr>"
+        "<div style='font-size:12.5px;color:#0b0b0b;line-height:1.6;margin:0 0 6px;'><b style='font-size:13.5px;'>$(& $ixEnc $it.name)</b> $stTxt, 고점 대비 −$($ddP.ToString('0.0', $invC))%. $nextTxt$vTxt$tTxt</div>"
     }
     $b40 = if ($idxSig.stats) { $idxSig.stats.items.vix40.by.SPY } else { $null }
     $ixRec = if ($b40) { " VIX 40 이상만 검증을 통과했습니다(S&amp;P 500 기준 $($b40.from)년 이후 $($b40.n)번, 서로 다른 시기 $($b40.episodes)번, 1년 뒤 오른 비율 $(& $ixHit $b40.hit1y), 평소 $(& $ixHit $b40.baseHit1y))." } else { "" }
@@ -316,12 +354,11 @@ if ($idxSig -and @($idxSig.items).Count) {
     $ixMailHtml = @"
 $(Get-MailLabel 'QQQ·SPY 매수 지표')
 <div style="$mailCard border-left:4px solid #0f766e;">
-  <table width="100%" cellpadding=3 cellspacing=0 style="font-size:12.5px;color:#0b0b0b;">
-    <tr style="font-size:12px;color:#898781;"><td>종목</td><td align=right>VIX 40 이상</td><td align=right>10개월선</td><td align=right>고점 대비</td><td align=right>200일선 대비</td></tr>
-    $($ixRows -join "")
-  </table>
-  <div style="font-size:12.5px;color:#52514e;margin-top:8px;line-height:1.6;">$(if ($ixOthers.Count) { "그 밖에 켜진 지표: $(& $ixEnc ($ixOthers -join '. ')). 검증에서 아무 날 산 것과 큰 차이가 없던 지표입니다." } else { "그 밖에 켜진 지표는 없습니다." })</div>
-  <div style="font-size:12px;color:#898781;margin-top:6px;line-height:1.5;">후보 13개를 S&amp;P 500(1950년~)과 나스닥100(1985년~)으로 검증했습니다.$ixRec$tRec 과거 흐름이며 매매를 권하는 것이 아닙니다.</div>
+  <!--MAIL_CHART_IDX-->
+  $($ixRows -join "")
+  $(if ($ixCombo.Count) { "<div style='font-size:12.5px;color:#52514e;margin-top:2px;line-height:1.6;'>$($ixCombo -join ' ') 이 비교는 미리 정한 조건으로 시험한 것이 아니라 나눠 본 결과라 앞으로는 차이가 더 작을 수 있습니다.</div>" })
+  <div style="font-size:12.5px;color:#52514e;margin-top:6px;line-height:1.6;">$(if ($ixOthers.Count) { "그 밖에 켜진 지표: $(& $ixEnc ($ixOthers -join '. ')). 검증에서 아무 날 산 것과 큰 차이가 없던 지표입니다." } else { "그 밖에 켜진 지표는 없습니다." })</div>
+  <div style="font-size:12px;color:#898781;margin-top:6px;line-height:1.5;">1단계는 1차 매수, 2단계는 추가 매수, 3단계는 적극 매수 구간입니다. 후보 13개를 S&amp;P 500(1950년~)과 나스닥100(1985년~)으로 검증했습니다.$ixRec$tRec 과거 흐름이며 매매를 권하는 것이 아닙니다.</div>
   $(if ($idxSigNote) { "<div style='font-size:12px;color:#a15c00;margin-top:6px;line-height:1.5;'>$(& $ixEnc $idxSigNote)</div>" })
 </div>
 "@
