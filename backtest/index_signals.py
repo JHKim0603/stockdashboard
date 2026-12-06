@@ -495,36 +495,56 @@ def write_md(res, per, verdict, dca, tim, tverdict, cmb):
     print("INDEX-SIGNALS.md")
 
 
-def combo(X, O):
-    """분할 매수 단계에 들어간 날을 그 전 월말의 10개월선 위·아래로 나눈 1년 뒤 결과(2026-12-05, 화면 '단계와 10개월선을 함께 보면').
-    단계는 대시보드와 같은 규칙(buy-rules.json 의 dip.drawdownSteps, 미국 지수는 VIX 가 dip.vixRule.vix 이상이면 3단계)이고,
-    단계가 오른 날을 세며 같은 단계가 20거래일 안에 다시 켜지면 하나로 본다(backtest.py 와 같음). 10개월선은 월말 종가 기준.
-    결과를 본 뒤 나눈 것이라 화면과 문서에 그 점을 적는다."""
+def stage_rule():
+    """분할 매수 단계 규칙(buy-rules.json 의 dip): 하락 기준(%), VIX 기준, VIX 기준을 넘을 때의 단계."""
     rules = json.load(open(ROOT / "buy-rules.json", encoding="utf-8")).get("dip", {})
-    steps = [float(x) for x in rules.get("drawdownSteps", [10, 20, 30])]
     vr = rules.get("vixRule") or {}
-    vlim, vlv = float(vr.get("vix", 1e9)), int(vr.get("level", 3))
-    d, c, dd, V = X["d"], X["c"], X["dd"], X["vix"]
-    n = len(c)
-    lv = [None] * n
-    for i in range(n):
+    return [float(x) for x in rules.get("drawdownSteps", [10, 20, 30])], float(vr.get("vix", 1e9)), int(vr.get("level", 3))
+
+
+def stage_levels(X):
+    """날마다 분할 단계(0~3, 52주 고점 자료가 모자라면 None). 대시보드와 같은 규칙: 52주 고점 대비 하락 단계,
+    미국 지수는 VIX 가 dip.vixRule.vix 이상이면 그 단계. combo 와 scripts/index_signals_live.py(상장 이후 3단계 그림)가 같이 쓴다."""
+    steps, vlim, vlv = stage_rule()
+    dd, V = X["dd"], X["vix"]
+    lv = [None] * len(dd)
+    for i in range(len(dd)):
         if dd[i] is None: continue
         k = sum(1 for s_ in steps if dd[i] >= s_)
         if V[i] is not None and V[i] >= vlim: k = max(k, vlv)
         lv[i] = min(3, k)
+    return lv
+
+
+def stage_entries(lv):
+    """단계가 오른 날(위치). 같은 단계가 20거래일 안에 다시 켜지면 하나로 본다(backtest.py 와 같음)."""
+    out, last = [], {}
+    for i in range(1, len(lv)):
+        if lv[i] is None or lv[i - 1] is None or lv[i] <= lv[i - 1] or lv[i] < 1: continue
+        k = lv[i]
+        if k in last and i - last[k] <= COOL:
+            last[k] = i; continue
+        last[k] = i
+        out.append(i)
+    return out
+
+
+def combo(X, O):
+    """분할 매수 단계에 들어간 날을 그 전 월말의 10개월선 위·아래로 나눈 1년 뒤 결과(2026-12-05, 화면 '단계와 10개월선을 함께 보면').
+    단계는 대시보드와 같은 규칙(stage_levels)이고, 단계가 오른 날을 세며 같은 단계가 20거래일 안에 다시 켜지면 하나로 본다(stage_entries).
+    10개월선은 월말 종가 기준. 결과를 본 뒤 나눈 것이라 화면과 문서에 그 점을 적는다."""
+    d, c = X["d"], X["c"]
+    n = len(c)
+    lv = stage_levels(X)
     ends = [i for i in range(n - 1) if d[i][:7] != d[i + 1][:7]]
     at_end = {ends[j]: c[ends[j]] > sum(c[x] for x in ends[j - 9:j + 1]) / 10 for j in range(9, len(ends))}
     hold_at, state = [None] * n, None
     for i in range(n):
         hold_at[i] = state
         if i in at_end: state = at_end[i]
-    cells, last = {}, {}
-    for i in range(1, n):
-        if lv[i] is None or lv[i - 1] is None or lv[i] <= lv[i - 1] or lv[i] < 1: continue
+    cells = {}
+    for i in stage_entries(lv):
         k = lv[i]
-        if k in last and i - last[k] <= COOL:
-            last[k] = i; continue
-        last[k] = i
         y = O[i]["1년"]
         if hold_at[i] is None or y is None: continue
         cells.setdefault(("3" if k >= 3 else "1-2") + "|" + ("위" if hold_at[i] else "아래"), []).append(y)

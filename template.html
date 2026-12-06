@@ -922,6 +922,32 @@
   .ix-mx td.now { box-shadow: inset 0 0 0 3px var(--ink-primary); }
   .ix-now { display: inline-block; font-size: 11.5px; font-weight: 800; color: var(--surface); background: var(--ink-primary); border-radius: 4px; padding: 0 6px; margin-left: 6px; vertical-align: 2px; }
   .ix-more .ix-grid { margin: 8px 0 10px; }
+  /* 상장 이후 3단계에 들어간 날(2026-12-06, 접힌 칸). 10개월선 아래(다음 달 현금) 기간은 하락 색 옅은 띠, 3단계 점은 매수 단계 강조색(빈 점은 VIX 기준). */
+  .ix-seg { display: flex; gap: 6px; margin: 8px 0 4px; }
+  .ix-hsum { font-size: 13px; line-height: 1.6; color: var(--ink-secondary); margin: 4px 0 6px; max-width: 86ch; }
+  .ix-hsum b { color: var(--ink-primary); }
+  .ix-hfig { position: relative; height: 300px; }
+  .ix-hfig svg { position: absolute; inset: 0; width: 100%; height: 100%; overflow: visible; touch-action: pan-y; }
+  .ix-hsvg .cash { fill: var(--fall-wash); }
+  .ix-hsvg .gl { stroke: var(--gridline); stroke-width: 1; }
+  .ix-hsvg text { fill: var(--ink-muted); font-size: 11px; font-variant-numeric: tabular-nums; }
+  .ix-hsvg .px { fill: none; stroke: var(--ink-secondary); stroke-width: 1.6; stroke-linejoin: round; }
+  .ix-hsvg .ev { fill: var(--accent); stroke: var(--surface); stroke-width: 1.5; }
+  .ix-hsvg .ev.vx { fill: var(--surface); stroke: var(--accent); stroke-width: 2.5; }
+  .ix-hsvg .now { fill: var(--surface); stroke: var(--ink-primary); stroke-width: 2; }
+  .ix-hsvg text.nowl { fill: var(--ink-primary); font-weight: 700; }
+  .ix-hsvg .hit { fill: transparent; }
+  .ix-tip { position: absolute; z-index: 2; pointer-events: none; background: var(--surface-raised); border: 1px solid var(--border); border-radius: 8px; padding: 6px 9px; font-size: 12.5px; line-height: 1.45; color: var(--ink-primary); white-space: nowrap; box-shadow: 0 4px 14px rgba(0, 0, 0, .12); }
+  .ix-tip .up, .ix-ht td.up { color: var(--rise); }
+  .ix-tip .down, .ix-ht td.down { color: var(--fall); }
+  .ix-sw { display: inline-block; width: 12px; height: 12px; margin-right: 5px; vertical-align: -2px; box-sizing: border-box; }
+  .ix-sw.cash { width: 14px; background: var(--fall-wash); border-radius: 2px; }
+  .ix-sw.dot { background: var(--accent); border-radius: 50%; }
+  .ix-sw.ring { border: 2.5px solid var(--accent); border-radius: 50%; }
+  .ix-ht { margin-top: 8px; max-width: 620px; }
+  .ix-ht td { white-space: nowrap; }
+  .ix-ht th:nth-child(2), .ix-ht td:nth-child(2) { text-align: left; }
+  @media (max-width: 600px) { .ix-hfig { height: 240px; } }
   @media (max-width: 600px) { .ix-vd b { font-size: 15px; } .ix-chk li { grid-template-columns: 18px 60px minmax(0, 1fr); } .ix-chk li > em { grid-column: 3 / -1; text-align: left; } .ix-mx th, .ix-mx td { padding: 7px 6px; } .ix-mx td small .nw { display: block; } .ix-mx td small .sep { display: none; } .ix-mx td b { font-size: 15px; } }
   @media (max-width: 640px) { .his-e th:nth-child(4), .his-e td:nth-child(4) { display: none; } }
   .sch-why { display: block; font-size: 12.5px; line-height: 1.5; color: var(--ink-secondary); margin-top: 2px; }
@@ -1055,6 +1081,9 @@
     .ind-group:not(.open) .ind-sub { display: none; }
   }
   /* 카드 차트: 분할 단계 가격, 단계 진입 표시, 거래량 */
+  /* 분할 매수 구간 띠(2026-12-06): 매수 단계 지도와 같은 청록 농도. 1단계~2단계 1차 매수, 2~3단계 추가 매수, 3단계 아래 적극 매수 */
+  .stage-band { fill: var(--accent); }
+  .stage-band.b1 { opacity: .08; } .stage-band.b2 { opacity: .15; } .stage-band.b3 { opacity: .24; }
   .stage-lb { position: absolute; right: 2px; transform: translateY(-110%); font-size: 12px; color: var(--accent); background: var(--surface); padding: 0 3px; border-radius: 3px; line-height: 1.2; pointer-events: none; opacity: .92; }
   .sig-mk { position: absolute; transform: translate(-50%, 3px); font-size: 12px; line-height: 1; color: var(--accent); cursor: default; }
   .vol-row { display: flex; gap: 6px; height: 24px; margin-top: 2px; }
@@ -3396,6 +3425,19 @@
     area.setAttribute("stroke", "none");
     svg.appendChild(area);
 
+    // 분할 매수 구간 띠(2026-12-06, 사용자: "3,4번 진행해줘" — 시각화 검토 추천 3번). 점선만으로는 '얼마부터 더 사는 구간인지'가
+    // 잘 안 보여서 단계 가격 사이를 칠한다. 지금 52주 고점 기준이라 고점이 바뀌면 띠도 따라 바뀐다. 보이는 범위만 칠한다.
+    stagePx.forEach((p2, k) => {
+      const top = Math.min(p2.v, max), bot = Math.max(k + 1 < stagePx.length ? stagePx[k + 1].v : min, min);
+      if (!(top > bot)) return;
+      const lvB = Math.min(3, p2.k);
+      const rc = document.createElementNS(svgNS, "rect");
+      rc.setAttribute("x", String(pad)); rc.setAttribute("width", String(W - pad * 2));
+      rc.setAttribute("y", y(top).toFixed(2)); rc.setAttribute("height", (y(bot) - y(top)).toFixed(2));
+      rc.setAttribute("class", "stage-band b" + lvB);
+      svg.appendChild(rc);
+    });
+
     [[ma20, "var(--ma1)"], [ma60, "var(--ma2)"], [ma180, "var(--ma3)"]].forEach(([maSeries, color]) => {
       const d = buildMAPath(maSeries, x, y);
       if (!d) return;
@@ -3582,7 +3624,7 @@
       tooltip.classList.remove("visible");
     });
 
-    // 그래프 설명 줄(세로 점선, 청록 점선, ▲, 회색 점선)은 카드마다 같은 문장이라 카드 구역 위에 한 번만 둔다(2026-12-04, 전에는 14번 반복).
+    // 그래프 설명 줄(세로 점선, 청록 띠·점선, ▲, 회색 점선)은 카드마다 같은 문장이라 카드 구역 위에 한 번만 둔다(2026-12-04, 전에는 14번 반복).
     return chartWrap;
   }
 
@@ -3797,7 +3839,8 @@
   {
     const lg = document.createElement("p");
     lg.className = "cards-legend";
-    lg.textContent = "종목 카드 그래프의 세로 점선은 20일선과 60일선이 교차한 날, 청록 점선은 분할 매수 단계 가격, ▲는 그 단계에 들어간 날, 주황 가로선은 알림가입니다. " +
+    lg.textContent = "종목 카드 그래프의 세로 점선은 20일선과 60일선이 교차한 날, 청록 띠는 분할 매수 구간(옅은 것부터 1차·추가·적극 매수, 지금 52주 고점 기준), " +
+      "띠 위 청록 점선은 단계 가격, ▲는 그 단계에 들어간 날, 주황 가로선은 알림가입니다. " +
       "[시장과 비교]를 켜면 같은 출발점에서 본 시장 지수(국내 종목은 코스피, 미국 종목은 나스닥)가 회색 점선으로 겹칩니다.";
     groupsHost.appendChild(lg);
   }
@@ -5633,6 +5676,13 @@
     const ZN = ["관망", "1차 매수", "추가 매수", "적극 매수"];
     const NM = {}; (D && D.signals || []).forEach(s => { NM[s.k] = s.name; });
     const items = (D && D.items) || [];
+    // 상장 이후 3단계 그림(2026-12-06)에 쓸 종목과 3단계 기준(종목 카드와 같은 값)
+    const HS = items.filter(it => it.hist && it.hist.months && it.hist.months.length > 24 && it.hist.s3);
+    let hSym = HS.length ? HS[0].sym : null;
+    const H3 = (() => {
+      const s = stocks.find(x => x.dip && x.dip.vixRule && HS.some(it => it.sym === x.symbol));
+      return { dd: s ? Number(stepsOf(s)[2]) : 30, vix: s ? +s.dip.vixRule.vix : 40 };
+    })();
 
     // 분할 단계는 종목 카드와 같은 값(stocks 의 dip: 52주 고점, 단계 기준, VIX 기준)을 쓴다. 종목이 빠져 있으면 지표 파일 값으로.
     const stageOf = it => {
@@ -5862,6 +5912,20 @@
         (tS ? ' 날마다 보는 200일선 규칙(1% 띠)은 SPY 연 수익률이 ' + one(tS.cagrBH - tS.cagr).replace("+", "") + 'p 낮아 넣지 않았습니다.' : '') + '</p>' +
         '<p>' + esc(D.asOf.slice(5, 7).replace(/^0/, "") + "/" + D.asOf.slice(8, 10).replace(/^0/, "") + " " + D.asOf.slice(11)) + '에 계산했습니다. 이름을 누르면 그 종목 카드로 갑니다. ' +
         '<a href="https://github.com/JHKim0603/stockdashboard/blob/master/backtest/INDEX-SIGNALS.md" target="_blank" rel="noopener">검증 자세히</a></p></div></details>';
+      // 상장 이후 3단계에 들어간 날(2026-12-06, 사용자: "3,4번 진행해줘" — 시각화 검토 추천 4번). 접힌 칸, 고른 종목 하나를 그린다.
+      // 월말 종가(배당 포함, 로그 눈금)에 분할 3단계 진입을 점으로 찍고, 10개월선 아래(다음 달 현금)였던 기간을 파란 띠로 깐다.
+      // 자료는 scripts/index_signals_live.py 의 hist(검증과 같은 단계 계산). 그리기는 아래 drawHist.
+      if (HS.length) {
+        h += '<details class="ix-more ix-hist"><summary>상장 이후 3단계(적극 매수)에 들어간 날 · ' + HS.map(it => esc(it.sym) + ' ' + it.hist.s3.length + '번').join(', ') + '</summary>' +
+          '<div class="vis-sub">월말 종가(배당 포함)를 로그 눈금으로 그리고 분할 3단계에 들어간 날을 찍었습니다. 점에 마우스를 올리거나 누르면 그때 상황과 1년 뒤 결과가 보입니다. ' +
+          '3단계 규칙은 지금과 같고(52주 고점 대비 −' + H3.dd + '%, VIX ' + H3.vix + ' 이상), 52주 고점을 구하려면 1년이 필요해 상장 1년 뒤부터 셉니다.</div>' +
+          '<div class="ix-seg" role="group" aria-label="종목 고르기">' + HS.map(it => '<button type="button" class="size-toggle' + (it.sym === hSym ? ' on' : '') + '" aria-pressed="' + (it.sym === hSym) + '" data-sym="' + esc(it.sym) + '">' + esc(it.sym) + '</button>').join("") + '</div>' +
+          '<p class="ix-hsum"></p><div class="ix-hfig"><svg class="ix-hsvg" role="img"></svg><div class="ix-tip" hidden></div></div>' +
+          '<div class="ix-legend"><span><i class="ix-sw cash"></i>10개월선 아래(다음 달 현금)인 기간</span><span><i class="ix-sw dot"></i>고점 대비 −' + H3.dd + '%로 3단계</span>' +
+          '<span><i class="ix-sw ring"></i>VIX ' + H3.vix + ' 이상으로 3단계</span></div>' +
+          '<div class="fc-scroll"><table class="his-t ix-ht"></table></div>' +
+          '<div class="ix-note">과거 흐름이며 앞으로도 같다는 뜻은 아닙니다. 매매를 권하는 것이 아닙니다.</div></details>';
+      }
     }
     if (F.note) h += '<div class="his-fail">' + esc(F.note) + '</div>';
     host.innerHTML = h;
@@ -5889,10 +5953,104 @@
       svg.setAttribute("viewBox", "0 0 " + W + " " + H);
       svg.innerHTML = g;
     });
+    // 상장 이후 3단계 그림(접힌 칸이 열려 있을 때만 그린다). 가로는 달 순서, 세로는 로그 눈금. 점은 그날 종가(배당 포함) 자리.
+    let hP = [];
+    const drawHist = () => {
+      const box = host.querySelector(".ix-hist"), it = HS.find(x => x.sym === hSym);
+      if (!box || !box.open || !it) return;
+      const m = it.hist.months.filter(r => r[1] > 0), ev = it.hist.s3, n = m.length;
+      const fig = box.querySelector(".ix-hfig"), svg = fig.querySelector("svg");
+      const W = fig.clientWidth, H = fig.clientHeight;
+      if (!W || n < 24) return;
+      // 요약: 횟수, 1년 뒤 오른 횟수와 가운데 값, 1년 뒤에도 더 낮았던 때, 10개월선 아래에서 들어간 때
+      const done = ev.filter(e => e.r1y !== null), up = done.filter(e => e.r1y > 0).length;
+      const srt = done.map(e => e.r1y).sort((a, b) => a - b), med = srt.length ? (srt.length % 2 ? srt[(srt.length - 1) / 2] : (srt[srt.length / 2 - 1] + srt[srt.length / 2]) / 2) : null;
+      const lowr = done.filter(e => e.r1y < 0), worst = lowr.reduce((a, e) => !a || e.r1y < a.r1y ? e : a, null);
+      const bel = done.filter(e => e.hold === false), belUp = bel.filter(e => e.r1y > 0).length, nv = ev.filter(e => e.byVix).length;
+      box.querySelector(".ix-hsum").innerHTML = '<b>' + esc(it.sym) + '</b>는 ' + it.hist.from.slice(0, 4) + '년 상장 이후 3단계에 <b>' + ev.length + '번</b> 들어갔습니다(VIX 기준 ' + nv + '번). ' +
+        (done.length ? '1년이 지난 ' + done.length + '번 중 <b>' + up + '번</b> 올랐고 1년 뒤 가운데 ' + one(med) + '입니다. ' : '') +
+        (worst ? '1년 뒤에도 더 낮았던 때가 ' + lowr.length + '번 있었고, 가장 나빴던 때는 ' + md(worst.d) + '로 1년 뒤 ' + one(worst.r1y) + '였습니다. ' : '') +
+        (bel.length ? '10개월선 아래에서 들어간 ' + bel.length + '번 중 ' + belUp + '번 올랐습니다.' : '');
+      const small = W < 520, padL = 40, padR = 30, padT = 8, padB = 20;
+      const vs = m.map(r => r[1]), lo = Math.log(Math.min(...vs) * 0.9), hi = Math.log(Math.max(...vs) * 1.08);
+      const X = i => padL + i / (n - 1) * (W - padL - padR), Y = v => padT + (1 - (Math.log(v) - lo) / (hi - lo)) * (H - padT - padB);
+      const mi = {}; m.forEach((r, i) => { mi[r[0]] = i; });
+      // 날짜의 가로 자리: 전달 말 점과 그달 말 점 사이를 날짜 비율로
+      const XD = d => { const i = mi[d.slice(0, 7)]; if (i === undefined) return null; const dim = new Date(Date.UTC(+d.slice(0, 4), +d.slice(5, 7), 0)).getUTCDate(); return X(Math.max(0, i - 1 + +d.slice(8, 10) / dim)); };
+      let g = '';
+      // 10개월선 아래였던 기간: 그 월말이 10개월 평균 아래면 다음 월말까지 현금. 이어지는 달은 한 띠로.
+      let run = -1;
+      for (let i = 9; i < n; i++) {
+        const below = i < n - 1 && m[i][1] < m.slice(i - 9, i + 1).reduce((a, r) => a + r[1], 0) / 10;
+        if (below && run < 0) run = i;
+        if (!below && run >= 0) { g += '<rect class="cash" x="' + X(run).toFixed(1) + '" y="' + padT + '" width="' + (X(i) - X(run)).toFixed(1) + '" height="' + (H - padT - padB) + '"/>'; run = -1; }
+      }
+      [1, 2, 5, 10, 20, 50, 100, 200, 500, 1000, 2000, 5000].filter(v => Math.log(v) > lo && Math.log(v) < hi).forEach(v => {
+        const y = Y(v);
+        g += '<line class="gl" x1="' + padL + '" x2="' + (W - padR) + '" y1="' + y.toFixed(1) + '" y2="' + y.toFixed(1) + '"/><text x="' + (padL - 5) + '" y="' + (y + 4).toFixed(1) + '" text-anchor="end">$' + v + '</text>';
+      });
+      for (let yr = +m[0][0].slice(0, 4) + 1; yr <= +m[n - 1][0].slice(0, 4); yr++) {
+        if (yr % (small ? 10 : 5)) continue;
+        const x = XD(yr + "-01-01");
+        if (x !== null) g += '<text x="' + x.toFixed(1) + '" y="' + (H - 4) + '" text-anchor="middle">' + yr + '</text>';
+      }
+      g += '<path class="px" d="' + m.map((r, i) => (i ? "L" : "M") + X(i).toFixed(1) + "," + Y(r[1]).toFixed(1)).join("") + '"/>';
+      hP = ev.map(e => ({ e, x: XD(e.d), y: Y(e.px) })).filter(p => p.x !== null);
+      hP.forEach(p => { g += '<circle class="ev' + (p.e.byVix ? ' vx' : '') + '" cx="' + p.x.toFixed(1) + '" cy="' + p.y.toFixed(1) + '" r="5.5"/>'; });
+      const lx = X(n - 1), ly = Y(m[n - 1][1]);
+      g += '<circle class="now" cx="' + lx.toFixed(1) + '" cy="' + ly.toFixed(1) + '" r="3.5"/><text class="nowl" x="' + (lx + 6).toFixed(1) + '" y="' + (ly + 4).toFixed(1) + '">지금</text>';
+      g += '<rect class="hit" x="0" y="0" width="' + W + '" height="' + H + '"/>';
+      svg.setAttribute("viewBox", "0 0 " + W + " " + H);
+      svg.setAttribute("aria-label", it.name + " 상장 이후 월말 종가와 3단계에 들어간 날 " + ev.length + "번");
+      svg.innerHTML = g;
+      // 표(최근 것부터): 들어간 날, 이유(켠 조건의 값, 작은 글씨는 다른 값), 그때 10개월선, 1년 뒤. 휴대폰에서도 줄이 꺾이지 않게 넷으로.
+      const ddT = e => '고점 대비 −' + (e.dd * 100).toFixed(1) + '%', vxT = e => e.vix === null ? '' : 'VIX ' + e.vix.toFixed(1);
+      box.querySelector(".ix-ht").innerHTML = '<thead><tr><th>들어간 날</th><th>이유</th><th>10개월선</th><th>1년 뒤</th></tr></thead><tbody>' +
+        ev.slice().reverse().map(e => '<tr><td>' + e.d.slice(0, 4) + '.' + (+e.d.slice(5, 7)) + '.' + (+e.d.slice(8, 10)) + '</td><td>' +
+          (e.byVix ? vxT(e) + '<small>' + ddT(e) + '</small>' : ddT(e) + (e.vix === null ? '' : '<small>' + vxT(e) + '</small>')) + '</td><td>' + (e.hold === null ? '–' : e.hold ? '위' : '아래') +
+          '</td><td class="' + (e.r1y === null ? '' : e.r1y >= 0 ? 'up' : 'down') + '">' + (e.r1y === null ? '아직' : one(e.r1y)) + '</td></tr>').join("") + '</tbody>';
+    };
+    {
+      const box = host.querySelector(".ix-hist");
+      if (box) {
+        const fig = box.querySelector(".ix-hfig"), tip = fig.querySelector(".ix-tip");
+        // 점 가까이(24px 안)에 오면 그 점의 상황과 1년 뒤 결과
+        const move = e => {
+          const r0 = fig.getBoundingClientRect(), px = e.clientX - r0.left, py = e.clientY - r0.top;
+          let best = null, bd = 24;
+          hP.forEach(p => { const d = Math.hypot(p.x - px, p.y - py); if (d < bd) { bd = d; best = p; } });
+          if (!best) { tip.hidden = true; return; }
+          const v = best.e;
+          tip.innerHTML = '<b>' + md(v.d) + '</b> 3단계<br>' + (v.byVix ? 'VIX ' + v.vix.toFixed(1) + '(고점 대비 −' + (v.dd * 100).toFixed(1) + '%)' : '고점 대비 −' + (v.dd * 100).toFixed(1) + '%' + (v.vix !== null ? ', VIX ' + v.vix.toFixed(1) : '')) +
+            '<br>그때 10개월선 ' + (v.hold === null ? '–' : v.hold ? '위' : '아래') + '<br>1년 뒤 ' + (v.r1y === null ? '아직' : '<b class="' + (v.r1y >= 0 ? 'up' : 'down') + '">' + one(v.r1y) + '</b>');
+          tip.hidden = false;
+          const w = tip.offsetWidth, th = tip.offsetHeight, W = fig.clientWidth;
+          tip.style.left = Math.max(0, Math.min(W - w, best.x + 12 + w > W ? best.x - w - 12 : best.x + 12)) + "px";
+          tip.style.top = Math.max(0, best.y - th - 6) + "px";
+        };
+        const svg = fig.querySelector("svg");
+        svg.addEventListener("pointermove", move);
+        svg.addEventListener("pointerdown", move);
+        // 터치는 손을 떼면 pointerleave 가 바로 와서 설명이 사라졌다. 터치일 때는 다른 곳을 누를 때까지 둔다.
+        svg.addEventListener("pointerleave", e => { if (e.pointerType !== "touch") tip.hidden = true; });
+        box.addEventListener("click", e => {
+          const b = e.target.closest(".ix-seg button");
+          if (!b) return;
+          hSym = b.dataset.sym;
+          box.querySelectorAll(".ix-seg button").forEach(x => { x.classList.toggle("on", x === b); x.setAttribute("aria-pressed", String(x === b)); });
+          tip.hidden = true;
+          drawHist();
+        });
+      }
+    }
     drawTen();
-    host.addEventListener("toggle", e => { if (e.target.classList && e.target.classList.contains("ix-fig") && e.target.open) drawTen(); }, true);
+    host.addEventListener("toggle", e => {
+      if (!e.target.classList || !e.target.open) return;
+      if (e.target.classList.contains("ix-fig")) drawTen();
+      if (e.target.classList.contains("ix-hist")) drawHist();
+    }, true);
     let lastW = window.innerWidth, rt;
-    window.addEventListener("resize", () => { clearTimeout(rt); rt = setTimeout(() => { if (window.innerWidth !== lastW) { lastW = window.innerWidth; drawTen(); } }, 150); });
+    window.addEventListener("resize", () => { clearTimeout(rt); rt = setTimeout(() => { if (window.innerWidth !== lastW) { lastW = window.innerWidth; drawTen(); drawHist(); } }, 150); });
     host.addEventListener("click", e => { const r = e.target.closest(".ix-name"); if (!r) return; const c = r.closest("[data-sym]"); const i = c ? idxOfSymbol(c.dataset.sym) : -1; if (i >= 0) goCard(i); });
   })();
 
