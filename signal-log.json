@@ -162,10 +162,10 @@
       "symbol": "ETH-USD",
       "name": "이더리움",
       "kind": "crypto",
-      "signal": "분할 2단계",
-      "level": 2,
+      "signal": "이평선 매수 기준(180일선)",
+      "level": 0,
       "date": "2026-11-10",
-      "price": 2113.86,
+      "price": 2120.64,
       "currency": "$",
       "bench": null,
       "benchPrice": null,
@@ -175,10 +175,10 @@
       "symbol": "ETH-USD",
       "name": "이더리움",
       "kind": "crypto",
-      "signal": "이평선 매수 기준(180일선)",
-      "level": 0,
+      "signal": "분할 2단계",
+      "level": 2,
       "date": "2026-11-10",
-      "price": 2120.64,
+      "price": 2113.86,
       "currency": "$",
       "bench": null,
       "benchPrice": null,
@@ -342,7 +342,12 @@
     }
   ],
   "episodes": {
-    "005930.KS": {
+    "ETH-USD": {
+      "start": "2026-11-08",
+      "maxLevel": 3,
+      "end": null
+    },
+    "SNDK": {
       "start": "2026-11-06",
       "maxLevel": 3,
       "end": null
@@ -352,34 +357,9 @@
       "maxLevel": 1,
       "end": "2026-11-25"
     },
-    "QLD": {
-      "start": "2026-11-06",
-      "maxLevel": 3,
-      "end": null
-    },
-    "SPCX": {
-      "start": "2026-11-27",
-      "maxLevel": 3,
-      "end": null
-    },
-    "NVDA": {
-      "start": "2026-11-06",
-      "maxLevel": 3,
-      "end": null
-    },
     "QQQ": {
       "start": "2026-12-04",
       "maxLevel": 1,
-      "end": null
-    },
-    "PLTR": {
-      "start": "2026-11-06",
-      "maxLevel": 3,
-      "end": null
-    },
-    "ETH-USD": {
-      "start": "2026-11-08",
-      "maxLevel": 3,
       "end": null
     },
     "^IXIC": {
@@ -387,22 +367,27 @@
       "maxLevel": 1,
       "end": null
     },
-    "MU": {
-      "start": "2026-11-06",
-      "maxLevel": 3,
-      "end": null
-    },
     "BTC-KRW": {
       "start": "2026-11-08",
       "maxLevel": 3,
       "end": null
     },
-    "GOOGL": {
+    "MSFT": {
+      "start": "2026-11-19",
+      "maxLevel": 2,
+      "end": null
+    },
+    "PLTR": {
       "start": "2026-11-06",
       "maxLevel": 3,
       "end": null
     },
-    "SNDK": {
+    "005930.KS": {
+      "start": "2026-11-06",
+      "maxLevel": 3,
+      "end": null
+    },
+    "NVDA": {
       "start": "2026-11-06",
       "maxLevel": 3,
       "end": null
@@ -412,12 +397,27 @@
       "maxLevel": 3,
       "end": null
     },
-    "MSFT": {
-      "start": "2026-11-19",
-      "maxLevel": 2,
+    "SPCX": {
+      "start": "2026-11-27",
+      "maxLevel": 3,
+      "end": null
+    },
+    "QLD": {
+      "start": "2026-11-06",
+      "maxLevel": 3,
+      "end": null
+    },
+    "MU": {
+      "start": "2026-11-06",
+      "maxLevel": 3,
       "end": null
     },
     "000660.KS": {
+      "start": "2026-11-06",
+      "maxLevel": 3,
+      "end": null
+    },
+    "GOOGL": {
       "start": "2026-11-06",
       "maxLevel": 3,
       "end": null
