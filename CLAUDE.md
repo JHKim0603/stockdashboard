@@ -24,6 +24,9 @@
     2026-12-06 부터 카드와 메일 그림은 판정 중심입니다(판정 띠 → 과거 같은 자리 vs 아무 날 막대 → 체크리스트 → 가격 사다리). 판정 기준(내 규칙이
     켜졌는지 + 그 종목이 따라가는 지수의 같은 자리 성적이 아무 날보다 3%p 넘게 높은지·낮은지)과 문구는 화면 `verdictOf`·`VD`, 메일 그림
     `stock_idxgauge`, 메일 글 `$ixVdTitle` 세 곳이 같아야 합니다. 표 아래 설명의 `judge` 도 같은 3%p 기준입니다.
+    같은 날 종목 카드 그래프에 매수 구간 띠(`.stage-band`, 매수 단계 지도와 같은 청록 농도)를, 이 구역 맨 아래에 접힌 칸 '상장 이후 3단계에 들어간 날'
+    (`hist`, `drawHist`)을 더했습니다. 단계 계산은 `backtest/index_signals.py` 의 `stage_levels`·`stage_entries` 하나를 검증(`combo`)과 라이브(`stage3_hist`)가
+    같이 씁니다. 단계 규칙을 바꾸면 검증을 다시 돌려 성적 파일과 이 그림이 같은 계산인지 봅니다.
   - `backtest/index_rules.py`(결과 `INDEX-RULES.md`): 지수 분할 단계 기준 비교(2026-12-05). 하락 기준(−10·−20·−30%)은 그대로 두고 미국 지수(QQQ, SPY,
     나스닥, S&P 500)만 VIX 40 이상이면 3단계입니다(`buy-rules.json` 의 `dip.vixRule`). 대시보드 `Get-DipSignal` 과 `backtest/backtest.py` 가 같은 규칙을
     씁니다(VIX 는 그날이나 그 앞 가장 가까운 날 종가). 결과를 본 뒤 고른 규칙이라 기준값을 성적에 맞춰 더 고치지 않습니다.
