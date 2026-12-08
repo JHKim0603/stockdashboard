@@ -370,8 +370,8 @@ def main():
             r = res[nm][k]
             if r is None or r["n"] < PASS["n"]: why.append(f"{nm} {0 if r is None else r['n']}번만 켜짐(기준 {PASS['n']}번)"); continue
             y, q = r["1년"], r["3개월"]
-            if y is None or y["pct"] < PASS["pct1y"]: why.append(f"{nm} 1년 백분위 {y['pct']:.0f}(기준 {PASS['pct1y']})" if y else f"{nm} 1년 자료 없음")
-            if q is None or q["pct"] < PASS["pct3m"]: why.append(f"{nm} 3개월 백분위 {q['pct']:.0f}(기준 {PASS['pct3m']})" if q else f"{nm} 3개월 자료 없음")
+            if y is None or y["pct"] < PASS["pct1y"]: why.append(f"{nm} 1년 점수 {y['pct']:.0f}(기준 {PASS['pct1y']})" if y else f"{nm} 1년 자료 없음")
+            if q is None or q["pct"] < PASS["pct3m"]: why.append(f"{nm} 3개월 점수 {q['pct']:.0f}(기준 {PASS['pct3m']})" if q else f"{nm} 3개월 자료 없음")
             nd = 1 if y is not None and pc(y["hit"]) == pc(y["baseHit"]) else 0  # 반올림하면 같아 보일 때는 소수 첫째 자리까지
             if y is not None and y["hit"] < y["baseHit"]: why.append(f"{nm} 1년 뒤 오른 비율 {pc(y['hit'], nd)}로 평소 {pc(y['baseHit'], nd)}보다 낮음")
         good = sum(1 for lab, a, b in PERIODS["S&P 500"] if per["S&P 500"][k][lab] and per["S&P 500"][k][lab]["1년"] and per["S&P 500"][k][lab]["1년"]["pct"] > 50)

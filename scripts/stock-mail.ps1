@@ -167,7 +167,7 @@ $rowsHtml = foreach ($s in $stocks) {
         # 종목 이름이나 티커가 제목에 있는 기사만, 국내 기사를 먼저(S&P 500 칸에 'Ingram Micro, S&P SmallCap 600 편입'이 붙었다).
         $nTerms = Get-NewsTerms $s
         $nCands = @($s.news | Where-Object { $_ -and $_.title -and (Test-TitleHasAny ([string]$_.title) $nTerms) })
-        $nPick = @(@($nCands | Where-Object { -not $_.titleOriginal }) + @($nCands | Where-Object { $_.titleOriginal }) | Select-Object -First 1)
+        $nPick = @($nCands | Select-Object -First 1)
         $newsLines = foreach ($n in $nPick) {
             $tag = switch ($n.sentiment) {
                 "good" { "<span style='color:#c62828;font-weight:700;'>[호재]</span> " }
@@ -290,7 +290,7 @@ $ixPct = {
 $ixHit = { param($v) "$([math]::Round([double]$v * 100, [MidpointRounding]::AwayFromZero).ToString('0', $invC))%" }
 $ixMd = { param($d) $t = [datetime]::ParseExact([string]$d, "yyyy-MM-dd", $invC); "$($t.Month)/$($t.Day)($('일월화수목금토'[[int]$t.DayOfWeek]))" }
 $ixZn = @("관망", "1차 매수", "추가 매수", "적극 매수")
-# 판정: 내 규칙(분할 단계)이 켜졌는지 + 그 종목이 따라가는 지수의 과거 같은 자리(단계 × 10개월선) 1년 뒤 오른 비율이 아무 날보다
+# 판정: 내 규칙(분할 단계)이 켜졌는지 + 그 종목이 따라가는 지수의 과거 같은 조건(단계 × 10개월선) 1년 뒤 오른 비율이 평소보다
 # 3%p 넘게 높은지·낮은지. 화면 verdictOf, 메일 그림(mail_charts.py stock_idxgauge)과 같은 기준·같은 말이다. 단계 전이면 1단계가 켜질 때의 자리.
 $ixVdTitle = @{ good = "매수 신호 켜짐 · 과거 성적 평소보다 높음"; mid = "매수 신호 켜짐 · 과거 성적 평소와 비슷"; warn = "매수 신호 켜짐 · 과거 성적 평소보다 낮음"; off = "추가 매수 신호 없음" }
 $ixVdColor = @{ good = "#0f766e"; mid = "#0f766e"; warn = "#8f5200"; off = "#52514e" }
@@ -310,7 +310,7 @@ if ($idxSig -and @($idxSig.items).Count) {
         $lv = if ($dip) { [math]::Min(3, [int]$dip.level) } else { @($steps | Where-Object { $ddP -ge $_ }).Count }
         $hi = if ($stk -and $stk.rangeHigh) { [double]$stk.rangeHigh } else { [double]$it.close / (1 - [double]$it.dd) }
         $px = if ($stk -and @($stk.series).Count) { [double]@($stk.series)[-1] } else { [double]$it.close }
-        $stTxt = if ($lv) { "$($ixZn[$lv]) 구간($($lv)단계$(if ($dip -and $dip.byVix) { ', VIX 40 이상' }))" } else { "단계 전(관망), 적립은 그대로" }
+        $stTxt = if ($lv) { "$($ixZn[$lv]) 구간($($lv)단계$(if ($dip -and $dip.byVix) { ', VIX 40 이상' }))" } else { "1단계 전(관망), 적립은 그대로" }
         $mEnd = if ($it.trend) { [datetime]::ParseExact([string]$it.trend.monthEnd, "yyyy-MM-dd", $invC).Month } else { 0 }
         $nextTxt = if ($lv -ge 3) { "더 아래 단계는 없습니다." } else {
             $np = $hi * (1 - $steps[$lv] / 100)
@@ -361,7 +361,7 @@ if ($idxSig -and @($idxSig.items).Count) {
             }
         }
         $pastTxt = if ($vCell -and $vBase) {
-            " $(if ($lv) { '과거 같은 자리' } else { '1단계가 켜지면' })($(if ($lv -ge 3) { '3단계' } else { '1·2단계' }) + 10개월선 $(if ($tr.hold) { '위' } else { '아래' })) 1년 뒤 오른 비율 <b>$(& $ixHit $vCell.hit)</b>($(& $ixEnc $it.index) $($vCell.n)번, 아무 날 $(& $ixHit $vBase.hit))."
+            " $(if ($lv) { '과거 같은 조건' } else { '1단계가 켜지면' })($(if ($lv -ge 3) { '3단계' } else { '1·2단계' }), 10개월선 $(if ($tr.hold) { '위' } else { '아래' })) 1년 뒤 오른 비율 <b>$(& $ixHit $vCell.hit)</b>($(& $ixEnc $it.index) $($vCell.n)번, 평소 $(& $ixHit $vBase.hit))."
         } else { "" }
         $sg = @{}; foreach ($s in @($it.sig)) { $sg[[string]$s.k] = $s }
         $on = @($it.sig | Where-Object { $_.on -and -not $ixPass[[string]$_.k] } | ForEach-Object { $ixNames[[string]$_.k] })
@@ -384,8 +384,8 @@ $(Get-MailLabel 'QQQ·SPY 매수 지표')
 <div style="$mailCard border-left:4px solid #0f766e;">
   <!--MAIL_CHART_IDX-->
   $($ixRows -join "")
-  <div style="font-size:12.5px;color:#52514e;margin-top:6px;line-height:1.6;">$(if ($ixOthers.Count) { "그 밖에 켜진 지표: $(& $ixEnc ($ixOthers -join '. ')). 검증에서 아무 날 산 것과 큰 차이가 없던 지표입니다." } else { "그 밖에 켜진 지표는 없습니다." })</div>
-  <div style="font-size:12px;color:#898781;margin-top:6px;line-height:1.5;">판정은 내 분할 매수 규칙이 켜졌는지와, 과거 같은 자리의 1년 뒤 오른 비율이 아무 날보다 3%p 넘게 높은지·낮은지로 정합니다(미리 정한 조건으로 시험한 것이 아니라 나눠 본 결과라 앞으로는 차이가 더 작을 수 있습니다). 1단계는 1차 매수, 2단계는 추가 매수, 3단계는 적극 매수 구간입니다. 후보 13개를 S&amp;P 500(1950년~)과 나스닥100(1985년~)으로 검증했습니다.$ixRec$tRec 과거 흐름이며 매매를 권하는 것이 아닙니다.</div>
+  <div style="font-size:12.5px;color:#52514e;margin-top:6px;line-height:1.6;">$(if ($ixOthers.Count) { "그 밖에 켜진 지표: $(& $ixEnc ($ixOthers -join '. ')). 검증에서 평소와 큰 차이가 없던 지표입니다." } else { "그 밖에 켜진 지표는 없습니다." })</div>
+  <div style="font-size:12px;color:#898781;margin-top:6px;line-height:1.5;">판정은 내 분할 매수 규칙이 켜졌는지와, 과거 같은 조건의 1년 뒤 오른 비율이 평소보다 3%p 넘게 높은지·낮은지로 정합니다(미리 정한 조건으로 시험한 것이 아니라 나눠 본 결과라 앞으로는 차이가 더 작을 수 있습니다). 1단계는 1차 매수, 2단계는 추가 매수, 3단계는 적극 매수 구간입니다. 후보 13개를 S&amp;P 500(1950년~)과 나스닥100(1985년~)으로 검증했습니다.$ixRec$tRec 과거 흐름이며 매매를 권하는 것이 아닙니다.</div>
   $(if ($idxSigNote) { "<div style='font-size:12px;color:#a15c00;margin-top:6px;line-height:1.5;'>$(& $ixEnc $idxSigNote)</div>" })
 </div>
 "@
@@ -728,7 +728,7 @@ $emailHtml = @"
   $(Get-MailLabel '종목별 상세')
   $detailHtml
   <div style="margin-top:22px;font-size:12px;color:#898781;line-height:1.6;">
-    출처: 시세 Yahoo Finance, 뉴스 Google 뉴스(영문 기사는 자동 번역), 메모리 가격 DRAMeXchange(TrendForce), 증시 자금 금융투자협회, 외국인 매매 네이버 증권, 코인 공포·탐욕지수 Alternative.me. 개인 투자 판단의 참고용 요약입니다.<br>
+    출처: 시세 Yahoo Finance, 뉴스 Google 뉴스(국내 기사가 없는 종목만 영문 원문 제목), 메모리 가격 DRAMeXchange(TrendForce), 증시 자금 금융투자협회, 외국인 매매 네이버 증권, 코인 공포·탐욕지수 Alternative.me. 개인 투자 판단의 참고용 요약입니다.<br>
     실적, 목표주가, 이동평균선, 전체 차트는 <a href="$dashboardUrl" style="color:#0f766e;">대시보드</a>에서 확인하시기 바랍니다.
   </div>
 </div>

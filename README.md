@@ -31,9 +31,6 @@ Local stock-summary dashboard. No backend, no build step — just PowerShell + a
   with a plain-language trend comment (cross event, 정배열/역배열), sparkline with hover tooltip,
   a "최근 이슈" news list (real article titles/links, not AI-written summaries), 실적/목표주가
   popups. See "What's on the page" below.
-- `translation-cache.json` — English headline → Korean translations, committed back by the
-  workflow so each run doesn't re-translate (and hit 429s) from an empty cache. `fix: 1` 은 'shares'를 '공유'로
-  옮겨 한 번 더 번역한 항목입니다(다음 실행에서 다시 묻지 않음).
 - `earnings-cache.json` — next earnings dates as fetched by the day's (KST) first run; later runs
   that day reuse them instead of asking Nasdaq again. Committed back by the workflow.
 - `signal-log.json` — 신호 실전 기록부(신호가 켜진 날짜·종가·시장 지수 값, 분할 단계 구간). 스크립트가 쓰고 workflow 가 커밋합니다.
@@ -604,6 +601,29 @@ Local stock-summary dashboard. No backend, no build step — just PowerShell + a
   상장 이후 그림·실적표 '예상' 표시·밸류에이션 축). 모두 12px 로 올렸습니다.
   - 점검: 공개 페이지에 같은 변경을 넣어 지연 그리기를 끄고 접힌 곳을 모두 연 뒤 1440·390px 에서 12px 미만 글자 54개 → 0개,
     바뀐 부품의 글자 겹침 0건, 가로 넘침·JS 오류 없음.
+- **표현 점검 뒤 정리, 종목 기사는 국내 기사만 (2026-12-08)**: 사용자 요청("3개대시보드 모두 부적합한 표현이있는지 점검해줘 어색한 한글표현")에
+  화면·메일 글을 모두 뽑아 읽고 고칠 곳을 보고했고, "1,2번 둘다 그렇게 해줘 국내기사만 싣고 없는 종목은 영문기사 제목으로"에 따라 넣었습니다.
+  - 같은 기준을 '아무 날', '모든 날', '날마다 샀을 때', '평소' 네 가지로 부르던 것을 '평소(모든 날)'로 맞췄습니다. '아무 날'은 공통 규칙이 피하라고 적은 만든 말입니다.
+  - 통계 말: '백분위'는 '점수'(0~100, 50이 평소), 중앙값 뜻의 '가운데'는 '보통', '나쁜 10%는 −20%'는 '열 번 중 한 번은 20% 넘게 빠졌습니다'로 바꿨습니다.
+    `backtest/index_signals.py` 의 탈락 이유 문구와 그 결과인 `index-signal-stats.json` 도 같게 고쳤습니다.
+  - '과거 같은 자리'는 '과거 같은 조건', 막대 이름 '이 자리'·'그 자리'는 '지금 조건'·'켜질 때'로 바꿨습니다. '판정 = 내 분할 매수 규칙 + 과거 같은 자리 성적'처럼
+    기호로 쓴 문장은 문장으로 풀고, '나스닥100 따라감'은 '나스닥100 추종', '단계 전'은 '1단계 전'으로 바꿨습니다.
+  - 조사 오류 '나스닥를 같은 출발점에'를 '나스닥을'로 고쳤습니다. '아무 날(82%)과'를 '평소'로 바꾸면서 생길 '평소(82%)과'도 '와'로 맞췄습니다.
+  - 괄호 안 괄호 두 곳(10개월선 설명 '(4/30(목) 월말부터 위)', 증시 자금 안내 '(12/3(목) 기준)'), 날짜 '12/08 기준'·'25년 12/3'·'2017-09-21부터'를
+    '12/8 기준'·'2025년 12/3'·'2017년 9/21부터'로 고쳤습니다. 금액 '24.57조원'·'+569억원'은 '24.57조 원'·'+569억 원'으로 띄었습니다.
+  - 그 밖에 '목돈 1을', '201개 창'('201가지 경우'), '(왼쪽이 계속 보유)', 'Nasdaq 이 주는 최근 4번부터 쌓아 갑니다', '실제로 그만큼 들었습니다',
+    '같은 규칙을 다시 돌린 결과', '최신 생성 데이터', '들락날락해', 'VIX 40 이상이면 3단계(+17.4)'('17.4 더 오르면'), '120일 안'('4개월 안'),
+    '1년 보유하면 67%가 올랐습니다'('1년이 지나 오른 경우는 67%였습니다'), 과거 기반 예상 표 머리 '1개월 오차 / 평소 비율과 견줌'을 고쳤습니다.
+  - 종목 기사(사용자 결정): 국내 기사만 싣고, 제목에 종목 이름이 든 국내 기사가 없을 때만 영문 기사를 원문 제목 그대로('영문 기사' 표시) 싣습니다.
+    - 영문 제목 기계 번역과 `translation-cache.json` 을 없앴습니다. 번역 제목이 'SanDisk가 증기를 잃었습니다', '…OpenAI 드래그를 실행함에 따라'처럼 뜻이 통하지 않았습니다.
+      워크플로가 커밋하는 파일 목록에서도 뺐고, 봇 커밋 이름은 'chore: accumulate caches'입니다.
+    - 미국 종목은 `watchlist.json` 의 `NewsQueryKo`(한글 검색어: 엔비디아, 구글 알파벳, 나스닥 지수 등)로 국내 기사를 받습니다. 한국어가 기본인 종목(국내 종목,
+      QQQ·SPY·QLD, 코인, 코스피)은 국내 기사가 없을 때만 `NewsQueryEn`(영문 검색어)으로 받습니다. 요즘 이슈의 주제 집계는 전처럼 종목의 기본 언어(`NewsLang`) 기사만 셉니다.
+    - 한국어 검색에 섞여 온 영어 제목은 영문 기사로 봅니다. 출처 이름이 주소뿐인 기사('www.tmgm.com' 등, `news-filter.ps1`, 업무 대시보드와 같은 파일),
+      토스 쇼핑 상품 글(`toss.im`), 시세 그림 페이지('… Seasonal Returns Chart'), 옵션 거래 자동 알림('Options Whale Alert')을 거릅니다.
+    - 12/8 이 PC 실행: 17개 종목 기사 57건 중 영문 1건(QLD), 나머지는 국내 기사였습니다.
+  - 점검: 공개 페이지에 같은 변경을 넣어 고치기 전·후 화면 글(마우스를 올리면 나오는 설명 포함)을 모두 뽑아 견줬고, 의도한 문장만 바뀌었습니다.
+    이 PC에서 수집 스크립트를 메일 없이 두 번 돌려 기사·문장을 확인했고, GitHub 시험 실행으로 화면과 메일 그림을 확인했습니다.
 
 ## Usage
 
@@ -626,6 +646,10 @@ auto-derived from the symbol: `.KS` → KOSPI, `.KQ` → KOSDAQ, `^` prefix → 
 is assumed NASDAQ. Add an explicit `"DisplayName"`, `"NewsQuery"`, `"MarketLabel"`, or
 `"FinanceCode"` in the same entry to override any of those. NYSE tickers need an explicit
 `"FinanceCode": "SYMBOL.N"` since the auto-default assumes NASDAQ (`SYMBOL.O`).
+
+종목 기사는 국내 기사만 싣고, 국내 기사가 없을 때만 영문 기사를 원문 제목으로 싣습니다(2026-12-08). 미국 종목은 `"DisplayName"` 이 한글이면 그 이름으로
+국내 기사를 찾고, 다른 검색어가 필요하면 `"NewsQueryKo"`(예: `"구글 알파벳"`)를 적습니다. 한국어가 기본인 종목에 영문 대체 기사가 필요하면
+`"NewsQueryEn"` 을 적습니다. 기사는 제목에 화면 이름, 티커, 검색어의 이름 낱말이 들어간 것만 남습니다.
 
 갓 상장한 종목도 그대로 넣으면 됩니다(예: SPCX). 자료가 모자란 이평선과 기간 등락은 빈칸으로 두고, 상장 1년 안이면 카드에 상장 달을 적습니다.
 넣은 날 이미 분할 단계 안이면 신호 실전 기록부에 '시작일' 신호로 남습니다.
@@ -724,7 +748,7 @@ The schedule has four morning slots (KST 08:11 / 09:37 / 11:19 / 13:43, Tue–Sa
 drops or delays scheduled runs under load — this repo's runs were drifting 2–5 hours. The first
 slot that gets through sends; the rest only refresh the page.
 
-`.last-digest` (committed back with the translation cache) holds the KST date of the last mail
+`.last-digest` (committed back with the other caches) holds the KST date of the last mail
 that actually left SMTP, and the gate compares it to today. It is written **only after a
 confirmed send**: the mail step is `continue-on-error`, so a failed send still leaves a
 successful run, and judging by run history would silence every later slot that day.

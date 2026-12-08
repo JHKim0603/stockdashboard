@@ -331,9 +331,9 @@ function Get-SignalStat {
         # 카드·메일: 두 문장. 주목할 점: 한 문장(short).
         # 카드에서는 굵은 '과거 10년 성적' 뒤에 붙는다.
         # '87%(평소 71%)'처럼 숫자만 두지 않고 평소보다 높았는지 낮았는지를 말로 붙인다(차이 5%p 안은 '비슷').
-        text  = "$($g)에서 같은 신호는 $($x.n)번 나왔고 1년 뒤 $($x.up)번($($x.hit)%) 올랐습니다. 평소(날마다 샀을 때 $($x.baseHit)%)$(Get-CompareWord $x.hit $x.baseHit)." +
+        text  = "$($g)에서 같은 신호는 $($x.n)번 나왔고 1년 뒤 $($x.up)번($($x.hit)%) 올랐습니다. 평소(모든 날 $($x.baseHit)%)$(Get-CompareWord $x.hit $x.baseHit)." +
                 $(if ($mae) { " 산 뒤 3개월 안에 보통 $mae% 더 내려갔습니다." } else { "" })
-        short = "같은 신호 뒤 1년 보유하면 $($x.hit)%가 올랐습니다(평소 $($x.baseHit)%)."
+        short = "같은 신호가 켜진 뒤 1년이 지나 오른 경우는 $($x.hit)%였습니다(평소 $($x.baseHit)%)."
     }
 }
 foreach ($st in $stocks) {
@@ -506,8 +506,8 @@ foreach ($h in @($pageHighlights | Sort-Object priority -Descending)) {
     $terms = Get-NewsTerms $stH
     $cands = @($stH.news | Where-Object { $_ -and $_.title -and [string]$_.date -ge $newsCut -and (Test-TitleHasAny ([string]$_.title) $terms) })
     # 주목할 점에는 국내 기사만 붙인다. 번역 제목이 '…인류 경쟁이 심화됨에 따라'(Anthropic 오역), '…401(k)가 큰 손실로부터…'처럼
-    # 뜻이 통하지 않거나 줄과 상관없는 글이 많았다(2026-11-12). 종목별 상세에는 번역 기사도 남는다.
-    $koNews = @($cands | Where-Object { -not $_.titleOriginal })
+    # 뜻이 통하지 않거나 줄과 상관없는 글이 많았다(2026-11-12). 2026-12-08 부터는 번역을 하지 않고, 국내 기사가 없는 종목만 영문 원문 제목이 남는다.
+    $koNews = @($cands | Where-Object { -not $_.en })
     $nw = if ($koNews.Count) { $koNews[0] } else { $null }
     if ($nw) {
         $h | Add-Member -NotePropertyName news -NotePropertyValue ([PSCustomObject]@{ title = [string]$nw.title; link = [string]$nw.link; source = [string]$nw.source; date = [string]$nw.date }) -Force
@@ -918,7 +918,7 @@ try {
         # 예시 기사: 화면에 보이는 종목 기사 중 그 주제 단어가 든 국내 기사(번역 제목은 '…전략적 AI 입력으로 전환했습니다'처럼 뜻이 어색해 쓰지 않음).
         # 카드마다 다른 기사를 쓰고, 후보가 적은 주제부터 고른다(AI 카드가 'AI 메모리' 기사를 먼저 가져가 메모리 카드에 어색한 번역 기사가 붙었음).
         $exOf = @{}; $usedEx = @{}
-        $koNews = @(foreach ($s in $stocks) { foreach ($nw in @($s.news)) { if ($nw -and $nw.title -and -not $nw.titleOriginal) { $nw } } })
+        $koNews = @(foreach ($s in $stocks) { foreach ($nw in @($s.news)) { if ($nw -and $nw.title -and -not $nw.en) { $nw } } })
         $candOf = @{}
         foreach ($r in $pick) { $kw0 = @($topicDefs | Where-Object { $_.key -eq $r.key })[0].kw; $candOf[$r.key] = @($koNews | Where-Object { [regex]::IsMatch([string]$_.title, $kw0, 'IgnoreCase') } | Sort-Object date -Descending) }
         foreach ($r in @($pick | Sort-Object { @($candOf[$_.key]).Count })) {
@@ -1144,7 +1144,7 @@ $prioList = @(foreach ($s in @($stocks | Where-Object { $_.dip -and [int]$_.dip.
     if ($null -ne $rel -and $rel -le -5) { $why += "시장보다 $([math]::Abs($rel).ToString('0'))%p 더 빠짐" }
     if ($z -ge 1) { $why += "평소 한 달 움직임의 $($z.ToString('0.0'))배 하락" }
     # 브리핑에서 종목 이름 뒤 괄호 안에 들어가므로 괄호를 겹쳐 쓰지 않는다.
-    if ($pct -ge 60 -or $pct -le 50) { $why += "과거 성적 백분위 $([int]$pct)" }
+    if ($pct -ge 60 -or $pct -le 50) { $why += "과거 성적 $([int]$pct)점" }
     [PSCustomObject]@{ symbol = $s.symbol; name = $s.name; score = [math]::Round($sHist + $sStage + $sRel + $sZ, 1); why = $why
         parts = [PSCustomObject]@{ hist = [math]::Round($sHist, 1); stage = $sStage; rel = [math]::Round($sRel, 1); z = [math]::Round($sZ, 1) } }
 })

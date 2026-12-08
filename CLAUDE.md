@@ -47,7 +47,9 @@
 - 로컬 실행(Windows PowerShell 5.1, 브라우저를 열지 않음, 몇 분): `python scripts/forecast.py`(numpy 필요, 약 35초), `python scripts/index_signals_live.py`(약 10초)
   다음 `$env:CI = "1"; .\Update-StockDashboard.ps1`.
   `forecast.json`, `index-signals.json` 이 없거나 30시간 넘게 지났으면 화면과 메일에 안내 문장이 나옵니다.
-- 로컬 실행 뒤 되돌릴 파일(봇이 관리): `translation-cache.json`, `earnings-cache.json`, `target-cache.json`, `signal-log.json`, `indicator-cache.json`, `news-topic-cache.json`, `funds-cache.json`, `.last-digest`, `forecast-log.json`(새 파일이면 지움)
+- 로컬 실행 뒤 되돌릴 파일(봇이 관리): `earnings-cache.json`, `target-cache.json`, `signal-log.json`, `indicator-cache.json`, `news-topic-cache.json`, `funds-cache.json`, `.last-digest`, `forecast-log.json`(새 파일이면 지움)
+- 종목 기사는 국내 기사만, 국내 기사가 없을 때만 영문 원문 제목(2026-12-08 사용자 결정). 기계 번역은 다시 넣지 않습니다.
+  같은 기준은 '평소(모든 날)', 통계 값은 '점수'·'보통'으로 부릅니다('아무 날', '백분위', '가운데', '자리'는 쓰지 않음).
 - 고도화 계획과 진행 상황은 `ROADMAP.md` 입니다(2026-11-29 1~3단계 끝).
 - 화면 밖 구역은 볼 때 배치합니다(`content-visibility: auto`, 2026-12-04). 화면 글을 모두 뽑거나 전체를 찍어 점검할 때는 그 설정을 끈 사본으로 봅니다.
 - 이 PC 는 C 드라이브가 거의 차 있습니다. 로컬 실행과 크롬 점검 전에 `$env:TEMP`, `$env:TMP` 를 D 드라이브 폴더로 바꾸고, 크롬 프로필도 D 드라이브에 둡니다.

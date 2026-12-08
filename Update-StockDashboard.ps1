@@ -41,6 +41,10 @@ function Resolve-TickerConfig {
         else { "NASDAQ" }
 
     $newsLang = if ($raw.NewsLang) { $raw.NewsLang } elseif ($isDomestic) { "ko" } else { "en" }
+    # 기사 검색어(2026-12-08). NewsQueryKo 는 국내 기사 검색어(기본 언어가 한국어인 종목은 NewsQuery 그대로, 미국 종목은 한글 이름),
+    # NewsQueryEn 은 국내 기사가 없을 때 쓸 영문 검색어(기본 언어가 영어인 종목은 NewsQuery 그대로).
+    $newsQueryKo = if ($raw.NewsQueryKo) { $raw.NewsQueryKo } elseif ($newsLang -eq "ko") { if ($raw.NewsQuery) { $raw.NewsQuery } else { $raw.DisplayName } } elseif ([string]$raw.DisplayName -match '[가-힣]') { $raw.DisplayName } else { $null }
+    $newsQueryEn = if ($raw.NewsQueryEn) { $raw.NewsQueryEn } elseif ($newsLang -eq "en") { $raw.NewsQuery } else { $null }
 
     # ETF 는 실적·목표주가가 없어 "FinanceMode": "none" 으로 끈다(지수와 코인처럼 네이버와 Nasdaq 실적 조회를 하지 않는다).
     $financeMode =
@@ -85,6 +89,8 @@ function Resolve-TickerConfig {
         MarketLabel = $marketLabel
         NewsQuery   = $raw.NewsQuery
         NewsLang    = $newsLang
+        NewsQueryKo = $newsQueryKo
+        NewsQueryEn = $newsQueryEn
         IsIndex     = $isIndex
         IsCrypto    = $isCrypto
         FinanceMode = $financeMode
@@ -144,143 +150,8 @@ $newsLocales = @{
 }
 $headers = @{ "User-Agent" = "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36" }
 
-# 같은 엔드포인트를 client 파라미터만 바꿔 순서대로 시도한다.
-#
-# 쿼터가 IP 하나로만 잡히는 게 아니라 client 값마다 따로 잡힌다. 실측으로, 같은 회선에서
-# client=gtx 는 429 를 돌려주는 순간에도 client=dict-chrome-ex 는 10줄 배치를 정상 응답했다.
-# 그래서 하나가 막히면 다음 것으로 넘어간다 — 같은 것을 더 조르는 재시도와는 다르다.
-#
-# dict-chrome-ex 를 앞에 둔 이유는 지금 살아 있는 쪽이기 때문이고, 응답 모양이 gtx 와 같아서
-# 파서를 하나만 쓰면 된다.
-$translateClients = @("dict-chrome-ex", "gtx")
-
-function Get-KoreanTranslation {
-    param($text)
-
-    foreach ($client in $translateClients) {
-        $uri = "https://translate.googleapis.com/translate_a/single?client=$client&sl=en&tl=ko&dt=t&q=" + [uri]::EscapeDataString($text)
-        try {
-            $resp = Invoke-WebRequest -Uri $uri -Headers $headers -UseBasicParsing -TimeoutSec 20
-            $parsed = $resp.Content | ConvertFrom-Json
-            # 입력이 길면 Google 이 $parsed[0] 아래 여러 세그먼트로 쪼개 돌려준다. 각 세그먼트의
-            # 번역문이 [0] 이라, 이어 붙이면 원래 줄바꿈이 그대로 살아난다.
-            return (($parsed[0] | ForEach-Object { $_[0] }) -join "").Trim()
-        } catch {
-            $status = if ($_.Exception.Response) { [int]$_.Exception.Response.StatusCode } else { "?" }
-            Write-Warning "번역 실패 (client=$client, HTTP $status)"
-        }
-    }
-    $null
-}
-
-# 번역 캐시. 한 번 번역한 제목은 다시 물어보지 않는다.
-#
-# 이게 핵심인 이유: 이 엔드포인트는 IP 단위 누적 요청 수로 막는데, GitHub Actions 러너는 수많은
-# 워크플로가 공유하는 클라우드 IP를 쓴다. 집 IP 에서는 통과하던 요청량이 러너에서는 첫 요청부터
-# 429 로 막힌다 — 실제로 한 주 내내 매 실행 40건 넘게 실패했고 페이지 제목의 82% 가 영문으로
-# 나갔다. 그러니 "요청을 잘 나눠 보낸다"로는 풀리지 않고, 요청 자체를 없애야 한다.
-#
-# 캐시가 있으면 어제 번역한 제목은 오늘 네트워크를 타지 않는다. 뉴스 제목은 며칠씩 같은 것이
-# 반복되므로, 하루 몇 건만 새로 물어보면 되고 그 몇 건이 429 로 실패해도 나머지는 한글로 남는다.
-$translationCachePath = Join-Path $root "translation-cache.json"
-
-function Import-TranslationCache {
-    $cache = @{}
-    if (-not (Test-Path $translationCachePath)) { return $cache }
-    try {
-        $raw = Get-Content -Path $translationCachePath -Raw -Encoding UTF8 | ConvertFrom-Json
-        foreach ($p in $raw.PSObject.Properties) {
-            $cache[$p.Name] = [PSCustomObject]@{ ko = $p.Value.ko; seen = $p.Value.seen; fix = $p.Value.fix }
-        }
-    } catch {
-        Write-Warning "번역 캐시를 읽지 못해 빈 캐시로 시작합니다: $($_.Exception.Message)"
-    }
-    $cache
-}
-
-function Export-TranslationCache {
-    param($cache, $today)
-    # 오래 안 쓴 항목은 버린다. 안 그러면 파일이 무한정 자라고, 지난달 헤드라인은 다시 나오지 않는다.
-    $cutoff = ([datetime]$today).AddDays(-60).ToString("yyyy-MM-dd")
-    $out = [ordered]@{}
-    foreach ($k in ($cache.Keys | Sort-Object)) {
-        $v = $cache[$k]
-        if ($v.ko -and $v.seen -ge $cutoff) { $out[$k] = if ($v.fix) { @{ ko = $v.ko; seen = $v.seen; fix = 1 } } else { @{ ko = $v.ko; seen = $v.seen } } }
-    }
-    $json = ConvertTo-Json -InputObject $out -Depth 4
-    [System.IO.File]::WriteAllText($translationCachePath, $json, (New-Object System.Text.UTF8Encoding $false))
-    $out.Count
-}
-
-# 캐시에 없는 제목만, 여러 건을 줄바꿈으로 이어 한 요청에 보낸다.
-#
-# 실패했을 때 개별 번역으로 되돌리지 않는 것이 지난번과 달라진 점이다. 그 되돌림이 상황을 정확히
-# 거꾸로 만들고 있었다 — 배치가 429 로 막히면 제목 4건을 각각 3회씩 다시 물어봐서, 이미 우리를
-# 거절한 엔드포인트에 요청을 1건에서 13건으로 늘렸다. 거절당했을 때 할 일은 더 조르는 게 아니라
-# 물러나는 것이다. 줄 수가 어긋난 경우(응답은 왔는데 대응이 깨진 경우)에만 그 묶음을 버린다.
-function Invoke-TranslationBatch {
-    param([string[]]$texts, $cache, $today)
-
-    # 줄바꿈이 든 제목은 split 을 깨뜨리므로 묶지 않는다 — 그냥 번역하지 않고 원문으로 둔다.
-    $batchable = @($texts | Where-Object { $_ -and $_ -notmatch "[`r`n]" })
-    if ($batchable.Count -eq 0) { return 0 }
-
-    $done = 0
-    # 한 요청에 10줄씩. URL 길이(제목 10건이면 인코딩 후 2~3KB)와 정렬 실패 시 잃는 양 사이의 절충.
-    for ($i = 0; $i -lt $batchable.Count; $i += 10) {
-        $chunk = @($batchable[$i..([Math]::Min($i + 9, $batchable.Count - 1))])
-        $result = Get-KoreanTranslation ($chunk -join "`n")
-        if (-not $result) {
-            # 429 이거나 응답이 없다. 다음 묶음도 같은 벽에 부딪힐 테니 이번 실행은 여기서 접는다.
-            Write-Warning "번역 배치 실패 — 남은 $($batchable.Count - $i)건은 이번 실행에서 원문으로 둡니다."
-            break
-        }
-        $lines = @($result -split "`r?`n")
-        if ($lines.Count -ne $chunk.Count) {
-            # 응답은 왔지만 줄 대응이 깨졌다. 엉뚱한 링크에 엉뚱한 한글 제목이 붙는 것보다
-            # 번역이 안 되는 편이 낫다.
-            Write-Warning "번역 배치 줄 수 불일치 ($($lines.Count)/$($chunk.Count)) — 이 묶음은 원문으로 둡니다."
-            continue
-        }
-        for ($j = 0; $j -lt $chunk.Count; $j++) {
-            $ko = $lines[$j].Trim()
-            if ($ko) { $cache[$chunk[$j]] = [PSCustomObject]@{ ko = $ko; seen = $today }; $done++ }
-        }
-        Start-Sleep -Milliseconds 700
-    }
-    $done
-}
-
-# 번역기가 주식 기사의 'shares'(주식)를 동사 '공유하다'로 읽는 경우가 있다. 'Palantir shares technical analysis' → '…는 기술적 분석을
-# 공유합니다', 'a SpaceX Share' → 'SpaceX 공유'(2026-11-28 캐시 3,071건 중 5건). 대부분은 '주가'·'주식'·'주'로 잘 옮기므로 모든 제목을
-# 바꾸지 않는다. 번역에 '공유'가 나왔고 'shares'가 그 종목 이름이나 종목 코드 바로 뒤에 붙은 제목만, 그 'shares'를 'stock'으로 바꿔
-# 한 번 더 번역한다. 'Jensen Huang shares vision'(사람 뒤), 'to share data', 'Nvidia shares its plan'(뒤에 목적어)은 동사라 그대로 둔다.
-# 다시 번역한 항목은 fix 표시를 남겨 다음 실행에서 또 묻지 않는다.
-function Get-ShareNounPattern {
-    param([string]$symbol)
-    $cfg = @($tickers | Where-Object { $_.Symbol -eq $symbol })[0]
-    $words = @((([string]$cfg.NewsQuery) + " " + $symbol) -split '[^A-Za-z0-9&]+' |
-        Where-Object { $_.Length -ge 2 -and $_ -notmatch '^(?i:stock|index|etf)$' } | Select-Object -Unique | ForEach-Object { [regex]::Escape($_) })
-    if (-not $words.Count) { return $null }
-    '(?i)(?<=\b(?:' + ($words -join '|') + ')\)?\s+)shares?\b(?!\s+(?:tokens?|its|his|her|their|our|how|what|why|plans?|vision|views|details|updates?|insights|thoughts|data)\b)'
-}
-function Repair-ShareTranslations {
-    param($pairs, $cache, $today)
-    $bad = @($pairs | Where-Object { $cache.ContainsKey($_.title) -and -not $cache[$_.title].fix -and ($cache[$_.title].ko -match '공유') -and ($_.title -match $_.pat) } |
-        Sort-Object title -Unique | Select-Object -First 10)
-    if ($bad.Count -eq 0) { return 0 }
-    $send = @($bad | ForEach-Object { [regex]::Replace($_.title, $_.pat, 'stock') })
-    $res = Get-KoreanTranslation ($send -join "`n")
-    if (-not $res) { return 0 }
-    $lines = @($res -split "`r?`n")
-    if ($lines.Count -ne $bad.Count) { Write-Warning "다시 번역 줄 수 불일치 ($($lines.Count)/$($bad.Count)) — 처음 번역을 그대로 둡니다."; return 0 }
-    $n = 0
-    for ($j = 0; $j -lt $bad.Count; $j++) {
-        $ko = $lines[$j].Trim()
-        if ($ko) { $cache[$bad[$j].title] = [PSCustomObject]@{ ko = $ko; seen = $today; fix = 1 }; $n++ }
-    }
-    $n
-}
+# 영문 기사 제목 기계 번역은 2026-12-08 에 뺐다. 사용자 결정: 종목 기사는 국내 기사만 싣고, 국내 기사가 없는 종목만
+# 영문 기사를 원문 제목으로 싣는다. 번역 제목이 'SanDisk가 증기를 잃었습니다', '…OpenAI 드래그를 실행함에 따라'처럼 뜻이 통하지 않았다.
 
 # 호재/악재 판별 키워드. 기사 제목만 보고 판단하는 단순 규칙 기반 분류라 100% 정확하지 않음 —
 # 대시보드/이메일에도 "참고용" 이라고 표기하고, 애매하면 굳이 한쪽으로 몰지 않고 중립으로 둔다.
@@ -360,7 +231,8 @@ function Get-ChartUri {
 # '토토' 하나만 들어 있었다.
 $spamKeywords = @("카지노", "casino", "바카라", "baccarat", "슬롯머신", "(?<!포)토토", "벳365", "bet365", "먹튀", "홀덤",
     "포커(?!스)", "사설놀이터", "머니상(?!승)", "성인용품", "(?<!분)야동", "비아그라")
-$spamSources = @("Calgary Roughnecks", "icaremn\.com", "Spazio Aperto Salento", "Platea Magazine", "plateamagazine", "casinotoki")
+# toss.im 은 토스 쇼핑 상품 글('샌디스크 울트라 마이크로SD … 1개')이 한국어 검색에 섞여 왔다(2026-12-08).
+$spamSources = @("Calgary Roughnecks", "icaremn\.com", "Spazio Aperto Salento", "Platea Magazine", "plateamagazine", "casinotoki", "^toss\.im$")
 $script:spamBlocked = 0
 # Test-SpamHeadline 은 work-dashboard·stockdashboard 가 함께 쓰는 news-filter.ps1 에 있다(위 목록을 그대로 쓴다).
 . (Join-Path $PSScriptRoot "news-filter.ps1")
@@ -376,7 +248,11 @@ function Test-ClickbaitTitle {
               '(?i)\b\d+\s+(reasons|stocks|things)\b', '(?i)\bno-brainer\b', '(?i)\bhand over fist\b', '(?i)\bforever\b',
               '(?i)\bgenerational\b', '(?i)\bsmartest\b', '(?i)\bhint:',
               # 기사가 아니라 시세 안내 페이지('NVIDIA Corporation (NVDA.TO) Stock Price, News, Quote & History', 'Microsoft Corp (MSFT.O) | Stock Price & Latest News')
-              '(?i)stock price.*(news|quote)', '(?i)quote.*history')
+              '(?i)stock price.*(news|quote)', '(?i)quote.*history',
+              # 시세 그림 페이지('ProShares Ultra QQQ (shares out (^QLD-SO) Seasonal Returns Chart', 2026-12-08)
+              '(?i)returns chart', '\(\^[A-Z]',
+              # 옵션 거래 자동 알림('Options Whale Alert: $196K Bullish Long Call Opened on $QLD')
+              '(?i)whale alert', '(?i)unusual options')
     foreach ($pt in $pats) { if ($title -match $pt) { return $true } }
     $false
 }
@@ -388,7 +264,7 @@ function Get-NewsHeadlines {
     # N건을 자르면 "역대 가장 잘 맞는 기사"가 나온다 - work-dashboard 에서 322일, 1,569일 전
     # 기사가 "최근 이슈"로 올라온 원인이 이것이었다. 이 저장소는 인기 종목뿐이라 아직 드러나지
     # 않았을 뿐 같은 구조였다. 기간을 걸어 묻고, 받은 뒤 날짜로 거르고 최신순으로 자른다.
-    param($query, $lang, $max = 4, $withinDays = 21, $sym = "")
+    param($query, $lang, $max = 4, $withinDays = 21, $sym = "", $pool = $true)
 
     $uri = Get-NewsUri -query $query -lang $lang -withinDays $withinDays
     # Google sheds load on the runner's shared IP with 503/429 in bursts. work-dashboard lost
@@ -413,8 +289,7 @@ function Get-NewsHeadlines {
         $items = @($rss.rss.channel.item)
         $cutoff = (Get-Date).ToUniversalTime().AddDays(-$withinDays)
 
-        # Titles are cleaned up first, so this query's headlines can be translated as one batch
-        # below rather than one request each.
+        # 제목 끝에 붙은 언론사 이름을 먼저 떼어 출처로 옮긴다.
         $parsed = @(foreach ($it in $items) {
             $title = $it.title
             $source = $null
@@ -438,7 +313,8 @@ function Get-NewsHeadlines {
             if ($pubDate.UtcDateTime -lt $cutoff) { continue }
             # 자르기 전에 거른다. 자른 뒤에 거르면 스팸이 빠진 만큼 기사 수가 줄어든다.
             if (Test-SpamHeadline -title $title -source $source) { continue }
-            if ($lang -eq "en" -and (Test-ClickbaitTitle -title $title -source $source)) { continue }
+            # 한국어 검색에도 영어 제목 기사가 섞여 온다(샌디스크 카드의 TIKR.com). 제목에 한글이 없으면 영문 기사로 본다(2026-12-08).
+            if (($lang -eq "en" -or $title -notmatch '[가-힣]') -and (Test-ClickbaitTitle -title $title -source $source)) { continue }
             [PSCustomObject]@{
                 title   = $title
                 source  = $source
@@ -455,24 +331,20 @@ function Get-NewsHeadlines {
         })
         $poolCut = (Get-Date).ToUniversalTime().AddDays(-7)
         foreach ($p in $sortedAll) {
-            if ($p.pubDate.UtcDateTime -ge $poolCut) { [void]$script:newsPool.Add([PSCustomObject]@{ sym = $sym; title = [string]$p.title; date = $p.pubDate.ToString("yyyy-MM-dd"); lang = $lang }) }
+            if ($pool -and $p.pubDate.UtcDateTime -ge $poolCut) { [void]$script:newsPool.Add([PSCustomObject]@{ sym = $sym; title = [string]$p.title; date = $p.pubDate.ToString("yyyy-MM-dd"); lang = $lang }) }
         }
         $parsed = @($sortedAll | Select-Object -First $max)
         if ($parsed.Count -eq 0) { Write-Host "    (최근 ${withinDays}일 내 '$query' 기사 없음)" }
 
-        # 여기서는 번역하지 않는다. 종목마다 요청을 내면 20회가 되고, 그 20회가 러너 IP 에서
-        # 전부 429 로 막히고 있었다. 전 종목 수집이 끝난 뒤 Resolve-NewsTranslations 가
-        # 캐시에 없는 제목만 모아 한 번에 처리한다.
         @(foreach ($p in $parsed) {
             [PSCustomObject]@{
                 title         = $p.title
-                titleOriginal = $null
-                needsKo       = ($lang -eq "en")
+                en            = ($lang -eq "en" -or [string]$p.title -notmatch '[가-힣]')
                 source        = $p.source
                 date          = $p.pubDate.ToString("yyyy-MM-dd")
                 link          = $p.link
-                # 영문 기사는 번역 제목으로 단어를 세면 엉뚱하게 갈려('다운그레이드'가 든 호평 기사가 악재) 표시하지 않는다.
-                sentiment     = $(if ($lang -eq "en") { "neutral" } else { Get-NewsSentiment $p.title })
+                # 영문 기사는 호재·악재를 표시하지 않는다(단어로 가르면 'downgrade'가 든 호평 기사가 악재로 갈렸다).
+                sentiment     = $(if ($lang -eq "en" -or [string]$p.title -notmatch '[가-힣]') { "neutral" } else { Get-NewsSentiment $p.title })
             }
         })
     } catch {
@@ -922,8 +794,12 @@ function Get-StockSnapshot {
     # 분할 매수 단계의 이평선. 종목에 DipMA 를 적었으면 그것(빈 목록이면 없음), 지수는 indexMaSteps, 나머지는 maSteps.
     $dipMaSteps = if ($cfg.HasDipMA) { $cfg.DipMA } elseif ($cfg.IsIndex) { $buyRules.dip.indexMaSteps } else { $buyRules.dip.maSteps }
 
-    $newsQuery = if ($cfg.NewsQuery) { $cfg.NewsQuery } else { $name }
-    $news = Get-NewsHeadlines -query $newsQuery -lang $cfg.NewsLang -sym $cfg.Symbol
+    # 국내 기사와 영문 기사를 따로 받는다(2026-12-08). 요즘 이슈의 주제 집계(기사 풀)에는 종목의 기본 언어(NewsLang) 기사만 넣어 전과 같게 센다.
+    $news = @()
+    $qKo = if ($cfg.NewsQueryKo) { $cfg.NewsQueryKo } elseif ($cfg.NewsLang -eq "ko") { $name } else { $null }
+    $qEn = if ($cfg.NewsQueryEn) { $cfg.NewsQueryEn } elseif ($cfg.NewsLang -eq "en") { $name } else { $null }
+    if ($qKo) { $news += @(Get-NewsHeadlines -query $qKo -lang "ko" -sym $cfg.Symbol -pool ($cfg.NewsLang -eq "ko")) }
+    if ($qEn -and $cfg.NewsLang -eq "en") { $news += @(Get-NewsHeadlines -query $qEn -lang "en" -sym $cfg.Symbol -pool $true) }
     $finance = Get-FinanceSnapshot -mode $cfg.FinanceMode -code $cfg.FinanceCode
     $consensus = Get-ConsensusSnapshot -mode $cfg.FinanceMode -code $cfg.FinanceCode
     $pageUrl = Get-StockPageUrl -cfg $cfg
@@ -1333,8 +1209,8 @@ Invoke-Prefetch -urls @(
     foreach ($t in $tickers) { Get-ChartUri $t.Symbol }
     if ($buyRules.dip.vixRule) { Get-ChartUri "^VIX" }
     foreach ($t in $tickers) {
-        $q = if ($t.NewsQuery) { $t.NewsQuery } else { $t.DisplayName }
-        if ($q) { Get-NewsUri -query $q -lang $t.NewsLang }
+        if ($t.NewsQueryKo) { Get-NewsUri -query $t.NewsQueryKo -lang "ko" }
+        if ($t.NewsLang -eq "en" -and $t.NewsQueryEn) { Get-NewsUri -query $t.NewsQueryEn -lang "en" }
     }
 )
 # 미국 지수 분할 단계의 VIX 기준(buy-rules.json 의 dip.vixRule). 종목마다 단계를 정하기 전에 VIX 일봉을 받아 둔다.
@@ -1383,80 +1259,43 @@ Save-EarningsCache -symbols @($tickers | Where-Object { $_.FinanceMode -eq "over
 # cheerfully publish an empty dashboard and mail out an empty table, all with a green checkmark.
 $stocks = @($stocks)
 
-function Resolve-NewsTranslations {
-    # 전 종목의 영문 제목을 한자리에 모아 캐시를 먼저 적용하고, 남은 것만 네트워크로 보낸다.
-    # 종목별로 부르던 때는 실행당 20요청이었고 전부 429 였다. 이제 캐시 적중분은 0요청이고,
-    # 새 제목은 10건씩 묶여 보통 1~2요청이면 끝난다.
-    param($stocks)
-
-    $today = (Get-Date).ToString("yyyy-MM-dd")
-    $cache = Import-TranslationCache
-    $items = @(foreach ($s in $stocks) { foreach ($n in @($s.news)) { if ($n.needsKo) { $n } } })
-    if ($items.Count -eq 0) { return }
-
-    $titles = @($items | ForEach-Object { $_.title } | Select-Object -Unique)
-    $missing = @($titles | Where-Object { -not $cache.ContainsKey($_) })
-    $fetched = 0
-    if ($missing.Count -gt 0) { $fetched = Invoke-TranslationBatch -texts $missing -cache $cache -today $today }
-    $sharePairs = @(foreach ($s in $stocks) {
-        $pat = Get-ShareNounPattern $s.symbol
-        if ($pat) { foreach ($n in @($s.news)) { if ($n.needsKo) { [PSCustomObject]@{ title = $n.title; pat = $pat } } } }
-    })
-    $repaired = Repair-ShareTranslations -pairs $sharePairs -cache $cache -today $today
-    if ($repaired) { Write-Host "  'shares'를 '공유'로 옮긴 제목 $repaired 건을 다시 번역했습니다." }
-
-    $applied = 0
-    foreach ($n in $items) {
-        $hit = $cache[$n.title]
-        if ($hit -and $hit.ko -and $hit.ko -ne $n.title) {
-            $hit.seen = $today          # 계속 쓰이는 제목은 정리 대상에서 살아남는다
-            $n.titleOriginal = $n.title
-            $n.title = $hit.ko
-            # 영문 기사는 호재·악재를 표시하지 않는다(위 수집 단계와 같은 이유).
-            $n.sentiment = "neutral"
-            $applied++
-        }
-    }
-
-    # 작업용 표시라 페이지 JSON 까지 따라갈 이유가 없다.
-    foreach ($n in $items) { $n.PSObject.Properties.Remove("needsKo") }
-
-    $kept = Export-TranslationCache -cache $cache -today $today
-    $pct = if ($titles.Count) { [math]::Round($applied * 100 / $items.Count) } else { 100 }
-    # $applied건 처럼 쓰면 안 된다 — PowerShell 은 한글도 변수명 글자로 받아서 $applied건 이라는
-    # 없는 변수를 읽고 빈 칸을 찍는다. 실제로 그렇게 찍혀서 잡았다.
-    Write-Host "번역: 영문 $($items.Count)건 중 $($applied)건 한글화 ($pct%) · 신규 조회 $($fetched)건 · 캐시 $($kept)건"
-
-    # 조용히 나빠지지 않게 한다. 지난주 이 실패는 아무 신호 없이 한 주를 갔고, 그동안 메일과
-    # 페이지에는 영문 제목이 그대로 나갔다.
-    if ($env:CI -and $items.Count -ge 5 -and $pct -lt 50) {
-        Write-Host "::warning::영문 제목 $($items.Count)건 중 $($applied)건만 번역됨($pct%) - 번역 엔드포인트가 러너 IP를 막고 있을 수 있습니다."
-    }
-}
-
-Resolve-NewsTranslations -stocks $stocks
-
 # 기사 제목에서 찾을 종목 이름들: 화면 이름, 티커, 뉴스 검색어의 영문 이름(SanDisk, Nvidia 같은), 지수 별칭.
 # 카드 '최근 이슈', 주목할 점의 관련 기사, 메일 종목별 상세가 모두 이 목록을 쓴다.
 function Get-NewsTerms {
     param($st)
     $t = @([string]$st.name, ([string]$st.symbol -replace '^\^|\..*$|-.*$', ''))
     $raw = @($watchlistRaw | Where-Object { $_.Symbol -eq $st.symbol })[0]
-    if ($raw -and $raw.NewsQuery) {
-        foreach ($w in ([string]$raw.NewsQuery -split '\s+')) {
-            if ($w -match '^[A-Za-z]{4,}$' -and $w -notmatch '^(stock|index|Composite|Technology)$') { $t += $w }
+    if ($raw) {
+        foreach ($q in @($raw.NewsQuery, $raw.NewsQueryEn)) {
+            if (-not $q) { continue }
+            foreach ($w in ([string]$q -split '\s+')) {
+                if ($w -match '^[A-Za-z]{4,}$' -and $w -notmatch '^(stock|index|Composite|Technology|price)$') { $t += $w }
+            }
+        }
+        # 국내 기사 검색어의 한글 이름(알파벳 카드의 '구글' 같은)도 찾는다.
+        if ($raw.NewsQueryKo) {
+            foreach ($w in ([string]$raw.NewsQueryKo -split '\s+')) { if ($w -match '^[가-힣A-Za-z0-9&]{2,}$' -and $w -notmatch '^(OR|주가|지수|ETF)$') { $t += $w } }
         }
     }
     switch ([string]$st.symbol) { "^KS11" { $t += @("코스피", "KOSPI") } "^IXIC" { $t += @("나스닥", "Nasdaq") } "^GSPC" { $t += @("S&P 500", "S&P500") } }
     @($t | Where-Object { $_ -and $_.Length -ge 2 } | Select-Object -Unique)
 }
-# 카드 '최근 이슈'에도 제목(번역 전 원문 포함)에 종목 이름이 있는 기사만 남기고 국내 기사를 먼저 둔다.
-# 지수 카드에 'IJH 보유자는…', '민주당 스윕…' 같은 번역 기사가 붙었다(2026-11-13 점검).
+# 카드 '최근 이슈'에는 제목에 종목 이름이 있는 기사만 남긴다(지수 카드에 'IJH 보유자는…' 같은 기사가 붙었다, 2026-11-13 점검).
+# 국내 기사만 싣고, 국내 기사가 없을 때만 영문 기사를 원문 제목으로 싣는다(2026-12-08 사용자 결정: "국내기사만 싣고 없는 종목은 영문기사 제목으로").
+# 기본 언어가 한국어인 종목(국내 종목, QQQ·SPY·QLD, 코인)은 영문 기사를 미리 받지 않으므로, 국내 기사가 없을 때 여기서 받는다.
 foreach ($st in $stocks) {
-    if (-not $st.news) { continue }
     $terms = Get-NewsTerms $st
-    $keep = @($st.news | Where-Object { $_ -and $_.title -and ((Test-TitleHasAny ([string]$_.title) $terms) -or ($_.titleOriginal -and (Test-TitleHasAny ([string]$_.titleOriginal) $terms))) })
-    $st.news = @(@($keep | Where-Object { -not $_.titleOriginal }) + @($keep | Where-Object { $_.titleOriginal }))
+    $keep = @(@($st.news) | Where-Object { $_ -and $_.title -and (Test-TitleHasAny ([string]$_.title) $terms) })
+    $ko = @($keep | Where-Object { -not $_.en })
+    if ($ko.Count) { $st.news = @($ko | Select-Object -First 4); continue }
+    $en = @($keep | Where-Object { $_.en })
+    if (-not $en.Count) {
+        $cfgN = @($tickers | Where-Object { $_.Symbol -eq $st.symbol })[0]
+        if ($cfgN -and $cfgN.NewsLang -ne "en" -and $cfgN.NewsQueryEn) {
+            $en = @(Get-NewsHeadlines -query $cfgN.NewsQueryEn -lang "en" -sym $st.symbol -pool $false | Where-Object { $_ -and $_.title -and (Test-TitleHasAny ([string]$_.title) $terms) })
+        }
+    }
+    $st.news = @($en | Select-Object -First 4)
 }
 
 # 시세가 뒤처진 채로 조용히 메일이 나가지 않게 한다. 오늘 아침이 정확히 그랬다 — 지수는 09-09,
@@ -1600,7 +1439,7 @@ function Format-Eok {
     param([double]$v)
     $sign = if ($v -lt 0) { "−" } else { "" }
     $a = [math]::Abs($v)
-    if ($a -ge 10000) { "$sign$(($a / 10000).ToString('N2', $indInv))조원" } else { "$sign$([math]::Round($a).ToString('N0', $indInv))억원" }
+    if ($a -ge 10000) { "$sign$(($a / 10000).ToString('N2', $indInv))조 원" } else { "$sign$([math]::Round($a).ToString('N0', $indInv))억 원" }
 }
 function Format-Usd {
     param([double]$v)
@@ -1775,7 +1614,7 @@ try {
                 [System.IO.File]::WriteAllText($fundsCachePath, (ConvertTo-Json -InputObject $fundsCache -Depth 4 -Compress), (New-Object System.Text.UTF8Encoding $false))
             } catch { Write-Warning "funds-cache.json 에 실패 시작일을 적지 못했습니다: $($_.Exception.Message)" }
         }
-        $fundsNote = "국내 증시 자금은 금융투자협회 서버가 $(Format-IndDate $since)부터 이 대시보드의 자동 실행에 응답하지 않아, 마지막으로 받은 값($(Format-IndDate $fundsD[-1]) 기준)을 보여 줍니다."
+        $fundsNote = "국내 증시 자금은 금융투자협회 서버가 $(Format-IndDate $since)부터 이 대시보드의 자동 실행에 응답하지 않아, 마지막으로 받은 $(Format-IndDate $fundsD[-1]) 값을 보여 줍니다."
     }
 }
 if ($fundVals) {

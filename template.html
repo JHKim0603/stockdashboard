@@ -1819,7 +1819,7 @@
       <button type="button" class="feargreed-pill" id="feargreed-pill" hidden></button>
       <div class="updated-pill"><span class="dot"></span><span id="updated-text">불러오는 중…</span></div>
       <button type="button" class="mode-toggle" id="idx-mode" aria-pressed="false" hidden title="QQQ·SPY 판단에 필요한 구역만 남기고 나머지를 접습니다. 이 브라우저에 기억합니다.">지수 위주 보기</button>
-      <button type="button" class="theme-toggle" id="refresh-btn" aria-label="새로고침" title="페이지를 새로고침해서 최신 생성 데이터를 다시 불러옵니다">⟳</button>
+      <button type="button" class="theme-toggle" id="refresh-btn" aria-label="새로고침" title="페이지를 새로고침해 새로 갱신된 자료를 불러옵니다">⟳</button>
       <button type="button" class="theme-toggle" id="theme-toggle" aria-label="화면 모드 전환" title="화면 모드 전환"></button>
     </div>
   </div>
@@ -1853,7 +1853,7 @@
   <ul class="footnote">
     <li>출처: 시세 Yahoo Finance(15~20분 지연 가능), 실적과 목표주가 네이버 증권과 Yahoo Finance, 공포·탐욕지수 CNN Business, 뉴스 Google 뉴스, 실적 발표일 Nasdaq(Zacks), 시장 일정 연준·미국 노동통계국·한국은행·각 거래소 발표.</li>
     <li>각 지표의 <b>읽는 법과 한계</b>는 카드의 실적, 목표주가, 공포·탐욕지수 화면에 적었습니다.</li>
-    <li>[호재]와 [악재]는 국내 기사 <em>제목</em>의 단어로 자동 분류한 표시입니다. 본문을 읽고 판단한 것이 아니므로 실제 내용과 다를 수 있습니다. 영문 기사는 기계 번역 제목이라 분류가 자주 틀려 표시하지 않고, '예측', '지금 사야 하나' 같은 낚시성 제목은 뺍니다. 링크는 원문으로 연결됩니다.</li>
+    <li>[호재]와 [악재]는 국내 기사 <em>제목</em>의 단어로 자동 분류한 표시입니다. 본문을 읽고 판단한 것이 아니므로 실제 내용과 다를 수 있습니다. 종목 기사는 국내 기사만 싣고, 국내 기사가 없는 종목에만 영문 기사를 원문 제목으로 싣습니다. 영문 기사에는 [호재]·[악재]를 붙이지 않고, '예측', '지금 사야 하나' 같은 낚시성 제목은 뺍니다. 링크는 원문으로 연결됩니다.</li>
     <li>레버리지·인버스 상품은 하루 수익률을 따라가므로 오래 보유하면 누적 수익률이 기초자산과 크게 달라집니다.</li>
     <li>개인 투자 판단의 참고용입니다.</li>
   </ul>
@@ -3136,7 +3136,7 @@
       a.target = "_blank";
       a.rel = "noopener noreferrer";
       a.innerHTML = "";
-      if (item.titleOriginal) a.title = item.titleOriginal;
+      if (item.en) a.lang = "en";
       if (item.sentiment && item.sentiment !== "neutral") {
         const tag = document.createElement("span");
         tag.className = "news-tag " + item.sentiment;
@@ -3153,7 +3153,7 @@
       const metaSpan = document.createElement("span");
       metaSpan.className = "news-meta";
       const metaParts = [item.source, item.date];
-      if (item.titleOriginal) metaParts.push("번역됨");
+      if (item.en) metaParts.push("영문 기사");
       metaSpan.textContent = metaParts.filter(Boolean).join(", ");
       a.appendChild(metaSpan);
       li.appendChild(a);
@@ -3209,7 +3209,7 @@
       mb.type = "button";
       mb.className = "mkt-toggle";
       mb.textContent = "시장과 비교";
-      mb.title = (stock.kind === "kr" ? "KOSPI" : "나스닥") + "를 같은 출발점에 맞춰 회색 점선으로 겹쳐 봅니다. 모든 카드에 함께 적용됩니다.";
+      mb.title = (stock.kind === "kr" ? "KOSPI를" : "나스닥을") + " 같은 출발점에 맞춰 회색 점선으로 겹쳐 봅니다. 모든 카드에 함께 적용됩니다.";
       const sync = () => { mb.classList.toggle("active", cardMarketOn); mb.setAttribute("aria-pressed", String(cardMarketOn)); };
       mb.addEventListener("click", () => {
         cardMarketOn = !cardMarketOn;
@@ -3267,7 +3267,7 @@
       b.textContent = "과거 10년 성적 ";
       // 같은 분야의 같은 신호는 성적이 같아 긴 문장이 카드마다 똑같이 반복됐다(2026-11-13 점검). 숫자만 짧게 두고 긴 설명은 마우스를 올리면 보인다.
       el.append(b, st.group + " " + st.n + "번 중 1년 뒤 오른 비율 " + st.hit + "% (평소 " + st.baseHit + "%)");
-      el.title = st.text + " " + st.group + ", " + st.since + "부터의 일별 시세로 같은 규칙을 다시 돌린 결과입니다. 신호가 새로 켜진 날 종가에 샀다고 보고 1년 뒤 종가와 비교했습니다. 과거 결과가 앞으로를 보장하지는 않습니다.";
+      el.title = st.text + " " + st.group + ", " + st.since.slice(0, 4) + "년 " + (+st.since.slice(5, 7)) + "/" + (+st.since.slice(8, 10)) + "부터의 일별 시세로 같은 규칙을 적용해 본 결과입니다. 신호가 새로 켜진 날 종가에 샀다고 보고 1년 뒤 종가와 비교했습니다. 과거 결과가 앞으로를 보장하지는 않습니다.";
       return el;
     };
     if (stock.signalStats && stock.signalStats.ma) why.appendChild(statLine(stock.signalStats.ma));
@@ -4143,7 +4143,7 @@
       const b = (BRIEF || []).filter(x => x && x.text);
       const h = HEADLINE && HEADLINE.title ? HEADLINE : null;
       if (!b.length && !h) return "";
-      return '<div class="ov-brief"><div class="ov-brief-title">오늘의 브리핑<span>' + esc(fetchedAt.slice(5, 10).replace("-", "/")) + ' 기준</span></div>' +
+      return '<div class="ov-brief"><div class="ov-brief-title">오늘의 브리핑<span>' + esc((+fetchedAt.slice(5, 7)) + "/" + (+fetchedAt.slice(8, 10))) + ' 기준</span></div>' +
         (h ? '<div class="ov-headline ' + esc(h.tone || "flat") + '"><div class="ov-h-title">' + esc(h.title) + '</div><div class="ov-h-text">' + esc(h.text) + '</div></div>' : "") +
         (b.length ? '<dl>' + b.map(x => '<dt>' + esc(x.label) + '</dt><dd>' + esc(x.text) + '</dd>').join("") + '</dl>' : "") + '</div>';
     };
@@ -4189,7 +4189,7 @@
             (vr ? ' 미국 지수(' + vixStk.map(st => st.name).join(", ") + ')는 VIX가 ' + vr.vix + ' 이상이면 하락 폭과 관계없이 ' + vr.level + '단계입니다.' : '') +
             (coin ? ' 코인은 ' + coin.dip.steps.slice(0, 3).join("%, ") + '% 기준입니다.' : '') +
             ' 카드의 \'과거 성적\'은 같은 규칙을 지난 10년 시세에 적용했을 때 그 분야(지수, 개별 종목, 레버리지 ETF, 코인)의 결과입니다.' +
-            ' 지수와 대형주의 3단계, 이평선 매수 기준은 날마다 샀을 때보다 1년 뒤 오른 비율이 높았고, 1·2단계와 코인 신호는 비슷했습니다.';
+            ' 지수와 대형주의 3단계, 이평선 매수 기준은 평소(모든 날)보다 1년 뒤 오른 비율이 높았고, 1·2단계와 코인 신호는 비슷했습니다.';
         })() +
         ' 시장 대비는 최근 1개월 수익률에서 국내 종목은 코스피, 미국 종목은 나스닥의 수익률을 뺀 값입니다. 타일이나 행을 누르면 해당 카드로 이동합니다.</p></details></div>' +
         '<div class="ov-scroll">' + tableHtml() + '</div>';
@@ -4514,7 +4514,7 @@
     function fmtV(fmt, v) {
       const a = Math.abs(v), s = v < 0 ? "−" : "";
       if (fmt === "usd") return s + "$" + (a >= 100 ? Math.round(a).toLocaleString("en-US") : a.toFixed(2));
-      if (fmt === "eok") return s + (a >= 10000 ? (a / 10000).toFixed(2) + "조원" : Math.round(a).toLocaleString("en-US") + "억원");
+      if (fmt === "eok") return s + (a >= 10000 ? (a / 10000).toFixed(2) + "조 원" : Math.round(a).toLocaleString("en-US") + "억 원");
       if (fmt === "idx") return s + a.toFixed(2);
       return s + Math.round(a);
     }
@@ -4652,7 +4652,7 @@
         let iMax = 0, iMin = 0;
         pts.forEach((p, k) => { if (p[1] > pts[iMax][1]) iMax = k; if (p[1] < pts[iMin][1]) iMin = k; });
         const lastY = pts[pts.length - 1][2].slice(0, 4);
-        const when = d => (d.slice(0, 4) === lastY ? "" : d.slice(2, 4) + "년 ") + md(d);
+        const when = d => (d.slice(0, 4) === lastY ? "" : d.slice(0, 4) + "년 ") + md(d);
         const taken = [], box = { l: L, r: W - R - 2, t: 0, b: H - B };
         [[iMax, true, "최고"], [iMin, false, "최저"]].forEach(([k, up, word]) => {
           if (k === iMin && iMin === iMax) return;
@@ -5247,7 +5247,7 @@
     const fresh = statOf(rows.filter(r => !r.e.atStart)), start = statOf(rows.filter(r => r.e.atStart));
     const pp = v => (v >= 0 ? "+" : "−") + Math.abs(v).toFixed(1) + "%p";
     // '새로 켜진 신호 9건, 평균 −2.8%, 오른 비율 44%, 시장 대비 +2.8%p / …'처럼 이어 붙인 통계 줄을 문장으로 쓴다(2026-11-27).
-    const statTxt = (s, label) => s ? label + " " + s.n + "건은 평균 " + fmtPct(s.avg) + "이고, " + s.up + "%가 올랐습니다" + (s.rel !== null ? "(시장 대비 " + pp(s.rel) + ")" : "") + "." : "";
+    const statTxt = (s, label) => s ? label + " " + s.n + "건은 평균 " + fmtPct(s.avg) + (s.rel !== null ? "(시장 대비 " + pp(s.rel) + ")" : "") + "이고, 오른 신호는 " + s.up + "%입니다." : "";
     const fmtPx = (v, ccy) => (ccy || "") + fmtNum(v, ccy);
     const head = '<tr><th>켜진 날</th><th>종목(신호)</th><th>그날 값</th><th>지금</th><th>수익률</th><th>시장 대비</th><th>지난 날</th></tr>';
     const line = (r, i) => '<tr' + (i >= 5 ? ' class="sl-extra"' : '') + '><td>' + esc(md(r.e.date)) + (r.e.atStart ? ' <span class="sl-start">시작일</span>' : '') + '</td>' +
@@ -5540,7 +5540,7 @@
     };
     const rest = items.slice(nSoon);
     host.innerHTML = '<div class="sch-title">다가오는 일정<span class="sch-sub">2주 안 ' + items.slice(0, nSoon).filter(x => dOf(x.end || x.date) <= SOON_DAYS).length +
-      '건, 120일 안 ' + items.length + '건</span></div><div class="sch-list">' + items.slice(0, nSoon).map(row).join("") + '</div>' +
+      '건, 4개월 안 ' + items.length + '건</span></div><div class="sch-list">' + items.slice(0, nSoon).map(row).join("") + '</div>' +
       (rest.length ? '<details class="sch-more"><summary>이후 일정 ' + rest.length + '건 더 보기</summary><div class="sch-list">' + rest.map(row).join("") + '</div></details>' : "");
     host.addEventListener("click", e => {
       const r = e.target.closest(".sch-row[data-sym]");
@@ -5638,7 +5638,7 @@
     const fold = (t, body) => '<details class="his-d"' + (wide ? " open" : "") + '><summary class="his-h">' + t + '</summary>' + body + '</details>';
     let h = '<h3>과거와 비교</h3><div class="vis-sub">' + esc(H.from || "2001") + '년 이후 Yahoo Finance 일별 시세로 센 결과입니다. 과거 흐름이며 앞으로도 같다는 뜻은 아닙니다.</div>';
     if ((H.idx || []).length) {
-      h += fold('같은 국면, 같은 VIX 구간 뒤 흐름', '<div class="vis-sub">칸의 위 숫자는 그 기간 뒤 오른 때의 비율, 아래 숫자는 보통(가운데 값) 수익률입니다. 그날 종가에 샀다고 보고 셉니다.' +
+      h += fold('같은 국면, 같은 VIX 구간 뒤 흐름', '<div class="vis-sub">칸의 위 숫자는 그 기간 뒤 오른 때의 비율, 아래 숫자는 보통 수익률입니다. 그날 종가에 샀다고 보고 셉니다.' +
         (H.vixBand ? ' VIX 줄은 VIX가 지금처럼 ' + esc(H.vixBand) + '이었던 날입니다(미국 지수만).' : '') + '</div>' +
         '<div class="his-grid">' + H.idx.map(x => '<table class="his-t"><thead><tr><th>' + esc(x.name) + '</th>' + x.rows.map(r => '<th>' + esc(r.t) + ' 뒤</th>').join("") + '</tr></thead><tbody>' +
           '<tr><td>지금과 같은 ' + esc(x.word) + '</td>' + x.rows.map(r => '<td>' + cell(r.same) + '</td>').join("") + '</tr>' +
@@ -5650,7 +5650,7 @@
       '<div class="vis-sub">미국 지수는 발표일(현지 14시 발표) 하루, 코스피는 발표 뒤 첫 거래일 등락입니다. 발표일은 연준 일정 페이지에서 모았고, 미국 장이 열리지 않은 날의 발표는 미국 지수에서 뺍니다.</div>');
     if ((H.earn || []).length) {
       h += fold('실적 발표 전후 이틀', '<div class="vis-sub">발표 전날 종가에서 발표 다음 날 종가까지의 등락입니다. 장 시작 전 발표와 마감 뒤 발표를 모두 담습니다. ' +
-        '발표일은 Nasdaq 이 주는 최근 4번부터 쌓아 갑니다. 줄을 누르면 그 종목 카드로 갑니다.</div>' +
+        '발표일은 Nasdaq이 주는 최근 4번에 더해, 그 뒤 발표를 계속 쌓습니다. 줄을 누르면 그 종목 카드로 갑니다.</div>' +
         '<table class="his-e"><thead><tr><th>종목</th><th>지난 발표</th><th>평균 폭</th><th>다음 발표</th></tr></thead><tbody>' +
         H.earn.map(e => '<tr data-sym="' + esc(e.sym) + '"><td>' + esc(e.name) + '</td><td class="his-rx">' + (e.list || []).map(r => '<span class="' + (r.pct >= 0.05 ? "up" : r.pct <= -0.05 ? "down" : "") + '">' +
           esc(regYm(r.d)) + ' ' + esc(pct1z(r.pct)) + '</span>').join("") + '</td><td>' + Number(e.avg).toFixed(1) + '%</td><td>' + (e.next ? esc(regMd(e.next)) : "–") + '</td></tr>').join("") + '</tbody></table>');
@@ -5724,15 +5724,15 @@
     };
     // 단계와 10개월선 조합(검증 표의 칸 이름). 단계 전이면 없음.
     const comboKey = (lv, hold) => lv ? (lv >= 3 ? "3" : "1-2") + "|" + (hold ? "위" : "아래") : null;
-    // 아무 날과 3%p 넘게 차이 나면 높다·낮다, 아니면 비슷하다. 메일(stock-mail.ps1)과 같은 기준, 같은 문장.
+    // 평소(모든 날)와 3%p 넘게 차이 나면 높다·낮다, 아니면 비슷하다. 메일(stock-mail.ps1)과 같은 기준, 같은 문장.
     const relW = (a, b) => a > b + 0.03 ? "높았" : a < b - 0.03 ? "낮았" : "비슷했";
     const judge = key => {
       const r = CBN.map(nm => { const c = CB[nm].cells[key]; return c ? { nm, hit: c.hit, b: CB[nm].base.hit, w: relW(c.hit, CB[nm].base.hit) } : null; }).filter(Boolean);
       if (!r.length) return "";
       const head = r.map(x => esc(x.nm) + " " + pc(x.hit)).join(", ") + "로 ";
-      const tail = x => x.w === "비슷했" ? "과 비슷했" : "보다 " + x.w;
-      if (r.every(x => x.w === r[0].w)) return head + (r.length > 1 ? "두 지수 모두 " : "") + "아무 날(" + r.map(x => pc(x.b)).join(", ") + ")" + tail(r[0]);
-      return head + r.map(x => esc(x.nm) + "은 아무 날(" + pc(x.b) + ")" + tail(x)).join("고 ");
+      const tail = x => x.w === "비슷했" ? "와 비슷했" : "보다 " + x.w;
+      if (r.every(x => x.w === r[0].w)) return head + (r.length > 1 ? "두 지수 모두 " : "") + "평소(" + r.map(x => pc(x.b)).join(", ") + ")" + tail(r[0]);
+      return head + r.map(x => esc(x.nm) + "은 평소(" + pc(x.b) + ")" + tail(x)).join("고 ");
     };
 
     // 눈금 막대 하나: 구간 띠, 지금 위치 삼각형, 아래 눈금 글자
@@ -5746,7 +5746,7 @@
       '</div></div><div class="ix-ticks' + (two ? '' : ' one') + '" aria-hidden="true">' + ticks + '</div></div>';
 
     // 판정(2026-12-06, 사용자: "가시성 개선할 수 있는 것도 최대한 해줘 내가 원하는건 이미지를 보고 내가 매수할지 안할지 가이드를 얻는것임").
-    // 내 규칙(분할 단계)이 켜졌는지와, 과거 같은 자리(단계 × 10개월선)의 1년 뒤 오른 비율이 아무 날보다 3%p 넘게 높은지·낮은지로 넷 중 하나.
+    // 내 규칙(분할 단계)이 켜졌는지와, 과거 같은 조건(단계 × 10개월선)의 1년 뒤 오른 비율이 평소보다 3%p 넘게 높은지·낮은지로 넷 중 하나.
     // 비교는 그 종목이 따라가는 지수(QQQ 나스닥100, SPY S&P 500)의 기록. 단계 전이면 '1단계에 들어가면 놓일 자리'를 미리 보여 준다.
     // 메일 그림(mail_charts.py stock_idxgauge)과 메일 글(stock-mail.ps1 $ixVerdict)이 같은 기준, 같은 말을 쓴다.
     const VD = {
@@ -5788,25 +5788,25 @@
       const P = x => Math.max(0, Math.min(100, x / end * 100));
       const th = st.map(x => S.high * (1 - x / 100));
       const V = verdictOf(it, S), N = nearOf(it, S), nearTag = k => N.some(x => x.k === k) ? ' <i class="ix-near">가까움</i>' : '';
-      let c = '<div class="ix-card" data-sym="' + esc(it.sym) + '"><div class="ix-head"><span class="ix-name">' + esc(it.name) + '<small>' + esc(it.index) + ' 따라감</small></span>' +
+      let c = '<div class="ix-card" data-sym="' + esc(it.sym) + '"><div class="ix-head"><span class="ix-name">' + esc(it.name) + '<small>' + esc(it.index) + ' 추종</small></span>' +
         '<span class="ix-date">' + md(it.date) + ' 종가 ' + usd(it.close) + '</span></div>';
       // ① 판정 띠
       c += '<div class="ix-vd ' + V.st + '" role="status">' + icon(VD[V.st].ic) + '<div><b>' + VD[V.st].t + '</b><span>내 규칙: ' +
-        (lv ? ZN[lv] + ' 구간(' + lv + '단계' + (S.byVix && S.vr ? ', VIX ' + S.vr.vix + ' 이상' : '') + ')' : '단계 전(관망) · 적립은 그대로') +
+        (lv ? ZN[lv] + ' 구간(' + lv + '단계' + (S.byVix && S.vr ? ', VIX ' + S.vr.vix + ' 이상' : '') + ')' : '1단계 전(관망) · 적립은 그대로') +
         (tr ? ' · 10개월선 ' + (tr.hold ? '위' : '아래') : '') + '</span></div></div>';
-      // ② 과거 같은 자리 vs 아무 날(막대)
+      // ② 과거 같은 조건 vs 평소(막대)
       if (V.cell && V.base) {
-        const tag = (lv >= 3 ? '3단계' : '1·2단계') + ' + 10개월선 ' + (tr.hold ? '위' : '아래');
+        const tag = (lv >= 3 ? '3단계' : '1·2단계') + ', 10개월선 ' + (tr.hold ? '위' : '아래');
         const bar = (lab, v, cls, extra) => '<div class="ix-cmp-r"><span>' + lab + '</span><i>' + '<b class="' + cls + '" style="width:' + (v * 100).toFixed(1) + '%"></b>' +
           (extra || '') + '</i><em>' + pc(v) + '</em></div>';
-        c += '<div class="ix-cmp"><div class="ix-cmp-h">' + (lv ? '과거 같은 자리(' + tag + ')' : '1단계가 켜지면(' + tag + ')') + ' 1년 뒤 오른 비율' +
+        c += '<div class="ix-cmp"><div class="ix-cmp-h">' + (lv ? '과거 같은 조건(' + tag + ')' : '1단계가 켜지면(' + tag + ')') + ' 1년 뒤 오른 비율' +
           '<small>' + esc(V.nm) + ' ' + V.cb.from + '년~, ' + V.cell.n + '번</small></div>' +
-          bar(lv ? '이 자리' : '그 자리', V.cell.hit, V.st, '<u style="left:' + (V.base.hit * 100).toFixed(1) + '%" title="아무 날 ' + pc(V.base.hit) + '"></u>') +
-          bar('아무 날', V.base.hit, 'base') + '</div>';
+          bar(lv ? '지금 조건' : '켜질 때', V.cell.hit, V.st, '<u style="left:' + (V.base.hit * 100).toFixed(1) + '%" title="평소 ' + pc(V.base.hit) + '"></u>') +
+          bar('평소', V.base.hit, 'base') + '</div>';
       }
       // ③ 체크리스트: 지금 상태와 다음에 볼 가격
       const row = (k, name, val, next) => '<li>' + icon(k) + '<b>' + name + '</b><span>' + val + '</span><em>' + next + '</em></li>';
-      let rows = row(lv ? "ok" : "off", "분할 단계", (lv ? lv + '단계' : '단계 전') + ' · 고점 대비 −' + S.dd.toFixed(1) + '%',
+      let rows = row(lv ? "ok" : "off", "분할 단계", (lv ? lv + '단계' : '1단계 전') + ' · 고점 대비 −' + S.dd.toFixed(1) + '%',
         (lv >= 3 ? '마지막 단계' : '다음 ' + (lv + 1) + '단계 <b>' + usd(th[lv]) + '</b>(−' + Math.max(0, (1 - th[lv] / S.px) * 100).toFixed(1) + '%)') + nearTag("stage"));
       if (tr) {
         const mo = tr.flipMonth ? +tr.flipMonth.slice(5, 7) + '월 말' : '이번 달 말', fp = tr.flipPx, cur = it.close;
@@ -5821,7 +5821,7 @@
       if (typeof S.vix === "number") {
         const vl = S.vr ? +S.vr.vix : 40;
         rows += row(S.vix >= vl ? "ok" : "off", "VIX", S.vix.toFixed(1) + (S.vix >= vl ? ' · ' + vl + ' 이상' : ' · ' + vl + ' 미만'),
-          S.vix >= vl ? (S.vr ? S.vr.level + '단계 조건 켜짐' : '') : vl + ' 이상이면 ' + (S.vr ? S.vr.level : 3) + '단계(+' + (vl - S.vix).toFixed(1) + ')');
+          S.vix >= vl ? (S.vr ? S.vr.level + '단계 조건 켜짐' : '') : vl + ' 이상이면 ' + (S.vr ? S.vr.level : 3) + '단계(' + (vl - S.vix).toFixed(1) + ' 더 오르면)');
       }
       c += '<ul class="ix-chk">' + rows + '</ul>';
       // ④ 분할 단계 가격 사다리
@@ -5849,7 +5849,7 @@
         fig += '<div class="ix-kk"><span><b>10개월선</b> 최근 2년 월말 종가와 10개월 평균</span></div>';
         if (tr.months && tr.months.length > 3) fig += '<div class="ix-tenfig"><svg class="ix-ten" data-sym="' + esc(it.sym) + '" role="img" aria-label="' + esc(it.name) + ' 최근 2년 월말 종가와 10개월 평균"></svg></div>';
         fig += '<div class="ix-note">' + (+tr.monthEnd.slice(5, 7)) + '월 말 종가(배당 포함)가 10개월 평균보다 ' + neg(Math.abs(tr.gap)) + (tr.gap < 0 ? ' 아래' : ' 위') + '입니다' +
-          (tr.changed ? '(이번 월말에 ' + (tr.hold ? '아래에서 위로' : '위에서 아래로') + ' 바뀜)' : '(' + md(tr.since) + ' 월말부터 ' + (tr.hold ? '위' : '아래') + ')') +
+          (tr.changed ? '(이번 월말에 ' + (tr.hold ? '아래에서 위로' : '위에서 아래로') + ' 바뀜)' : '. ' + md(tr.since) + ' 월말부터 ' + (tr.hold ? '위' : '아래') + '에 있습니다') +
           '. 지금 값으로는 ' + neg(Math.abs(tr.nowGap)) + (tr.nowGap < 0 ? ' 아래' : ' 위') + '입니다. 점선은 10개월 평균, 빨간 점은 평균 위, 파란 점은 아래인 달, 빈 점은 지금 값입니다.</div>';
       }
       if (fig) c += '<details class="ix-fig"><summary>VIX 눈금과 10개월선 그림</summary>' + fig + '</details>';
@@ -5859,29 +5859,29 @@
     // 접힌 칸: 검증을 통과한 두 지표의 근거와 그 밖에 켜진 지표
     const proof = it => {
       const b40 = IT.vix40 && IT.vix40.by && IT.vix40.by[it.sym], tm = TM[it.sym] && TM[it.sym].m10, m2 = it.ma200;
-      let c = '<div class="ix-card" data-sym="' + esc(it.sym) + '"><div class="ix-head"><span class="ix-name">' + esc(it.name) + '<small>' + esc(it.index) + ' 따라감</small></span></div>';
+      let c = '<div class="ix-card" data-sym="' + esc(it.sym) + '"><div class="ix-head"><span class="ix-name">' + esc(it.name) + '<small>' + esc(it.index) + ' 추종</small></span></div>';
       c += '<div class="ix-pos">' + (it.dd < 0.0005 ? '52주 고점에 있고' : '52주 고점보다 ' + neg(it.dd) + ' 낮고') + ', 200일선보다 ' + neg(Math.abs(m2)) + (m2 < 0 ? ' 아래' : ' 위') + '입니다.</div>';
       if (b40) {
         const [m1, m0] = pair(b40.med1y, b40.baseMed1y, true);
         c += '<div class="ix-row"><div class="ix-k">VIX 40 이상<span class="ix-tag">검증 통과</span></div><div class="ix-rec">' + esc(b40.index) + ' 기준 ' + b40.from + '년 이후 ' + b40.n + '번(서로 다른 시기 ' + b40.episodes + '번) 켜졌고, 1년 뒤 오른 비율 ' + pc(b40.hit1y) + '(평소 ' + pc(b40.baseHit1y) + '), ' +
-          '1년 가운데 등락 ' + m1 + '(평소 ' + m0 + ')였습니다. 산 뒤 3개월 안에 더 빠진 폭은 가운데 ' + neg(b40.mae3) + ', 나쁜 10%는 ' + neg(b40.mae3p10) + '였습니다.</div></div>';
+          '1년 뒤 보통 ' + m1 + '(평소 ' + m0 + ')였습니다. 산 뒤 3개월 안에 보통 ' + neg(Math.abs(b40.mae3)) + ' 더 빠졌고, 열 번 중 한 번은 ' + neg(Math.abs(b40.mae3p10)) + ' 넘게 빠졌습니다.</div></div>';
       }
       if (tm) {
         const [c1, c0] = pair(tm.cagr, tm.cagrBH, false);
         c += '<div class="ix-row"><div class="ix-k">10개월선 보유 기준<span class="ix-tag">검증 통과</span></div><div class="ix-rec">규칙: 월말 종가가 10개월 평균 아래면 다음 달 현금, 위면 보유. ' + tm.from + '년 이후 ' + esc(it.sym) + '에 이 규칙을 썼다면 최대 낙폭 ' + neg(tm.mddBH) + ' → ' + neg(tm.mdd) +
-          ', 연 수익률 ' + c0 + ' → ' + c1 + ', 손실 난 해 ' + tm.lossYearsBH + '번 → ' + tm.lossYears + '번이었습니다(왼쪽이 계속 보유).</div></div>';
+          ', 연 수익률 ' + c0 + ' → ' + c1 + ', 손실 난 해 ' + tm.lossYearsBH + '번 → ' + tm.lossYears + '번이었습니다(화살표 앞은 계속 보유, 뒤는 이 규칙).</div></div>';
       }
       const others = it.sig.filter(s => s.on && !(IT[s.k] && IT[s.k].pass)).map(s => NM[s.k] || s.k);
-      c += '<div class="ix-other">' + (others.length ? '그 밖에 켜진 지표: ' + esc(others.join(", ")) + '. 검증에서 아무 날 산 것과 큰 차이가 없던 지표입니다.' : '그 밖에 켜진 지표는 없습니다.') + '</div>';
+      c += '<div class="ix-other">' + (others.length ? '그 밖에 켜진 지표: ' + esc(others.join(", ")) + '. 검증에서 평소와 큰 차이가 없던 지표입니다.' : '그 밖에 켜진 지표는 없습니다.') + '</div>';
       return c + '</div>';
     };
 
-    let h = '<h3>QQQ·SPY 매수 지표</h3><div class="vis-sub">카드 맨 위 띠가 판정입니다(내 분할 매수 규칙 + 과거 같은 자리 성적). 그 아래는 근거와 다음에 볼 가격입니다. 단계와 VIX 기준은 종목 카드와 같고, VIX 40 이상과 10개월선은 S&amp;P 500(1950년~)과 나스닥100(1985년~)으로 검증을 통과한 지표입니다. 과거 흐름이며 앞으로도 같다는 뜻은 아닙니다. 매매를 권하는 것이 아닙니다.</div>';
+    let h = '<h3>QQQ·SPY 매수 지표</h3><div class="vis-sub">카드 맨 위 띠가 판정입니다(내 분할 매수 규칙과 과거 같은 조건의 성적). 그 아래는 근거와 다음에 볼 가격입니다. 단계와 VIX 기준은 종목 카드와 같고, VIX 40 이상과 10개월선은 S&amp;P 500(1950년~)과 나스닥100(1985년~)으로 검증을 통과한 지표입니다. 과거 흐름이며 앞으로도 같다는 뜻은 아닙니다. 매매를 권하는 것이 아닙니다.</div>';
     if (items.length) {
       h += '<div class="ix-grid">' + items.map(card).join("") + '</div>';
       h += '<div class="ix-legend"><span>' + icon("ok") + '켜짐</span><span>' + icon("warn") + '주의</span><span>' + icon("off") + '없음</span>' +
-        '<span>판정은 내 분할 매수 규칙(52주 고점 대비 −10·−20·−30%, 미국 지수는 VIX 40 이상이면 3단계)이 켜졌는지와, 과거 같은 자리의 1년 뒤 오른 비율이 ' +
-        '아무 날보다 3%p 넘게 높은지·낮은지로 정합니다. 내 규칙과 과거 기록을 그대로 적용한 표시이며 매매를 권하는 것이 아닙니다.</span></div>';
+        '<span>판정은 내 분할 매수 규칙(52주 고점 대비 −10·−20·−30%, 미국 지수는 VIX 40 이상이면 3단계)이 켜졌는지와, 과거 같은 조건의 1년 뒤 오른 비율이 ' +
+        '평소보다 3%p 넘게 높은지·낮은지로 정합니다. 내 규칙과 과거 기록을 그대로 적용한 표시이며 매매를 권하는 것이 아닙니다.</span></div>';
       // 단계와 10개월선을 함께 보면(검증 표). 지금 자리에 굵은 테두리.
       if (CBN.length) {
         const nowAt = {};
@@ -5891,17 +5891,17 @@
           const cs = CBN.map(nm => CB[nm].cells[key]), now = nowAt[key] || [];
           return '<td class="' + (good(key) ? 'good' : '') + (now.length ? ' now' : '') + '">' + cs.map(x => '<b>' + pc(x && x.hit) + '</b>').join(' · ') +
             now.map(s => '<span class="ix-now">' + esc(s) + ' 지금</span>').join("") +
-            '<small>' + cs.map(x => '<span class="nw">' + (x ? x.n + '번, 가운데 ' + one(x.med) : '–') + '</span>').join('<span class="sep"> · </span>') + '</small></td>';
+            '<small>' + cs.map(x => '<span class="nw">' + (x ? x.n + '번, 보통 ' + one(x.med) : '–') + '</span>').join('<span class="sep"> · </span>') + '</small></td>';
         };
         const base = CBN.map(nm => CB[nm].base);
         h += '<div class="ix-mxh">단계와 10개월선을 함께 보면</div><div class="vis-sub">분할 단계에 들어간 날을 그 전 월말의 10개월선 위·아래로 나눠 1년 뒤 오른 비율을 셌습니다(' +
-          CBN.map(nm => esc(nm) + ' ' + CB[nm].from + '년~').join(', ') + ', 지금 단계 규칙 그대로). 칸의 두 숫자는 ' + CBN.map(esc).join(' · ') + ' 순서이고, 작은 글씨는 횟수와 1년 뒤 가운데 등락입니다.</div>';
+          CBN.map(nm => esc(nm) + ' ' + CB[nm].from + '년~').join(', ') + ', 지금 단계 규칙 그대로). 칸의 두 숫자는 ' + CBN.map(esc).join(' · ') + ' 순서이고, 작은 글씨는 횟수와 1년 뒤 보통 등락입니다.</div>';
         h += '<div class="fc-scroll"><table class="ix-mx"><thead><tr><th>단계에 들어간 날</th><th>그때 10개월선 위</th><th>그때 10개월선 아래</th></tr></thead><tbody>' +
           '<tr><th>1차·추가 매수(1·2단계)</th>' + cell("1-2|위") + cell("1-2|아래") + '</tr>' +
           '<tr><th>적극 매수(3단계)</th>' + cell("3|위") + cell("3|아래") + '</tr>' +
-          '<tr><th>아무 날(비교 기준)</th><td colspan="2">' + base.map(b => '<b>' + pc(b.hit) + '</b>').join(' · ') + '<small>모든 날, 1년 뒤 가운데 등락 ' + base.map(b => one(b.med)).join(' · ') + '</small></td></tr></tbody></table></div>';
+          '<tr><th>평소(모든 날)</th><td colspan="2">' + base.map(b => '<b>' + pc(b.hit) + '</b>').join(' · ') + '<small>1년 뒤 보통 등락 ' + base.map(b => one(b.med)).join(' · ') + '</small></td></tr></tbody></table></div>';
         const ja = judge("1-2|아래"), jb = judge("3|아래");
-        h += '<div class="ix-note">청록 칸은 두 지수 모두 아무 날보다 3%p 넘게 높았던 칸, 굵은 테두리는 지금 자리입니다.' +
+        h += '<div class="ix-note">청록 칸은 두 지수 모두 평소보다 3%p 넘게 높았던 칸, 굵은 테두리는 지금 조건입니다.' +
           (ja ? ' 10개월선 아래에서 들어간 경우 1·2단계는 ' + ja + (jb ? '고, 3단계는 ' + jb : '') + '습니다.' : '') +
           ' 이 표는 통과 조건을 미리 정해 시험한 것이 아니라 나눠 본 결과이고 3단계는 횟수가 적어, 앞으로는 차이가 이보다 작을 수 있습니다.</div>';
       }
@@ -5915,7 +5915,7 @@
       const cellRec = (k, sym) => {
         const b = IT[k] && IT[k].by && IT[k].by[sym];
         if (!b) return '<td>–</td>';
-        return '<td><b>' + pc(b.hit1y) + '</b> <span class="dim">평소 ' + pc(b.baseHit1y) + '</span><small>백분위 ' + b.pct1y + ', ' + b.n + '번(' + b.episodes + '개 시기)</small></td>';
+        return '<td><b>' + pc(b.hit1y) + '</b> <span class="dim">평소 ' + pc(b.baseHit1y) + '</span><small>점수 ' + b.pct1y + ', ' + b.n + '번(' + b.episodes + '개 시기)</small></td>';
       };
       const syms = items.map(it => it.sym);
       const rows = (D.signals || []).map(s => {
@@ -5941,15 +5941,15 @@
       // 분할 매수 단계의 VIX 기준(buy-rules.json 의 dip.vixRule, 2026-12-05)
       const vrIx = ((stocks.find(st => st.dip && st.dip.vixRule) || {}).dip || {}).vixRule;
       h += '<div class="fc-note">' +
-        '<p>백분위는 그 지표가 켜진 날 산 1년 뒤 결과가 모든 날 가운데 몇 번째쯤인지입니다. 50이면 아무 날이나 산 것과 같습니다. 통과 조건은 결과를 보기 전에 정했습니다: 두 지수 모두 ' +
-        (P.n || 8) + '번 이상 켜짐, 1년 백분위 ' + (P.pct1y || 55) + ' 이상, 3개월 백분위 ' + (P.pct3m || 50) + ' 이상, 1년 뒤 오른 비율이 평소 이상, S&amp;P 500의 세 시기(1950~1989, 1990~2007, 2008~) 중 두 시기 이상에서 나음.</p>' +
+        '<p>점수는 그 지표가 켜진 날 산 1년 뒤 결과를 모든 날과 견줘 0~100으로 매긴 값입니다. 50이면 평소와 같고, 높을수록 나았습니다. 통과 조건은 결과를 보기 전에 정했습니다: 두 지수 모두 ' +
+        (P.n || 8) + '번 이상 켜짐, 1년 점수 ' + (P.pct1y || 55) + ' 이상, 3개월 점수 ' + (P.pct3m || 50) + ' 이상, 1년 뒤 오른 비율이 평소 이상, S&amp;P 500의 세 시기(1950~1989, 1990~2007, 2008~) 중 두 시기 이상에서 나음.</p>' +
         '<p>후보 ' + (D.signals || []).length + '개를 한꺼번에 시험해 하나쯤은 우연히 통과할 수 있습니다.' + (ep40 ? ' VIX 40 이상은 서로 다른 시기가 ' + ep40 + '번뿐이라 이 점을 함께 봐야 합니다.' : '') + '</p>' +
-        (dS && dQ ? '<p>적립식으로 매달 넣는 돈의 절반을 현금으로 모아 두었다가 지표가 켜진 날 넣는 방식은 10년 뒤 평가액이 바로 넣을 때보다 대체로 적었습니다(VIX 40 이상: SPY 가운데 ' +
-          one(dS.med) + ', QQQ ' + one(dQ.med) + '). 13개 가운데 가운데 값이 나았던 지표는 SPY ' + better("SPY") + '개, QQQ ' + better("QQQ") + '개입니다. 기다리는 동안 오르는 몫을 놓치기 때문입니다. 따로 있는 여윳돈을 더 넣을 때 참고하는 지표입니다.</p>' : '') +
-        (ddTxt ? '<p>고점 대비 −10%, −20%, −30%(지금 분할 매수 단계의 기준)의 1년 백분위: ' + ddTxt + '.' +
+        (dS && dQ ? '<p>적립식으로 매달 넣는 돈의 절반을 현금으로 모아 두었다가 지표가 켜진 날 넣는 방식은 10년 뒤 평가액이 바로 넣을 때보다 대체로 적었습니다(VIX 40 이상: SPY 보통 ' +
+          one(dS.med) + ', QQQ ' + one(dQ.med) + '). 13개 중 보통 결과가 나았던 지표는 SPY ' + better("SPY") + '개, QQQ ' + better("QQQ") + '개입니다. 기다리는 동안 오르는 몫을 놓치기 때문입니다. 따로 있는 여윳돈을 더 넣을 때 참고하는 지표입니다.</p>' : '') +
+        (ddTxt ? '<p>고점 대비 −10%, −20%, −30%(지금 분할 매수 단계의 기준)의 1년 점수: ' + ddTxt + '.' +
           (vrIx ? ' 하락 기준을 −15·−25·−35%나 −20·−30·−40%로 바꾼 안은 확실히 낫지 않아 그대로 두고, 미국 지수는 VIX ' + vrIx.vix + ' 이상이면 분할 ' + vrIx.level + '단계로 보게 했습니다(' +
             '<a href="https://github.com/JHKim0603/stockdashboard/blob/master/backtest/INDEX-RULES.md" target="_blank" rel="noopener">기준 비교</a>).' : '') + '</p>' : '') +
-        '<p>' + (moreLoss ? '10개월선 규칙은 손실 폭을 크게 줄였지만 들락날락해 손실 난 해는 오히려 늘었습니다. ' : '') + '팔 때마다 해외 주식 양도소득세(한 해 이익 250만 원 넘는 부분의 22%)와 수수료가 생기는데 검증에는 빠져 있습니다.' +
+        '<p>' + (moreLoss ? '10개월선 규칙은 손실 폭을 크게 줄였지만 자주 사고팔게 되어 손실 난 해는 오히려 늘었습니다. ' : '') + '팔 때마다 해외 주식 양도소득세(한 해 이익 250만 원 넘는 부분의 22%)와 수수료가 생기는데 검증에는 빠져 있습니다.' +
         (tS ? ' 날마다 보는 200일선 규칙(1% 띠)은 SPY 연 수익률이 ' + one(tS.cagrBH - tS.cagr).replace("+", "") + 'p 낮아 넣지 않았습니다.' : '') + '</p>' +
         '<p>' + esc(D.asOf.slice(5, 7).replace(/^0/, "") + "/" + D.asOf.slice(8, 10).replace(/^0/, "") + " " + D.asOf.slice(11)) + '에 계산했습니다. 이름을 누르면 그 종목 카드로 갑니다. ' +
         '<a href="https://github.com/JHKim0603/stockdashboard/blob/master/backtest/INDEX-SIGNALS.md" target="_blank" rel="noopener">검증 자세히</a></p></div></details>';
@@ -5972,7 +5972,7 @@
       if (RS.length) {
         const r0 = RC[RS[0]];
         h += '<details class="ix-more ix-rc"><summary>내 분할 규칙 성적표 · 목돈을 규칙대로 넣었다면 ' + r0.years + '년 뒤</summary>' +
-          '<div class="vis-sub">목돈 1을 \'떨어질 때 사려고\' 들고 있을 때 세 방법의 ' + r0.years + '년 뒤 금액을, 시작 달을 한 달씩 옮겨 가며 셌습니다. ' +
+          '<div class="vis-sub">목돈을 \'떨어질 때 사려고\' 들고 있을 때 세 방법의 ' + r0.years + '년 뒤 금액을, 시작 달을 한 달씩 옮겨 가며 셌습니다. ' +
           '<b>한 번에</b>는 시작일에 모두, <b>12개월 나눠</b>는 매달 첫 거래일에 나눠서, <b>내 분할 규칙</b>은 단계가 처음 켜진 다음 날 누적 ' +
           r0.alloc.map((a, i) => Math.round(r0.alloc.slice(0, i + 1).reduce((x, y) => x + y, 0) * 100) + '%(' + (i + 1) + '단계)').join('·') +
           ' 넣고 남은 돈은 현금(3개월 국채 이자)으로 둡니다. 단계는 지금 화면과 같은 규칙이고 비율은 \'내 보유\'의 기본값입니다. 배당 포함 ETF 가격이며 세금·수수료·환율은 뺐습니다. ' +
@@ -5981,7 +5981,7 @@
           '<p class="ix-hsum ix-rsum"></p><div class="fc-scroll"><table class="his-t ix-rt"></table></div>' +
           '<div class="ix-hfig ix-rfig"><svg class="ix-hsvg ix-rsvg" role="img"></svg><div class="ix-tip" hidden></div></div>' +
           '<div class="ix-legend"><span><i class="ix-sw la"></i>규칙 − 한 번에</span><span><i class="ix-sw lb"></i>규칙 − 12개월 나눠</span><span>가로: 시작 달, 세로: 10년 뒤 금액 차이(0 위면 규칙이 많음)</span></div>' +
-          '<div class="ix-note">시작 달이 한 달씩만 다른 창이 겹쳐 있어 창 수만큼 독립된 결과가 아닙니다. 미국 지수가 크게 오른 기간의 결과이며 앞으로도 같다는 뜻은 아닙니다. 매매를 권하는 것이 아닙니다.</div></details>';
+          '<div class="ix-note">시작 달이 한 달씩만 달라 기간이 겹치므로, 경우의 수만큼 독립된 결과는 아닙니다. 미국 지수가 크게 오른 기간의 결과이며 앞으로도 같다는 뜻은 아닙니다. 매매를 권하는 것이 아닙니다.</div></details>';
       }
     }
     if (F.note) h += '<div class="his-fail">' + esc(F.note) + '</div>';
@@ -6000,7 +6000,7 @@
         const parts = [nst ? '<em>' + nx + '</em>' : nx].concat(nfl ? ['<em>' + esc(nfl.short) + '</em>'] : []);
         return '<a class="tv-row ' + V.st + '" href="#idxsig">' + icon(VD[V.st].ic) + '<b>' + esc(it.sym) + '</b><span class="tv-t">' + VD[V.st].t + '</span>' +
           '<span class="tv-n">' + (N.length ? '<i class="ix-near">가까움</i> ' : '') + parts.join(' · ') + '</span></a>';
-      }).join("") + '<div class="tv-foot">판정 = 내 분할 매수 규칙 + 과거 같은 자리 성적. 매매를 권하는 것이 아닙니다.</div>';
+      }).join("") + '<div class="tv-foot">판정은 내 분할 매수 규칙과 과거 같은 조건의 성적으로 정합니다. 매매를 권하는 것이 아닙니다.</div>';
       tv.hidden = false;
     }
 
@@ -6041,7 +6041,7 @@
       const lowr = done.filter(e => e.r1y < 0), worst = lowr.reduce((a, e) => !a || e.r1y < a.r1y ? e : a, null);
       const bel = done.filter(e => e.hold === false), belUp = bel.filter(e => e.r1y > 0).length, nv = ev.filter(e => e.byVix).length;
       box.querySelector(".ix-hsum").innerHTML = '<b>' + esc(it.sym) + '</b>는 ' + it.hist.from.slice(0, 4) + '년 상장 이후 3단계에 <b>' + ev.length + '번</b> 들어갔습니다(VIX 기준 ' + nv + '번). ' +
-        (done.length ? '1년이 지난 ' + done.length + '번 중 <b>' + up + '번</b> 올랐고 1년 뒤 가운데 ' + one(med) + '입니다. ' : '') +
+        (done.length ? '1년이 지난 ' + done.length + '번 중 <b>' + up + '번</b> 올랐고 1년 뒤 보통 ' + one(med) + '입니다. ' : '') +
         (worst ? '1년 뒤에도 더 낮았던 때가 ' + lowr.length + '번 있었고, 가장 나빴던 때는 ' + md(worst.d) + '로 1년 뒤 ' + one(worst.r1y) + '였습니다. ' : '') +
         (bel.length ? '10개월선 아래에서 들어간 ' + bel.length + '번 중 ' + belUp + '번 올랐습니다.' : '');
       const small = W < 520, padL = 40, padR = 30, padT = 8, padB = 20;
@@ -6123,13 +6123,13 @@
       const S = r.series, n = S.s.length, ym = s => s.slice(0, 4) + '년 ' + (+s.slice(5, 7)) + '월', x2 = v => v.toFixed(2) + '배';
       const p0 = v => (v > 0.0005 ? '+' : v < -0.0005 ? '−' : '') + Math.round(Math.abs(v) * 100) + '%';
       const pc = v => Math.round(v * 100) + '%';
-      box.querySelector(".ix-rsum").innerHTML = '<b>' + esc(rcSym) + '</b> ' + ym(r.from) + '~' + ym(r.to) + '에 시작한 ' + r.windows + '개 창에서 ' + r.years + '년 뒤 금액 가운데는 한 번에 <b>' + x2(r.med.a) +
-        '</b>, 12개월 나눠 ' + x2(r.med.b) + ', 내 분할 규칙 <b>' + x2(r.med.c) + '</b>였습니다. 규칙은 한 번에보다 많았던 창 <b>' + pc(r.winA) + '</b>, ' + (r.tieA ? '같았던 창 ' + pc(r.tieA) + '(시작할 때 이미 3단계), ' : '') +
-        '적었던 창 <b>' + pc(Math.max(0, 1 - r.winA - (r.tieA || 0))) + '</b>이고, 12개월 나눠보다는 ' + pc(r.winB) + '의 창에서 많았습니다. ' +
-        (r.fullMedYears !== null ? '규칙은 가운데 ' + r.fullMedYears + '년 만에 다 넣었고' : '') +
-        (r.notFull ? ', 끝까지 다 못 넣은 창이 ' + pc(r.notFull) + '였습니다. ' : ', 끝까지 다 못 넣은 창은 없었습니다(VIX 40 이상도 3단계라). ') +
-        '시작한 뒤 큰 하락이 온 창에서는 규칙이 많았고, 오르는 장이 길게 이어진 창에서는 적었습니다(아래 그림).';
-      box.querySelector(".ix-rt").innerHTML = '<thead><tr><th>넣는 방법</th><th>' + r.years + '년 뒤 가운데</th><th>가장 적었던 창</th><th>최대 낙폭 가운데</th></tr></thead><tbody>' +
+      box.querySelector(".ix-rsum").innerHTML = '<b>' + esc(rcSym) + '</b> ' + ym(r.from) + '~' + ym(r.to) + '에 시작한 ' + r.windows + '가지 경우에서 ' + r.years + '년 뒤 금액은 보통 한 번에 <b>' + x2(r.med.a) +
+        '</b>, 12개월 나눠 ' + x2(r.med.b) + ', 내 분할 규칙 <b>' + x2(r.med.c) + '</b>였습니다. 규칙은 한 번에보다 많았던 경우 <b>' + pc(r.winA) + '</b>, ' + (r.tieA ? '같았던 경우 ' + pc(r.tieA) + '(시작할 때 이미 3단계), ' : '') +
+        '적었던 경우 <b>' + pc(Math.max(0, 1 - r.winA - (r.tieA || 0))) + '</b>이고, 12개월 나눠보다는 ' + pc(r.winB) + '의 경우에서 많았습니다. ' +
+        (r.fullMedYears !== null ? '규칙은 보통 ' + r.fullMedYears + '년 만에 다 넣었고' : '') +
+        (r.notFull ? ', 끝까지 다 못 넣은 경우가 ' + pc(r.notFull) + '였습니다. ' : ', 끝까지 다 못 넣은 경우는 없었습니다(VIX 40 이상도 3단계라). ') +
+        '시작한 뒤 큰 하락이 온 경우에는 규칙이 많았고, 오르는 장이 길게 이어진 경우에는 적었습니다(아래 그림).';
+      box.querySelector(".ix-rt").innerHTML = '<thead><tr><th>넣는 방법</th><th>' + r.years + '년 뒤(보통)</th><th>가장 적었던 경우</th><th>최대 낙폭(보통)</th></tr></thead><tbody>' +
         [["a", "한 번에"], ["b", "12개월 나눠"], ["c", "내 분할 규칙"]].map(([k, l]) => '<tr' + (k === "c" ? ' class="me"' : '') + '><td>' + l + '</td><td>' + x2(r.med[k]) + '</td><td>' + x2(r.worst[k]) + '</td><td>' + p0(r.mdd[k]) + '</td></tr>').join("") + '</tbody>';
       const fig = box.querySelector(".ix-rfig"), svg = fig.querySelector("svg"), W = fig.clientWidth, H = fig.clientHeight;
       if (!W) return;
@@ -6215,7 +6215,7 @@
       return f(a) + " ~ " + f(b);
     };
     const one = v => { const a = Math.abs(v) * 100; return (v < 0 ? "−" : "") + (a >= 9.95 ? Math.round(a) : a.toFixed(1)) + "%"; };
-    const err = s => { const a = Math.abs(s) * 100; return a < 0.05 ? "평소와 같음" : a.toFixed(1) + "% " + (s < 0 ? "큼" : "작음"); };
+    const err = s => { const a = Math.abs(s) * 100; return a < 0.05 ? "같음" : a.toFixed(1) + "% " + (s < 0 ? "큼" : "작음"); };
     const md = d => { const t = new Date(d + "T00:00:00Z"); return (t.getUTCMonth() + 1) + "/" + t.getUTCDate() + "(" + "일월화수목금토"[t.getUTCDay()] + ")"; };
     let h = '<h3>과거 기반 예상</h3><div class="vis-sub">지금과 비슷했던 과거에 1개월, 3개월 뒤 어떻게 움직였는지로 낸 값입니다. 과거 흐름이며 앞으로도 같다는 뜻은 아닙니다. 매매를 권하는 것이 아닙니다.</div>';
     const S = (D && D.stats && D.stats.items) || {};
@@ -6225,9 +6225,9 @@
       h += '<div class="fc-chk"><div class="fc-chk-h">검증 성적</div>' +
         '<p>' + esc(from) + '년부터 시점을 앞으로 옮겨 가며 같은 계산으로 예상하고 실제 결과와 맞춰 봤습니다. 그때까지 나온 자료만 썼습니다.</p>' +
         '<p>오를 확률은 모든 분야에서 평소 오른 비율보다 잘 맞지 않았습니다. 높게 본 때와 낮게 본 때 실제로 오른 비율도 비슷했습니다.</p>' +
-        '<p>1개월 범위는 열에 여덟 맞아야 하는데, 실제로 그만큼 들었습니다.</p>' +
-        '<div class="fc-scroll"><table class="his-t fc-st"><thead><tr><th>분야</th><th>1개월 오차<br>평소 비율과 견줌</th><th>1개월 실제 오른 비율<br>높게 본 때 / 낮게 본 때</th>' +
-        '<th>3개월 오차<br>평소 비율과 견줌</th><th>3개월 실제 오른 비율<br>높게 본 때 / 낮게 본 때</th><th>1개월 범위 안에<br>든 비율</th></tr></thead><tbody>' +
+        '<p>1개월 범위는 열에 여덟 맞아야 하는데, 실제로도 열에 여덟쯤 범위 안에 들었습니다.</p>' +
+        '<div class="fc-scroll"><table class="his-t fc-st"><thead><tr><th>분야</th><th>1개월 예상 오차<br>평소 비율보다</th><th>1개월 실제 오른 비율<br>높게 본 때 / 낮게 본 때</th>' +
+        '<th>3개월 예상 오차<br>평소 비율보다</th><th>3개월 실제 오른 비율<br>높게 본 때 / 낮게 본 때</th><th>1개월 범위 안에<br>든 비율</th></tr></thead><tbody>' +
         ks.map(k => {
           const a = S[k + "|21"], b = S[k + "|63"];
           return '<tr><td>' + esc(k) + '</td><td>' + err(a.skill) + '</td><td>' + pc(a.upHigh) + ' / ' + pc(a.upLow) + '</td><td>' + (b ? err(b.skill) : "–") +
