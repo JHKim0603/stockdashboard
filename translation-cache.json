@@ -3527,6 +3527,10 @@
     "ko": "AI 인프라 낙관론과 SK하이닉스 결과에 따라 Sandisk(SNDK)가 저렴합니까?",
     "seen": "2026-10-28"
   },
+  "Is Sandisk Stock a Buy After Its Dec. 7 Plunge?": {
+    "ko": "Sandisk 주식은 12월 7일 급락 이후 매수 대상인가요?",
+    "seen": "2026-12-08"
+  },
   "Is Sandisk Stock a Buy After Kioxia and Nvidia Tested Flash Drives as Extra AI Memory?": {
     "ko": "Kioxia와 Nvidia가 플래시 드라이브를 추가 AI 메모리로 테스트한 후 Sandisk 주식을 매수할 수 있나요?",
     "seen": "2026-11-29"
@@ -3578,6 +3582,10 @@
   "iShares Core S&P 500 (IVV) Buys $394.7 Million More Oracle on Nov. 4": {
     "ko": "iShares Core S&P 500(IVV), 11월 4일에 Oracle을 3억 9,470만 달러 추가 구매",
     "seen": "2026-11-06"
+  },
+  "IXIC: Nasdaq Composite Drops 1.5% as Renewed AI Jitters Drag Tech Stocks Lower": {
+    "ko": "IXIC: 새로워진 AI 불안으로 기술주 하락으로 나스닥 종합지수 1.5% 하락",
+    "seen": "2026-12-08"
   },
   "IXIC: Nasdaq Gains 1.4% as AI Stocks Rally, but November Ends in the Red": {
     "ko": "IXIC: 나스닥은 AI 주식 반등으로 1.4% 상승했지만 11월은 적자로 마감",
@@ -6104,8 +6112,8 @@
     "seen": "2026-11-25"
   },
   "Musk Will Give Every U.S. Child a SpaceX Share “Every Year.” That’s About $9 Billion a Year at Today’s Price": {
-    "ko": "머스크는 모든 미국 어린이에게 “매년” SpaceX 주식을 제공할 것입니다. 현재 가격으로 환산하면 연간 약 90억 달러에 달합니다.",
     "fix": 1,
+    "ko": "머스크는 모든 미국 어린이에게 “매년” SpaceX 주식을 제공할 것입니다. 현재 가격으로 환산하면 연간 약 90억 달러에 달합니다.",
     "seen": "2026-11-28"
   },
   "Nasdaq 100 and S&P500: E-mini Futures Slip as Traders Await ADP Jobs Report": {
@@ -8635,6 +8643,10 @@
   "Palantir Technologies (PLTR) Drops 7.22% Amid Tech Selloff, Trad": {
     "ko": "Palantir Technologies(PLTR)는 기술 매도 속에 7.22% 하락, Trad",
     "seen": "2026-10-17"
+  },
+  "Palantir Technologies (PLTR) Eyes $1 Billion Ukraine Defense Funding Lead Role": {
+    "ko": "Palantir Technologies(PLTR), 10억 달러 규모의 우크라이나 국방 자금 조달을 주도할 것으로 예상",
+    "seen": "2026-12-08"
   },
   "Palantir Technologies (PLTR) Institutional Flow Before the Bell, Friday: Shares Down 3.4% Premarket": {
     "ko": "금요일 종소리 전 Palantir Technologies(PLTR) 기관 흐름: 시판 전 주가 3.4% 하락",
