@@ -1,6 +1,6 @@
 {
   "GOOGL": {
-    "fetched": "2026-12-08",
+    "fetched": "2026-12-09",
     "data": null,
     "past": [
       "2026-02-04",
@@ -10,7 +10,7 @@
     ]
   },
   "MSFT": {
-    "fetched": "2026-12-08",
+    "fetched": "2026-12-09",
     "data": {
       "date": "2027-01-27",
       "confirmed": false,
@@ -24,7 +24,7 @@
     ]
   },
   "MU": {
-    "fetched": "2026-12-08",
+    "fetched": "2026-12-09",
     "data": {
       "date": "2026-12-17",
       "confirmed": true,
@@ -38,7 +38,7 @@
     ]
   },
   "NVDA": {
-    "fetched": "2026-12-08",
+    "fetched": "2026-12-09",
     "data": null,
     "past": [
       "2026-02-25",
@@ -48,8 +48,12 @@
     ]
   },
   "PLTR": {
-    "fetched": "2026-12-08",
-    "data": null,
+    "fetched": "2026-12-09",
+    "data": {
+      "date": "2027-02-01",
+      "confirmed": false,
+      "timing": null
+    },
     "past": [
       "2026-02-02",
       "2026-05-04",
@@ -58,7 +62,7 @@
     ]
   },
   "SNDK": {
-    "fetched": "2026-12-08",
+    "fetched": "2026-12-09",
     "data": null,
     "past": [
       "2026-01-29",
@@ -68,7 +72,7 @@
     ]
   },
   "SPCX": {
-    "fetched": "2026-12-08",
+    "fetched": "2026-12-09",
     "data": {
       "date": "2027-01-19",
       "confirmed": false,
