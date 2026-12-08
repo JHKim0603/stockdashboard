@@ -352,9 +352,60 @@
       "bench": "^IXIC",
       "benchPrice": 23826.04,
       "atStart": false
+    },
+    {
+      "symbol": "^KS11",
+      "name": "KOSPI",
+      "kind": "index",
+      "signal": "이평선 매수 기준(20일선)",
+      "level": 0,
+      "date": "2026-12-08",
+      "price": 5204.12,
+      "currency": "",
+      "bench": null,
+      "benchPrice": null,
+      "atStart": false
+    },
+    {
+      "symbol": "000660.KS",
+      "name": "SK하이닉스",
+      "kind": "kr",
+      "signal": "이평선 매수 기준(20일선)",
+      "level": 0,
+      "date": "2026-12-08",
+      "price": 1224000.0,
+      "currency": "₩",
+      "bench": "^KS11",
+      "benchPrice": 5204.12,
+      "atStart": false
     }
   ],
   "episodes": {
+    "000660.KS": {
+      "start": "2026-11-06",
+      "maxLevel": 3,
+      "end": null
+    },
+    "005930.KS": {
+      "start": "2026-11-06",
+      "maxLevel": 3,
+      "end": null
+    },
+    "NVDA": {
+      "start": "2026-11-06",
+      "maxLevel": 3,
+      "end": null
+    },
+    "PLTR": {
+      "start": "2026-11-06",
+      "maxLevel": 3,
+      "end": null
+    },
+    "GOOGL": {
+      "start": "2026-11-06",
+      "maxLevel": 3,
+      "end": null
+    },
     "SPCX": {
       "start": "2026-11-27",
       "maxLevel": 3,
@@ -363,6 +414,16 @@
     "MSFT": {
       "start": "2026-11-19",
       "maxLevel": 2,
+      "end": null
+    },
+    "^IXIC": {
+      "start": "2026-11-16",
+      "maxLevel": 1,
+      "end": null
+    },
+    "MU": {
+      "start": "2026-11-06",
+      "maxLevel": 3,
       "end": null
     },
     "^GSPC": {
@@ -375,37 +436,12 @@
       "maxLevel": 3,
       "end": null
     },
-    "^KS11": {
-      "start": "2026-11-06",
-      "maxLevel": 3,
-      "end": null
-    },
-    "PLTR": {
-      "start": "2026-11-06",
-      "maxLevel": 3,
+    "QQQ": {
+      "start": "2026-12-04",
+      "maxLevel": 1,
       "end": null
     },
     "QLD": {
-      "start": "2026-11-06",
-      "maxLevel": 3,
-      "end": null
-    },
-    "000660.KS": {
-      "start": "2026-11-06",
-      "maxLevel": 3,
-      "end": null
-    },
-    "GOOGL": {
-      "start": "2026-11-06",
-      "maxLevel": 3,
-      "end": null
-    },
-    "MU": {
-      "start": "2026-11-06",
-      "maxLevel": 3,
-      "end": null
-    },
-    "NVDA": {
       "start": "2026-11-06",
       "maxLevel": 3,
       "end": null
@@ -415,24 +451,14 @@
       "maxLevel": 3,
       "end": null
     },
-    "005930.KS": {
+    "^KS11": {
       "start": "2026-11-06",
       "maxLevel": 3,
-      "end": null
-    },
-    "^IXIC": {
-      "start": "2026-11-16",
-      "maxLevel": 1,
       "end": null
     },
     "ETH-USD": {
       "start": "2026-11-08",
       "maxLevel": 3,
-      "end": null
-    },
-    "QQQ": {
-      "start": "2026-12-04",
-      "maxLevel": 1,
       "end": null
     }
   }
