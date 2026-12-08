@@ -3135,6 +3135,10 @@
     "seen": "2026-11-17",
     "ko": "Nvidia 이사회가 회사를 감독하면서 수십억 달러를 벌어들인 방법"
   },
+  "How OpenAI Growth Concerns Will Impact Microsoft (MSFT) Investors": {
+    "seen": "2026-12-08",
+    "ko": "OpenAI 성장 우려가 Microsoft(MSFT) 투자자에게 미치는 영향"
+  },
   "How Raised Guidance At Palantir Technologies Stock Has Changed Its Investment Story": {
     "seen": "2026-11-12",
     "ko": "Palantir Technologies 주식에 대한 지침 강화로 인해 투자 스토리가 어떻게 바뀌었나요?"
@@ -6096,9 +6100,9 @@
     "ko": "MU: Micron Technology Inc.에서 제출한 SEC 양식 DEFA14A"
   },
   "Musk Will Give Every U.S. Child a SpaceX Share “Every Year.” That’s About $9 Billion a Year at Today’s Price": {
-    "ko": "머스크는 모든 미국 어린이에게 “매년” SpaceX 주식을 제공할 것입니다. 현재 가격으로 환산하면 연간 약 90억 달러에 달합니다.",
     "fix": 1,
-    "seen": "2026-11-28"
+    "seen": "2026-11-28",
+    "ko": "머스크는 모든 미국 어린이에게 “매년” SpaceX 주식을 제공할 것입니다. 현재 가격으로 환산하면 연간 약 90억 달러에 달합니다."
   },
   "Nasdaq 100 and S&P500: E-mini Futures Slip as Traders Await ADP Jobs Report": {
     "seen": "2026-12-02",
@@ -9720,6 +9724,10 @@
     "seen": "2026-11-29",
     "ko": "SanDisk(SNDK)가 또 다른 대규모 랠리를 펼쳤습니다."
   },
+  "SanDisk (SNDK) Lost its Steam. Here’s What to Expect in The Next Few Months": {
+    "seen": "2026-12-08",
+    "ko": "SanDisk(SNDK)가 증기를 잃었습니다. 다음 몇 달 동안 예상되는 사항은 다음과 같습니다."
+  },
   "Sandisk (SNDK) On Its Stock Split And Selloff Is It A Bargain Or Fully Valued": {
     "seen": "2026-11-24",
     "ko": "주식 분할 및 매도에 대한 Sandisk(SNDK)는 할인인가, 아니면 완전히 가치가 있는 것인가?"
@@ -10091,6 +10099,10 @@
   "Sandisk Stock (SNDK) Falls 1.5% After Druckenmiller Exit (Nov 17)": {
     "seen": "2026-11-18",
     "ko": "Sandisk 주식(SNDK)은 Druckenmiller 종료 후(11월 17일) 1.5% 하락"
+  },
+  "Sandisk Stock (SNDK) Falls 11.4% on Bernstein Memory Note (Dec 7)": {
+    "seen": "2026-12-08",
+    "ko": "Sandisk 주식(SNDK)은 Bernstein 메모리 노트에서 11.4% 하락합니다(12월 7일)"
   },
   "Sandisk Stock (SNDK) Falls 22.3% as Chip Stocks Slide (Nov 5)": {
     "seen": "2026-11-06",
@@ -10748,6 +10760,10 @@
     "seen": "2026-12-04",
     "ko": "SpaceX 주식(SPCX)은 0.8% 하락한 $138.74(12월 3일)"
   },
+  "SpaceX Stock (SPCX) Falls 2.9% for 3rd Straight Session (Dec 7)": {
+    "seen": "2026-12-08",
+    "ko": "SpaceX 주식(SPCX)은 3회 연속 세션에서 2.9% 하락합니다(12월 7일)"
+  },
   "SpaceX Stock (SPCX) Moved Up by 3.49% on Nov 27: Drivers Behind the Movement": {
     "seen": "2026-11-28",
     "ko": "SpaceX 주식(SPCX)은 11월 27일에 3.49% 상승했습니다: 움직임의 원동력"
@@ -10859,6 +10875,10 @@
   "SSE Composite Index (000001.SS) charts, data and news": {
     "seen": "2026-12-06",
     "ko": "SSE Composite Index (000001.SS) 차트, 데이터 및 뉴스"
+  },
+  "Stanley Druckenmiller, Cathie Wood and Another Famous Investor Own Palantir. Here’s Who Bought Recently": {
+    "seen": "2026-12-08",
+    "ko": "Stanley Druckenmiller, Cathie Wood 및 또 다른 유명 투자자가 Palantir를 소유하고 있습니다. 최근에 구매한 사람은 다음과 같습니다"
   },
   "State Street SPDR Portfolio S&P 500 (SPYM) Buys $75.6 Million More Apple on Monday": {
     "seen": "2026-11-11",
@@ -12196,6 +12216,10 @@
     "seen": "2026-10-23",
     "ko": "월스트리트는 이 AI 주식이 이렇게 중요해질 것이라고 예상하지 않았습니다"
   },
+  "Wall Street drops as AI growth worries mount, Tesla tumbles": {
+    "seen": "2026-12-08",
+    "ko": "AI 성장 우려가 커지면서 월스트리트가 하락하고 Tesla는 폭락합니다."
+  },
   "Wall Street ends higher after Democrats win Congress; data center stocks tumble": {
     "seen": "2026-11-05",
     "ko": "민주당이 의회에서 승리한 후 월가는 상승 마감했습니다. 데이터센터 주가 폭락"
@@ -12447,6 +12471,10 @@
   "What Is Physical AI? Nvidia Is the Stock I'd Buy to Own It.": {
     "seen": "2026-10-10",
     "ko": "물리적 AI란 무엇인가? Nvidia는 내가 소유하기 위해 사고 싶은 주식입니다."
+  },
+  "What Is SpaceX (SPCX) Signaling With Its Multi Billion Dollar AI Lease?": {
+    "seen": "2026-12-08",
+    "ko": "수십억 달러 규모의 AI 임대를 통해 SpaceX(SPCX)가 신호를 보내는 것은 무엇입니까?"
   },
   "What Is The Biggest Threat To Microsoft Stock?": {
     "seen": "2026-10-17",
