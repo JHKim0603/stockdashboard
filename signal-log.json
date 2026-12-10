@@ -417,61 +417,34 @@
       "bench": "^KS11",
       "benchPrice": 5260.88,
       "atStart": false
+    },
+    {
+      "symbol": "SNDK",
+      "name": "샌디스크",
+      "kind": "us",
+      "signal": "이평선 매수 기준(20일선)",
+      "level": 0,
+      "date": "2026-12-10",
+      "price": 93.71,
+      "currency": "$",
+      "bench": "^IXIC",
+      "benchPrice": 24080.24,
+      "atStart": false
     }
   ],
   "episodes": {
-    "000660.KS": {
-      "start": "2026-11-06",
-      "maxLevel": 3,
-      "end": null
-    },
-    "BTC-KRW": {
-      "start": "2026-11-08",
-      "maxLevel": 3,
-      "end": null
-    },
-    "GOOGL": {
-      "start": "2026-11-06",
-      "maxLevel": 3,
-      "end": null
-    },
-    "^IXIC": {
-      "start": "2026-11-16",
-      "maxLevel": 1,
-      "end": null
-    },
     "005930.KS": {
       "start": "2026-11-06",
       "maxLevel": 3,
       "end": null
     },
-    "^KS11": {
-      "start": "2026-11-06",
-      "maxLevel": 3,
-      "end": null
-    },
-    "^GSPC": {
-      "start": "2026-11-20",
-      "maxLevel": 1,
-      "end": "2026-11-25"
-    },
-    "MU": {
-      "start": "2026-11-06",
-      "maxLevel": 3,
-      "end": null
-    },
-    "NVDA": {
+    "QLD": {
       "start": "2026-11-06",
       "maxLevel": 3,
       "end": null
     },
     "ETH-USD": {
       "start": "2026-11-08",
-      "maxLevel": 3,
-      "end": null
-    },
-    "SNDK": {
-      "start": "2026-11-06",
       "maxLevel": 3,
       "end": null
     },
@@ -490,12 +463,52 @@
       "maxLevel": 2,
       "end": null
     },
+    "^GSPC": {
+      "start": "2026-11-20",
+      "maxLevel": 1,
+      "end": "2026-11-25"
+    },
+    "NVDA": {
+      "start": "2026-11-06",
+      "maxLevel": 3,
+      "end": null
+    },
+    "GOOGL": {
+      "start": "2026-11-06",
+      "maxLevel": 3,
+      "end": null
+    },
+    "BTC-KRW": {
+      "start": "2026-11-08",
+      "maxLevel": 3,
+      "end": null
+    },
+    "MU": {
+      "start": "2026-11-06",
+      "maxLevel": 3,
+      "end": null
+    },
+    "000660.KS": {
+      "start": "2026-11-06",
+      "maxLevel": 3,
+      "end": null
+    },
     "SPCX": {
       "start": "2026-11-27",
       "maxLevel": 3,
       "end": null
     },
-    "QLD": {
+    "SNDK": {
+      "start": "2026-11-06",
+      "maxLevel": 3,
+      "end": null
+    },
+    "^IXIC": {
+      "start": "2026-11-16",
+      "maxLevel": 1,
+      "end": null
+    },
+    "^KS11": {
       "start": "2026-11-06",
       "maxLevel": 3,
       "end": null
