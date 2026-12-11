@@ -17,6 +17,9 @@
 <meta property="og:title" content="JH 투자 DASHBOARD">
 <meta property="og:description" content="관심 종목의 시세·추세·실적·최근 이슈를 하루 한 번 모아 보는 투자 참고용 대시보드.">
 <meta property="og:locale" content="ko_KR">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
+<meta name="apple-mobile-web-app-title" content="투자 대시보드">
 <style>
   .viz-root {
     color-scheme: light;
@@ -197,34 +200,6 @@
     gap: 8px;
     flex-wrap: wrap;
   }
-  .fx-pill {
-    font: inherit;
-    font-size: 12.5px;
-    color: var(--ink-secondary);
-    background: var(--surface);
-    border: 1px solid var(--border);
-    border-radius: 999px;
-    padding: 6px 12px;
-    font-variant-numeric: tabular-nums;
-    cursor: pointer;
-  }
-  .fx-pill:hover { color: var(--ink-primary); border-color: var(--ink-muted); }
-  .fx-pill:focus-visible { outline: 2px solid var(--accent); outline-offset: 1px; }
-  .feargreed-pill {
-    font: inherit;
-    font-size: 12.5px;
-    color: var(--ink-secondary);
-    background: var(--surface);
-    border: 1px solid var(--border);
-    border-radius: 999px;
-    padding: 6px 12px;
-    font-variant-numeric: tabular-nums;
-    cursor: pointer;
-  }
-  .feargreed-pill:hover { color: var(--ink-primary); border-color: var(--ink-muted); }
-  .feargreed-pill:focus-visible { outline: 2px solid var(--accent); outline-offset: 1px; }
-  .feargreed-pill.down { color: var(--bad); background: var(--bad-wash); border-color: transparent; }
-  .feargreed-pill.up   { color: var(--good); background: var(--good-wash); border-color: transparent; }
 
   .fg-score-row { display: flex; align-items: baseline; gap: 10px; flex-wrap: wrap; margin-top: 10px; }
   .fg-score { font-size: 34px; font-weight: 650; font-variant-numeric: tabular-nums; letter-spacing: -0.01em; }
@@ -294,6 +269,8 @@
   .ix-near { font-size: 12px; border: 1px solid currentColor; border-radius: 4px; padding: 0 4px; margin-left: 4px; }
   .tv-n .ix-near { margin: 0 4px 0 0; }
   .tv-foot { font-size: 12px; color: var(--ink-muted); padding-left: 2px; }
+  .tv-chg { font-size: 13px; color: var(--ink-secondary); padding-left: 2px; }
+  .tv-chg b { color: var(--ink-primary); margin-right: 4px; }
   @media (max-width: 600px) { .tv-row { grid-template-columns: 18px 34px minmax(0, 1fr); } .tv-n { grid-column: 2 / -1; text-align: left; } .tv-t { font-size: 13.5px; } }
 
   .grid {
@@ -673,6 +650,7 @@
   .ind-fg { margin: 4px 0 10px; }
   .ind-fg-h { font-size: 13px; color: var(--ink-secondary); display: flex; gap: 8px; align-items: baseline; }
   .ind-fg-h b { color: var(--ink-primary); }
+  .ind-more { margin-left: auto; font: inherit; font-size: 12.5px; color: var(--ink-secondary); background: var(--surface); border: 1px solid var(--border); border-radius: 999px; padding: 3px 10px; cursor: pointer; }
   /* 이평선 도달 매수 기준 */
   .cross-badge.ma { color: #fff; background: var(--accent); }
   .ma-levels { font-size: 12.5px; color: var(--ink-muted); line-height: 1.5; }
@@ -1806,10 +1784,8 @@
       <div class="sub">관심 종목 <span id="stock-count"></span>, 매일 아침 갱신(Yahoo Finance 종가 기준)</div>
     </div>
     <div class="topbar-right">
-      <button type="button" class="fx-pill" id="fx-pill" hidden></button>
-      <button type="button" class="feargreed-pill" id="feargreed-pill" hidden></button>
       <div class="updated-pill"><span class="dot"></span><span id="updated-text">불러오는 중…</span></div>
-      <button type="button" class="mode-toggle" id="idx-mode" aria-pressed="false" hidden title="QQQ·SPY 판단에 필요한 구역만 남기고 나머지를 접습니다. 이 브라우저에 기억합니다.">지수 위주 보기</button>
+      <button type="button" class="mode-toggle" id="idx-mode" aria-pressed="false" hidden title="QQQ·SPY 판단에 필요한 구역만 남기고 나머지를 접습니다. 휴대폰은 처음 열 때 켜져 있고, 고른 값은 이 브라우저에 기억합니다.">핵심만 보기</button>
       <button type="button" class="theme-toggle" id="refresh-btn" aria-label="새로고침" title="페이지를 새로고침해 새로 갱신된 자료를 불러옵니다">⟳</button>
       <button type="button" class="theme-toggle" id="theme-toggle" aria-label="화면 모드 전환" title="화면 모드 전환"></button>
     </div>
@@ -3922,7 +3898,8 @@
   // 환율 추이 창을 연다. 작은 그래프는 최근 1개월이고 색은 그 기간에 올랐는지(빨강) 내렸는지(파랑)다.
   (function buildStrip() {
     const host = document.getElementById("mkt-strip");
-    const items = (STRIP || []).filter(x => x && x.spark && x.spark.length >= 2);
+    // VIX 는 QQQ·SPY 카드(3단계 규칙)와 관련 지표의 시장 심리 그래프에 있어 띠에서는 뺀다(2026-12-11 중복 정리). 자료는 계산에 그대로 쓴다.
+    const items = (STRIP || []).filter(x => x && x.spark && x.spark.length >= 2 && x.symbol !== "^VIX");
     if (!host || !items.length) return;
     // 1억 원이 넘는 원화 값(비트코인)은 '₩103,658,376'보다 '1억 366만 원'이 한눈에 읽힌다. 정확한 값은 칸의 설명(title)에 둔다.
     const fmtExact = x => (x.prefix || "") + Number(x.last).toLocaleString("en-US", { minimumFractionDigits: x.dp, maximumFractionDigits: x.dp }) + (x.suffix || "");
@@ -4726,7 +4703,8 @@
     if (FG_DRAW && fearGreed) {
       const fgBox = document.createElement("div");
       fgBox.className = "ind-fg";
-      fgBox.innerHTML = '<div class="ind-fg-h"><b>CNN 공포·탐욕지수</b><span>미국 증시 심리, 0~100</span></div><div class="fg-wrap"></div>';
+      fgBox.innerHTML = '<div class="ind-fg-h"><b>CNN 공포·탐욕지수</b><span>미국 증시 심리, 0~100</span><button type="button" class="ind-more">자세히</button></div><div class="fg-wrap"></div>';
+      fgBox.querySelector(".ind-more").addEventListener("click", openFearGreedModal);
       const psySub = host.querySelector('.ind-group[data-g="psy"] .ind-sub');
       if (psySub) psySub.after(fgBox); else host.appendChild(fgBox);
       const drawFg = () => FG_DRAW(fgBox.querySelector(".fg-wrap"));
@@ -5902,16 +5880,29 @@
     // 첫 화면 '오늘의 판정'(2026-12-06, 사용자: "추천순서대로 적용해줘" — 가시성 추천 1번). 휴대폰 첫 화면은 시세 칸으로 차 있고
     // 판정은 약 2,000px 아래에 있었다. 종목마다 판정, 다음 단계 가격, 가까워진 가격(추천 5번)을 한 줄로 두고 누르면 이 구역으로 간다.
     const tv = document.getElementById("today-vd");
+    // 직전 거래일과 달라진 매수 신호(2026-12-11): 분할 단계에 새로 든 것, 월말 10개월선 위·아래 바뀜, VIX 40 새로 넘음.
+    const chgLine = () => {
+      const out = [];
+      items.forEach(it => {
+        const st = stocks.find(s => s.symbol === it.sym), d = st && st.dip;
+        if (d && d.firstDay && d.level >= 1) out.push(esc(it.sym) + ' ' + d.level + '단계 진입');
+        const tr = it.trend;
+        if (tr && tr.changed && tr.daysAfter <= 1) out.push(esc(it.sym) + ' 10개월선 ' + (tr.hold ? '위로' : '아래로') + '(' + (+tr.monthEnd.slice(5, 7)) + '월 말)');
+      });
+      if (items.some(it => (it.sig || []).some(s => s.k === "vix40" && s.new))) out.push('VIX 40 넘음');
+      return '<div class="tv-chg"><b>직전 거래일과 달라진 것</b> ' + (out.length ? out.join(' · ') : '매수 신호 변화 없음') + '</div>';
+    };
     if (tv && items.length) {
       tv.innerHTML = items.map(it => {
         const S = stageOf(it), V = verdictOf(it, S), N = nearOf(it, S);
         const np = S.lv < 3 ? S.high * (1 - S.steps[S.lv] / 100) : null;
-        const nx = np ? '다음 ' + (S.lv + 1) + '단계 ' + usd(np) + '(−' + Math.max(0, (1 - np / S.px) * 100).toFixed(1) + '%)' : '마지막 단계';
+        const gp = np ? Math.max(0, (1 - np / S.px) * 100) : 0;   // 0.1% 안이면 둘째 자리까지('−0.0%'로 보였음, 2026-12-11)
+        const nx = np ? '다음 ' + (S.lv + 1) + '단계 ' + usd(np) + '(−' + gp.toFixed(gp < 0.1 ? 2 : 1) + '%)' : '마지막 단계';
         const nst = N.some(x => x.k === "stage"), nfl = N.find(x => x.k === "flip");
         const parts = [nst ? '<em>' + nx + '</em>' : nx].concat(nfl ? ['<em>' + esc(nfl.short) + '</em>'] : []);
         return '<a class="tv-row ' + V.st + '" href="#idxsig">' + icon(VD[V.st].ic) + '<b>' + esc(it.sym) + '</b><span class="tv-t">' + VD[V.st].t + '</span>' +
           '<span class="tv-n">' + (N.length ? '<i class="ix-near">가까움</i> ' : '') + parts.join(' · ') + '</span></a>';
-      }).join("") + '<div class="tv-foot">판정은 내 분할 매수 규칙과 과거 같은 조건의 성적으로 정합니다. 매매를 권하는 것이 아닙니다.</div>';
+      }).join("") + chgLine() + '<div class="tv-foot">판정은 내 분할 매수 규칙과 과거 같은 조건의 성적으로 정합니다. 매매를 권하는 것이 아닙니다.</div>';
       tv.hidden = false;
     }
 
@@ -6216,15 +6207,16 @@
       hideIds.forEach(id => document.getElementById(id).classList.toggle("idx-off", on));
       document.querySelectorAll("#jump-nav a").forEach(a => a.classList.toggle("idx-off", on && hideIds.includes(a.getAttribute("href").slice(1))));
       btn.setAttribute("aria-pressed", String(on));
-      btn.textContent = on ? "지수 위주 보기 켜짐" : "지수 위주 보기";
+      btn.textContent = on ? "핵심만 보기 켜짐" : "핵심만 보기";
       note.hidden = !on;
     };
-    note.innerHTML = '<span>지수 위주 보기: ' + esc(names.join(", ")) + ' 구역을 접었습니다.</span><button type="button">모두 보기</button>';
+    note.innerHTML = '<span>핵심만 보는 중입니다. ' + esc(names.join(", ")) + ' 구역을 접었습니다.</span><button type="button">모두 보기</button>';
     note.querySelector("button").addEventListener("click", () => { apply(false); try { localStorage.setItem(KEY, "0"); } catch (e) {} });
     btn.hidden = false;
     btn.addEventListener("click", () => { const on = btn.getAttribute("aria-pressed") !== "true"; apply(on); try { localStorage.setItem(KEY, on ? "1" : "0"); } catch (e) {} });
     let saved = null; try { saved = localStorage.getItem(KEY); } catch (e) {}
-    apply(saved === "1");
+    // 2026-12-11: 세 대시보드 모두 휴대폰은 처음 열 때 핵심만 보기(고른 값이 있으면 그것). 이름도 '지수 위주 보기'에서 바꿨다.
+    apply(saved === "1" || (saved === null && matchMedia("(max-width: 700px)").matches));
   })();
 
   const financeModal = document.getElementById("finance-modal");
@@ -6251,26 +6243,7 @@
     if (!fxModal.hidden) closeFxModal();
   });
 
-  if (usdKrw) {
-    const fxPill = document.getElementById("fx-pill");
-    fxPill.hidden = false;
-    fxPill.textContent = "USD/KRW " + usdKrw.toLocaleString("en-US", { minimumFractionDigits: 2, maximumFractionDigits: 2 });
-    if (usdKrwSeries) {
-      fxPill.title = "클릭하면 1개월~1년 환율 추이를 볼 수 있습니다.";
-      fxPill.addEventListener("click", openFxModal);
-    }
-  }
-
-  if (fearGreed) {
-    const fgPill = document.getElementById("feargreed-pill");
-    fgPill.hidden = false;
-    const tone = fgTone(fearGreed.rating);
-    fgPill.className = "feargreed-pill" + (tone ? " " + tone : "");
-    // 2026-12-06 부터 알약에 '매수 고려' 같은 행동 문구를 싣지 않는다(가시성 추천 2번). 판정은 바로 아래 '오늘의 판정' 줄.
-    fgPill.textContent = "공포·탐욕지수 " + fearGreed.score + " (" + fearGreed.ratingKo + ")";
-    fgPill.title = "CNN 공포·탐욕지수입니다. 미국 증시 전반의 투자 심리를 나타냅니다. 누르면 자세히 볼 수 있습니다.";
-    fgPill.addEventListener("click", openFearGreedModal);
-  }
+  // 머리글의 원/달러·공포·탐욕 알약은 2026-12-11 에 뺐다(시장 띠와 관련 지표 시장 심리에 같은 값). 공포·탐욕 상세 창은 시장 심리의 [자세히]로 연다.
 
   document.getElementById("refresh-btn").addEventListener("click", () => {
     // A plain reload can be served from HTTP cache — append a cache-busting query param so

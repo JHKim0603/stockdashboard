@@ -1617,7 +1617,43 @@ try {
                 [System.IO.File]::WriteAllText($fundsCachePath, (ConvertTo-Json -InputObject $fundsCache -Depth 4 -Compress), (New-Object System.Text.UTF8Encoding $false))
             } catch { Write-Warning "funds-cache.json 에 실패 시작일을 적지 못했습니다: $($_.Exception.Message)" }
         }
-        $fundsNote = "국내 증시 자금은 금융투자협회 서버가 $(Format-IndDate $since)부터 이 대시보드의 자동 실행에 응답하지 않아, 마지막으로 받은 $(Format-IndDate $fundsD[-1]) 값을 보여 줍니다."
+        $kofiaLast = $fundsD[-1]
+        # 투자자예탁금만은 네이버 증권에서 최근 40거래일을 받아 저장값 뒤에 잇는다(2026-12-11). 네이버 값은 금융투자협회 자료를 옮긴 것이라
+        # 겹치는 날(11/27~12/3)의 값이 원 단위까지 같았다. 빚투는 네이버 값의 기준이 달라(약 4천억 원 적음) 잇지 않고, 미수금·선물예수금은 네이버에 없다.
+        # 이어 붙인 날은 다른 항목을 빈칸(null)으로 두고 funds-cache.json 에도 남겨, 40거래일보다 오래 막혀도 기록이 끊기지 않게 한다.
+        # 금융투자협회가 다시 응답하면 그쪽 3년치가 저장값을 통째로 덮는다.
+        $depTo = ""
+        try {
+            $nvUrl = "https://stock.naver.com/api/domestic/market/trendDeposit/chart?startDate=$($nowKst.AddDays(-70).ToString('yyyyMMdd'))&endDate=$($nowKst.ToString('yyyyMMdd'))"
+            $nvRows = @(Invoke-RestMethod -Uri $nvUrl -Headers $indUa -TimeoutSec 15 | ForEach-Object { $_ } | Where-Object { $_ -and $_.bizdate -and $_.customerDeposit } | Sort-Object { [string]$_.bizdate })
+            if ($nvRows.Count -lt 1) { throw "네이버 투자자예탁금이 비어 있습니다" }
+            $lists = @{}
+            foreach ($fd in $fundDefs) { $lists[$fd.key] = New-Object System.Collections.Generic.List[object]; foreach ($y in @($fundVals[$fd.key])) { $lists[$fd.key].Add($y) } }
+            $dList = New-Object System.Collections.Generic.List[string]; foreach ($y in $fundsD) { $dList.Add([string]$y) }
+            foreach ($x in $nvRows) {
+                $s0 = [string]$x.bizdate
+                if ($s0 -notmatch '^\d{8}$') { continue }
+                $dd = "$($s0.Substring(0, 4))-$($s0.Substring(4, 2))-$($s0.Substring(6, 2))"
+                if ($dd -le $dList[$dList.Count - 1]) { continue }
+                $dList.Add($dd)
+                foreach ($fd in $fundDefs) { $lists[$fd.key].Add($(if ($fd.key -eq "deposit") { [double]$x.customerDeposit } else { $null })) }
+                $depTo = $dd
+            }
+            if ($depTo) {
+                $fundsD = $dList.ToArray()
+                foreach ($fd in $fundDefs) { $fundVals[$fd.key] = $lists[$fd.key].ToArray() }
+                $fcObj = [ordered]@{ fetched = [string]$fundsCache.fetched; failSince = $since; depositVia = "naver"; dates = $fundsD }
+                foreach ($fd in $fundDefs) { $fcObj[$fd.key] = $fundVals[$fd.key] }
+                [System.IO.File]::WriteAllText($fundsCachePath, (ConvertTo-Json -InputObject $fcObj -Depth 4 -Compress), (New-Object System.Text.UTF8Encoding $false))
+            }
+            Write-Host "투자자예탁금 네이버 $($nvRows.Count)일치 받음, $(if ($depTo) { "$depTo 까지 이어 붙임" } else { '새 날짜 없음' })"
+        } catch { Write-Warning "투자자예탁금(네이버 증권)도 받지 못했습니다: $($_.Exception.Message)" }
+        $depLast = @(for ($i = $fundsD.Count - 1; $i -ge 0; $i--) { if ($null -ne @($fundVals["deposit"])[$i]) { $fundsD[$i]; break } }) | Select-Object -First 1
+        $fundsNote = if ($depLast -and $depLast -gt $kofiaLast) {
+            "국내 증시 자금은 금융투자협회 서버가 $(Format-IndDate $since)부터 이 대시보드의 자동 실행에 응답하지 않아, 투자자예탁금은 네이버 증권에서 받은 $(Format-IndDate $depLast) 값을, 빚투·미수금·선물예수금은 마지막으로 받은 $(Format-IndDate $kofiaLast) 값을 보여 줍니다."
+        } else {
+            "국내 증시 자금은 금융투자협회 서버가 $(Format-IndDate $since)부터 이 대시보드의 자동 실행에 응답하지 않아, 마지막으로 받은 $(Format-IndDate $kofiaLast) 값을 보여 줍니다."
+        }
     }
 }
 if ($fundVals) {
@@ -1795,7 +1831,9 @@ foreach ($itA in (@($indicators.memory) + @($indicators.funds) + @($indicators.f
     if (-not $itA -or -not $itA.date) { continue }
     $ageI = ($nowKst.Date - [datetime]::ParseExact([string]$itA.date, "yyyy-MM-dd", $indInv)).Days
     $itA | Add-Member -NotePropertyName ageDays -NotePropertyValue ([int]$ageI) -Force
-    $itA | Add-Member -NotePropertyName stale -NotePropertyValue ([bool]($ageI -gt 8)) -Force
+    # 주간 품목(서버 메모리 모듈, NAND 웨이퍼)은 출처가 조사일 뒤 약 일주일 늦게 올려, 최신 값도 8~14일 전이다. 15일 넘을 때만 오래됨으로 본다(2026-12-11).
+    $lim = if ($itA.cadence -eq "week") { 15 } else { 8 }
+    $itA | Add-Member -NotePropertyName stale -NotePropertyValue ([bool]($ageI -gt $lim)) -Force
 }
 Write-Host "관련 지표: 받지 못한 것 $($indFailed.Count)건$(if ($indFailed.Count) { " ($($indFailed -join ', '))" })"
 

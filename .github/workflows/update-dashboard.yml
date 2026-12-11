@@ -270,6 +270,8 @@ jobs:
         run: |
           mkdir -p _site
           cp dashboard.html _site/index.html
+          # 홈 화면에 앱처럼 추가할 때 쓰는 앱 설정과 아이콘(2026-12-11)
+          cp manifest.webmanifest _site/ && cp -r icons _site/
           # Kakao OAuth redirect target registered against this site; must stay reachable.
           cp kakao-callback.html _site/
 
