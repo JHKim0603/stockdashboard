@@ -48,6 +48,7 @@
   다음 `$env:CI = "1"; .\Update-StockDashboard.ps1`.
   `forecast.json`, `index-signals.json` 이 없거나 30시간 넘게 지났으면 화면과 메일에 안내 문장이 나옵니다.
 - 로컬 실행 뒤 되돌릴 파일(봇이 관리): `earnings-cache.json`, `target-cache.json`, `signal-log.json`, `indicator-cache.json`, `news-topic-cache.json`, `funds-cache.json`, `.last-digest`, `forecast-log.json`(새 파일이면 지움)
+- 나스닥·S&P 500 은 카드를 숨기고(`CardAs`) 계산에만 씁니다. 같은 정보를 화면 여러 곳에 다시 그리지 않습니다(2026-12-11 중복 정리).
 - 종목 기사는 국내 기사만, 국내 기사가 없을 때만 영문 원문 제목(2026-12-08 사용자 결정). 기계 번역은 다시 넣지 않습니다.
   같은 기준은 '평소(모든 날)', 통계 값은 '점수'·'보통'으로 부릅니다('아무 날', '백분위', '가운데', '자리'는 쓰지 않음).
 - 고도화 계획과 진행 상황은 `ROADMAP.md` 입니다(2026-11-29 1~3단계 끝).

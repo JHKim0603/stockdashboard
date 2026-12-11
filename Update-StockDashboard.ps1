@@ -91,6 +91,7 @@ function Resolve-TickerConfig {
         NewsLang    = $newsLang
         NewsQueryKo = $newsQueryKo
         NewsQueryEn = $newsQueryEn
+        CardAs      = $raw.CardAs
         IsIndex     = $isIndex
         IsCrypto    = $isCrypto
         FinanceMode = $financeMode
@@ -808,6 +809,8 @@ function Get-StockSnapshot {
     [PSCustomObject]@{
         name      = $name
         symbol    = $cfg.Symbol
+        # 화면·메일에서 카드를 숨기고 이 종목으로 보낸다(나스닥 → QQQ, S&P 500 → SPY, 2026-12-11). 계산에는 그대로 쓴다.
+        cardAs    = $(if ($cfg.CardAs) { [string]$cfg.CardAs } else { $null })
         ticker    = $tickerTxt
         listed    = $listed
         market    = $market

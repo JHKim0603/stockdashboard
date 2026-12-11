@@ -60,6 +60,7 @@ $groupOrder = @($stocks | ForEach-Object { Get-GroupName $_ } | Select-Object -U
 $inv = [Globalization.CultureInfo]::InvariantCulture
 
 $rowsHtml = foreach ($s in $stocks) {
+    if ($s.cardAs) { continue }   # 나스닥·S&P 500 은 QQQ·SPY 카드와 겹쳐 메일 상세에서도 뺀다(2026-12-11)
     $last = $s.series[-1]
     $prev = $s.series[-2]
     $diff = $last - $prev
@@ -402,7 +403,7 @@ if ($topics -and @($topics.items).Count) {
 # 오늘의 매수 단계. 분할 매수 3, 2, 1단계와 이평선 도달(매수 기준) 종목을 한 상자에 모은다. 페이지에서는 카드와 표에
 # 흩어져 있는 표시라, 메일에서는 오늘 살 구간인 종목을 한눈에 보이게 한다.
 $ladderLines = @(foreach ($lvl in 3, 2, 1) {
-    $grp = @($stocks | Where-Object { $_.dip -and [int]$_.dip.level -eq $lvl } | Sort-Object { [double]$_.dip.dd } -Descending)
+    $grp = @($stocks | Where-Object { $_.dip -and [int]$_.dip.level -eq $lvl -and -not $_.cardAs } | Sort-Object { [double]$_.dip.dd } -Descending)
     if (-not $grp.Count) { continue }
     $lab = $grp[0].dip.label
     $tag = if ($lvl -ge 3) { "<span style='background:#0f766e;color:#ffffff;font-weight:700;padding:1px 6px;border-radius:4px;'>$lab</span>" }
@@ -413,6 +414,7 @@ $ladderLines = @(foreach ($lvl in 3, 2, 1) {
     "<tr><td valign=top nowrap>$tag</td><td>$($items -join ', ')</td></tr>"
 })
 $touchItems = @(foreach ($stk in $stocks) {
+    if ($stk.cardAs) { continue }
     $touched = @($stk.maLevels | Where-Object { $_ -and $_.buySignal })
     if ($touched.Count) { "$($stk.name)<font color=#6e6c66>($(($touched | ForEach-Object { "$($_.window)일선$(if ($_.intraday) { ' 장중' })" }) -join ', '))</font>" }
 })
@@ -465,7 +467,7 @@ if ($retStk.Count -ge 2) {
 
 # 기간별 등락. 페이지 한눈 요약의 기간별 표와 분야별 등락 지도를 합친 모양이다(분야 소제목에 오늘 상승과 하락 종목 수).
 $perfRows = @(foreach ($g in $groupOrder) {
-    $members = @($stocks | Where-Object { (Get-GroupName $_) -eq $g })
+    $members = @($stocks | Where-Object { (Get-GroupName $_) -eq $g -and -not $_.cardAs })
     if (-not $members.Count) { continue }
     $d1s = @($members | ForEach-Object { if ($_.perf) { $_.perf.d1 } } | Where-Object { $null -ne $_ })
     $nUp = @($d1s | Where-Object { [double]$_ -gt 0 }).Count

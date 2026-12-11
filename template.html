@@ -1011,19 +1011,10 @@
     .sl-table td:nth-child(2) { white-space: normal; }
   }
   .qd-wrap, .fg-wrap { width: 100%; overflow: hidden; }
-  .qd-svg { display: block; }
   .qd-grid { stroke: var(--gridline); stroke-width: 1; }
   .qd-split { stroke: var(--ink-muted); stroke-width: 1; stroke-dasharray: 4 3; }
-  .qd-hot { fill: var(--accent); opacity: .08; }
   .qd-ax { font-size: 12px; fill: var(--ink-muted); }
-  .qd-q { font-size: 12px; fill: var(--ink-muted); font-weight: 600; }
-  .qd-title { font-size: 12px; fill: var(--ink-secondary); }
-  .qd-pt { cursor: pointer; }
-  .qd-dot { fill: var(--ink-muted); fill-opacity: .55; stroke: var(--surface); stroke-width: 1.5; }
-  .qd-dot.l1 { fill: var(--accent); fill-opacity: .5; } .qd-dot.l2 { fill: var(--accent); fill-opacity: .75; } .qd-dot.l3 { fill: var(--accent); fill-opacity: 1; }
   .qd-lb { font-size: 12.5px; fill: var(--ink-primary); paint-order: stroke; stroke: var(--surface); stroke-width: 3px; stroke-linejoin: round; }
-  .qd-lead { stroke: var(--ink-muted); stroke-width: 1; opacity: .7; }
-  .qd-pt:hover .qd-lb { fill: var(--accent); font-weight: 700; }
   .fg-row { display: flex; gap: 18px; align-items: center; flex-wrap: wrap; }
   .fg-gauge { flex: none; text-align: center; }
   .fg-cap { font-size: 13px; color: var(--ink-secondary); margin-top: -4px; }
@@ -3712,8 +3703,10 @@
   };
   const groupNames = [];
   stocks.forEach(st => { const g = st.group || "기타"; if (groupNames.indexOf(g) < 0) groupNames.push(g); });
+  // 화면에서 숨긴 카드(나스닥·S&P 500, watchlist 의 CardAs)로 가는 링크는 같은 지수를 따라가는 카드(QQQ·SPY)로 보낸다(2026-12-11).
   const goCard = i => {
-    const card = document.getElementById("stock-" + i);
+    let card = document.getElementById("stock-" + i);
+    if (!card && stocks[i] && stocks[i].cardAs) card = document.getElementById("stock-" + stocks.findIndex(st => st.symbol === stocks[i].cardAs));
     if (!card) return;
     card.scrollIntoView({ behavior: "smooth", block: "start" });
     card.classList.add("flash");
@@ -3721,8 +3714,8 @@
   };
   const idxOfSymbol = sym => stocks.findIndex(st => st.symbol === sym);
   // 이평선 매수 신호 요약. 순서: 분할 매수 2단계 이상, 이평선 도달(위에서 내려옴), 분할 매수 1단계, '매수 대기', 가장 가까운 이평선
-  const maSummary = st => {
-    const dip = st.dip;
+  const maSummary = (st, noDip) => {
+    const dip = noDip ? null : st.dip;
     const dipSum = dip && dip.level >= 1 ? { cls: "dip" + dip.level, text: dip.label } : null;
     if (dipSum && dip.level >= 2) return dipSum;
     const lv = (st.maLevels || []).filter(Boolean);
@@ -3875,7 +3868,7 @@
     title.className = "group-title";
     title.textContent = g;
     // 분야 머리줄(2026-11-24, live3x 참고): 분야 이름 옆에 종목 수와 오늘 오른·내린 종목 수를 적는다.
-    const mem = stocks.filter(st => (st.group || "기타") === g);
+    const mem = stocks.filter(st => (st.group || "기타") === g && !st.cardAs);
     const d1s = mem.map(st => st.perf ? st.perf.d1 : null).filter(v => typeof v === "number");
     const nUp = d1s.filter(v => v >= 0.05).length, nDn = d1s.filter(v => v <= -0.05).length;
     const meta = document.createElement("span");
@@ -3886,7 +3879,7 @@
     const grid = document.createElement("div");
     grid.className = "grid";
     stocks.forEach((st, i) => {
-      if ((st.group || "기타") !== g) return;
+      if ((st.group || "기타") !== g || st.cardAs) return;
       const card = buildCard(st);
       card.id = "stock-" + i;
       grid.appendChild(card);
@@ -4093,7 +4086,7 @@
         '<div class="ov-sub">' + esc(st.symbol) + '</div></td>' +
         '<td class="c-val">' + esc(st.currency) + fmtNum(last, st.currency) + '</td>' +
         (function () {
-          const ms = maSummary(st);
+          const ms = maSummary(st, true);   // 표에서는 분할 단계를 빼고 이평선만(2026-12-11, 단계는 매수 단계 지도에)
           // 분할 단계 배지만 있으면 얼마나 내려왔는지 숫자가 없다. 배지 아래에 고점 대비 하락률을 적는다.
           const ddNum = ms && /^dip/.test(ms.cls) && st.ddNow ? '<span class="ov-ma-num">고점 대비 −' + Number(st.ddNow).toFixed(1) + '%</span>' : "";
           return '<td class="c-ma" data-label="이평선">' + (ms ? '<span class="ov-ma ' + ms.cls + '">' + esc(ms.text) + '</span>' : "–") + ddNum + miniLadder(st) + '</td>';
@@ -4111,7 +4104,7 @@
       let body;
       if (sortKey && sortDir) {
         const val = st => sortKey === "rel" ? st.relM1 : perfOf(st, sortKey);
-        body = stocks.map((st, i) => ({ st, i })).sort((x1, x2) => {
+        body = stocks.map((st, i) => ({ st, i })).filter(x => !x.st.cardAs).sort((x1, x2) => {
           const v1 = val(x1.st), v2 = val(x2.st);
           if (v1 === null || v1 === undefined) return 1;
           if (v2 === null || v2 === undefined) return -1;
@@ -4119,7 +4112,7 @@
         }).map(x => rowHtml(x.st, x.i)).join("");
       } else {
         body = groupNames.map(g => '<tr class="ov-cat"><td colspan="10">' + esc(g) + '</td></tr>' +
-          stocks.map((st, i) => (st.group || "기타") === g ? rowHtml(st, i) : "").join("")).join("");
+          stocks.map((st, i) => (st.group || "기타") === g && !st.cardAs ? rowHtml(st, i) : "").join("")).join("");
       }
       return '<table class="ov-table">' + head + body + '</table>';
     }
@@ -4185,7 +4178,7 @@
           // 미국 지수의 VIX 기준(buy-rules.json 의 dip.vixRule, 2026-12-05). 기준을 쓰는 종목이 있을 때만 적는다.
           const vixStk = stocks.filter(st => st.dip && st.dip.vixRule);
           const vr = vixStk.length ? vixStk[0].dip.vixRule : null;
-          return ' 청록색 \'분할 n단계\'는 분할 매수 단계입니다(파랑은 가격이 내린 것만 뜻합니다). ' + parts.join(", ") + '입니다. 1단계는 1차 매수, 2단계는 추가 매수, 3단계는 적극 매수 구간입니다. 지수는 이평선 대신 고점 대비 하락을 봅니다.' +
+          return ' 분할 매수 단계는 아래 매수 단계 지도와 종목 카드의 청록색 \'분할 n단계\'입니다(파랑은 가격이 내린 것만 뜻합니다). ' + parts.join(", ") + '입니다. 1단계는 1차 매수, 2단계는 추가 매수, 3단계는 적극 매수 구간입니다. 지수는 이평선 대신 고점 대비 하락을 봅니다.' +
             (vr ? ' 미국 지수(' + vixStk.map(st => st.name).join(", ") + ')는 VIX가 ' + vr.vix + ' 이상이면 하락 폭과 관계없이 ' + vr.level + '단계입니다.' : '') +
             (coin ? ' 코인은 ' + coin.dip.steps.slice(0, 3).join("%, ") + '% 기준입니다.' : '') +
             ' 카드의 \'과거 성적\'은 같은 규칙을 지난 10년 시세에 적용했을 때 그 분야(지수, 개별 종목, 레버리지 ETF, 코인)의 결과입니다.' +
@@ -4305,7 +4298,7 @@
   (function buildVisual() {
     const host = document.getElementById("visual");
     if (!host || !stocks.length) return;
-    const list = stocks.map((st, i) => ({ st, i, dd: ddOf(st), lv: levelOf(st), steps: stepsOf(st) })).filter(x => x.dd !== null);
+    const list = stocks.map((st, i) => ({ st, i, dd: ddOf(st), lv: levelOf(st), steps: stepsOf(st) })).filter(x => x.dd !== null && !x.st.cardAs);
     if (!list.length) return;
 
     // 1) 매수 단계 지도: 종목마다 52주 고점 대비 하락률 막대. 배경은 그 종목의 단계 구간(1·2·3단계일수록 진하게).
@@ -4333,78 +4326,6 @@
       const midV = Math.round(axisMax / 20) * 10;
       for (let v = 0; v <= axisMax; v += 10) ax.push('<span class="' + (v === 0 || v === midV || v === axisMax ? "mj" : v % 20 ? "o" : "e") + '" style="left:' + P(v) + '">' + (v ? "−" + v + "%" : "0") + '</span>');
       return rows + '<div class="bm-axis"><span class="bm-axis-in">' + ax.join("") + '</span></div>';
-    }
-
-    // 2) 하락폭과 최근 흐름: 가로 = 고점 대비 하락률, 세로 = 최근 1개월 수익률. 점 크기는 내 보유 금액(없으면 같은 크기).
-    function quadHtml(width) {
-      const hv = holdingValues(), maxV = Math.max(0, ...Object.values(hv));
-      const pts = list.map(x => ({ x, m1: x.st.perf ? x.st.perf.m1 : null })).filter(p => p.m1 !== null && p.m1 !== undefined);
-      if (!pts.length) return "";
-      // 휴대폰 폭에서는 구석 설명 네 개가 서로, 그리고 종목 이름과 겹쳤다(2026-11-15). 좁으면 구석 설명을 빼고 높이를 키운다.
-      const W = Math.max(300, Math.round(width)), narrow = W < 480, H = narrow ? 350 : 320, L = 46, R = 14, T = 12, B = 40;
-      const xMax = Math.max(40, Math.ceil((Math.max(...pts.map(p => p.x.dd)) + 4) / 10) * 10);
-      const yMax = Math.max(10, Math.ceil((Math.max(...pts.map(p => p.m1)) + 3) / 10) * 10);
-      const yMin = Math.min(-10, Math.floor((Math.min(...pts.map(p => p.m1)) - 3) / 10) * 10);
-      const X = dd => L + Math.min(dd, xMax) / xMax * (W - L - R);
-      const Y = v => T + (1 - (v - yMin) / (yMax - yMin)) * (H - T - B);
-      const split = 20;
-      const xs = X(split), y0 = Y(0);
-      let g = '<rect x="' + xs.toFixed(1) + '" y="' + T + '" width="' + (W - R - xs).toFixed(1) + '" height="' + (y0 - T).toFixed(1) + '" class="qd-hot"/>';
-      // 눈금 숫자는 10% 칸이 40px 보다 좁으면 20% 간격으로(휴대폰에서 '−10%−20%−30%'처럼 붙었다, 2026-11-27)
-      const lStep = (W - L - R) / (xMax / 10) >= 40 ? 10 : 20;
-      for (let v = 0; v <= xMax; v += 10) {
-        g += '<line x1="' + X(v).toFixed(1) + '" x2="' + X(v).toFixed(1) + '" y1="' + T + '" y2="' + (H - B) + '" class="qd-grid"/>' +
-          (v % lStep ? "" : '<text x="' + X(v).toFixed(1) + '" y="' + (H - B + 16) + '" text-anchor="middle" class="qd-ax">' + (v ? "−" + v + "%" : "0") + '</text>');
-      }
-      const yStep = (yMax - yMin) > 60 ? 20 : 10;
-      for (let v = yMin; v <= yMax; v += yStep) {
-        g += '<line x1="' + L + '" x2="' + (W - R) + '" y1="' + Y(v).toFixed(1) + '" y2="' + Y(v).toFixed(1) + '" class="qd-grid"/>' +
-          '<text x="' + (L - 6) + '" y="' + (Y(v) + 4).toFixed(1) + '" text-anchor="end" class="qd-ax">' + (v > 0 ? "+" : v < 0 ? "−" : "") + Math.abs(v) + '%</text>';
-      }
-      g += '<line x1="' + xs.toFixed(1) + '" x2="' + xs.toFixed(1) + '" y1="' + T + '" y2="' + (H - B) + '" class="qd-split"/>' +
-        '<line x1="' + L + '" x2="' + (W - R) + '" y1="' + y0.toFixed(1) + '" y2="' + y0.toFixed(1) + '" class="qd-split"/>';
-      // 글자 폭 어림(한글 12.5px, 영문·숫자 7px)
-      const tw = (t, fs) => [...t].reduce((a, c) => a + (/[가-힣]/.test(c) ? fs : fs * 0.58), 0);
-      const placed = [];
-      const dots = pts.map(p => ({ p, cx: X(p.x.dd), cy: Y(p.m1), r: maxV ? 4 + 10 * Math.sqrt((hv[p.x.st.symbol] || 0) / maxV) : 5.5 }));
-      // 구석 설명 글자: 첫 자리(구석)에 점이 있으면 둘째 자리(0% 선 옆)로 옮긴다(샌디스크 점을 덮었다, 2026-11-14).
-      const q = (x, ys, a, t) => {
-        const wq = tw(t, 12), l = a === "end" ? x - wq : x;
-        const y = ys.find(yy => !dots.some(d => d.cx + d.r > l - 3 && d.cx - d.r < l + wq + 3 && d.cy + d.r > yy - 12 && d.cy - d.r < yy + 4)) || ys[0];
-        placed.push({ l, w: wq, y });
-        return '<text x="' + x.toFixed(1) + '" y="' + y.toFixed(1) + '" text-anchor="' + a + '" class="qd-q">' + t + '</text>';
-      };
-      if (!narrow) g += q(W - R - 4, [T + 14, y0 - 6], "end", "낙폭 과대, 반등") + q(W - R - 4, [H - B - 6, y0 + 15], "end", "낙폭 과대, 하락 지속") +
-        q(L + 4, [T + 14, y0 - 6], "start", "고점권, 상승") + q(L + 4, [H - B - 6, y0 + 15], "start", "고점권, 조정");
-      g += '<text x="' + (W - R) + '" y="' + (H - 6) + '" text-anchor="end" class="qd-title">' + (W < 430 ? '고점 대비 하락률 →' : '52주 고점 대비 하락률 →') + '</text>' +
-        '<text x="' + L + '" y="' + (H - 6) + '" text-anchor="start" class="qd-title">' + (W < 430 ? '세로: 1개월 수익률' : '세로: 최근 1개월 수익률') + '</text>';
-      pts.slice().sort((a, b) => Y(a.m1) - Y(b.m1)).forEach(p => {
-        const cx = X(p.x.dd), cy = Y(p.m1);
-        const v = hv[p.x.st.symbol] || 0;
-        const r = maxV ? 4 + 10 * Math.sqrt(v / maxV) : 5.5;
-        const name = p.x.st.name, wTxt = tw(name, 12.5) + 2;
-        const hit = (l, y2) => l < L || l + wTxt > W - R || y2 < T + 10 || y2 > H - B - 2 ||
-          placed.some(o => Math.abs(o.y - y2) < 13 && l < o.l + o.w && l + wTxt > o.l) ||
-          dots.some(d => d.p !== p && l < d.cx + d.r + 2 && l + wTxt > d.cx - d.r - 2 && y2 - 11 < d.cy + d.r && y2 + 3 > d.cy - d.r);
-        // 오른쪽, 왼쪽, 오른쪽 아래·위, 왼쪽 아래·위, 더 멀리 순서로 빈 자리를 찾는다
-        // 점이 몰리면 이름표가 남의 점 옆에 붙어 어느 점인지 헷갈렸다(2026-11-27). 후보를 위아래·옆으로 더 넓히고, 점에서 떨어진 이름표는 가는 선으로 잇는다.
-        const cands = [];
-        [0, 13, -13, 26, -26, 39, -39, 52, -52, 65, -65].forEach(dy => { cands.push(["start", cx + r + 4, cy + 4 + dy]); cands.push(["end", cx - r - 4, cy + 4 + dy]); });
-        [24, 48].forEach(dx => [0, 13, -13, 26, -26].forEach(dy => { cands.push(["start", cx + r + 4 + dx, cy + 4 + dy]); cands.push(["end", cx - r - 4 - dx, cy + 4 + dy]); }));
-        // 빈 자리가 없으면 그림 밖으로 나가지 않는 자리라도 고른다(휴대폰에서 'SK하이닉스'가 오른쪽 끝에서 잘렸다, 2026-11-15).
-        const inside = c => { const l = c[0] === "start" ? c[1] : c[1] - wTxt; return l >= L && l + wTxt <= W - R; };
-        let pick = cands.find(c => !hit(c[0] === "start" ? c[1] : c[1] - wTxt, c[2])) || cands.find(inside) || cands[0];
-        const [anchor, lx, ly] = pick;
-        placed.push({ l: anchor === "start" ? lx : lx - wTxt, w: wTxt, y: ly });
-        const ex = anchor === "start" ? lx - 2 : lx + 2, ey = ly - 4, far = Math.hypot(ex - cx, ey - cy) > r + 9;
-        const lead = far ? '<line x1="' + cx.toFixed(1) + '" y1="' + cy.toFixed(1) + '" x2="' + ex.toFixed(1) + '" y2="' + ey.toFixed(1) + '" class="qd-lead"/>' : "";
-        const tip = name + ": 고점 대비 −" + p.x.dd.toFixed(1) + "%, 최근 1개월 " + fmtPct(p.m1) + (p.x.lv ? ", 분할 " + p.x.lv + "단계" : "") +
-          (v ? ", 내 보유 " + Math.round(v).toLocaleString("en-US") + "원" : "");
-        g += '<g class="qd-pt" data-i="' + p.x.i + '"><title>' + esc(tip) + '</title>' +
-          lead + '<circle cx="' + cx.toFixed(1) + '" cy="' + cy.toFixed(1) + '" r="' + r.toFixed(1) + '" class="qd-dot l' + p.x.lv + '"/>' +
-          '<text x="' + lx.toFixed(1) + '" y="' + ly.toFixed(1) + '" text-anchor="' + anchor + '" class="qd-lb">' + esc(name) + '</text></g>';
-      });
-      return '<svg class="qd-svg" width="' + W + '" height="' + H + '" viewBox="0 0 ' + W + ' ' + H + '" role="img" aria-label="고점 대비 하락률과 최근 1개월 수익률">' + g + '</svg>';
     }
 
     // 3) 시장 심리: 공포·탐욕지수 반원 게이지와 최근 1년 추이. 0~24(극단적 공포)와 25~44(공포) 구간에 색을 깐다(2026-12-06 행동 문구는 뺌).
@@ -4458,17 +4379,9 @@
     }
 
     function render() {
-      host.innerHTML = '<h3>그림으로 보기</h3><div class="vis-grid">' +
-        '<div class="vis-panel"><h4>매수 단계 지도</h4><div class="vis-sub">막대는 52주 고점 대비 하락률이고, 배경 칸은 그 종목의 분할 매수 1·2·3단계 구간입니다. 하락률이 큰 순서입니다. 숫자 아래 줄은 다음 단계까지 남은 하락률입니다.</div>' +
-        '<div class="bm-list">' + mapHtml() + '</div></div>' +
-        '<div class="vis-panel" id="vis-quad"><h4>낙폭과 최근 1개월 수익률</h4><div class="vis-sub">오른쪽일수록 52주 고점 대비 낙폭이 크고, 위쪽일수록 최근 1개월 수익률이 높습니다. 색칠한 칸은 고점보다 20% 넘게 빠진 뒤 최근 1개월에 반등한 종목 자리입니다.' +
-        (Object.keys(holdingValues()).length ? ' 점 크기는 내 보유 금액입니다.' : '') + '</div><div class="qd-wrap"></div></div>' +
-        '</div>';
-      drawSized();
-    }
-    function drawSized() {
-      const qw = host.querySelector("#vis-quad .qd-wrap");
-      if (qw) qw.innerHTML = quadHtml(qw.clientWidth || 520);
+      host.innerHTML = '<h3>매수 단계 지도</h3>' +
+        '<div class="vis-panel"><div class="vis-sub">막대는 52주 고점 대비 하락률이고, 배경 칸은 그 종목의 분할 매수 1·2·3단계 구간입니다. 하락률이 큰 순서입니다. 숫자 아래 줄은 다음 단계까지 남은 하락률입니다.</div>' +
+        '<div class="bm-list">' + mapHtml() + '</div></div>';
     }
     // CNN 공포·탐욕 게이지와 1년 추이는 '관련 지표'의 시장 심리 묶음으로 옮겼다(심리 지표가 두 구역에 나뉘어 있었음). 그리기는 이 함수를 그대로 쓴다.
     FG_DRAW = el => { el.innerHTML = fgHtml(el.clientWidth || 700); };
@@ -4476,8 +4389,6 @@
       const it = e.target.closest("[data-i]");
       if (it) goCard(Number(it.dataset.i));
     });
-    let rt = null;
-    window.addEventListener("resize", () => { clearTimeout(rt); rt = setTimeout(drawSized, 150); });
     document.addEventListener("holdings-change", render);
     host.hidden = false;
     render();
@@ -6218,6 +6129,9 @@
     const err = s => { const a = Math.abs(s) * 100; return a < 0.05 ? "같음" : a.toFixed(1) + "% " + (s < 0 ? "큼" : "작음"); };
     const md = d => { const t = new Date(d + "T00:00:00Z"); return (t.getUTCMonth() + 1) + "/" + t.getUTCDate() + "(" + "일월화수목금토"[t.getUTCDay()] + ")"; };
     let h = '<h3>과거 기반 예상</h3><div class="vis-sub">지금과 비슷했던 과거에 1개월, 3개월 뒤 어떻게 움직였는지로 낸 값입니다. 과거 흐름이며 앞으로도 같다는 뜻은 아닙니다. 매매를 권하는 것이 아닙니다.</div>';
+    // 2026-12-11: 기본으로 접는다. 검증에서 방향을 맞히지 못한 표라, 다른 '과거 성적'들과 기준이 다르다는 것을 먼저 적는다.
+    h += '<div class="vis-sub">여기 비율은 \'지금과 비슷했던 과거\' 기준입니다. QQQ·SPY 카드의 \'과거 같은 조건\'(분할 단계와 10개월선), 종목 카드의 \'과거 10년 성적\'(같은 신호), 위 \'과거와 비교\'(같은 국면)와 기준이 달라 숫자가 다릅니다.</div>';
+    if (D) h += '<details class="ix-more fc-fold"><summary>검증 성적과 종목별 예상 보기<span>오를 확률은 검증에서 평소 비율보다 잘 맞지 않았습니다</span></summary>';
     const S = (D && D.stats && D.stats.items) || {};
     const ks = KINDS.filter(k => S[k + "|21"]);
     if (ks.length) {
@@ -6260,6 +6174,7 @@
         ((D.short || []).length ? '<p>상장 뒤 자료가 4년이 안 된 종목은 예상하지 않습니다(' + esc(D.short.join(", ")) + ').</p>' : '') +
         '<p>' + esc(D.asOf.slice(5, 7).replace(/^0/, "") + "/" + D.asOf.slice(8, 10).replace(/^0/, "") + " " + D.asOf.slice(11)) + '에 계산했습니다. 시세는 종목마다 마지막 거래일 종가 기준이고, 줄을 누르면 그 종목 카드로 갑니다.</p></div>';
     }
+    if (D) h += '</details>';
     if (F.note) h += '<div class="his-fail">' + esc(F.note) + '</div>';
     host.innerHTML = h;
     host.hidden = false;
@@ -6274,7 +6189,7 @@
     if (!document.getElementById("idxsig").hidden) links.push(["idxsig", "QQQ·SPY 지표"]);
     links.push(["overview", "한눈 요약"]);
     if (!document.getElementById("compare").hidden) links.push(["compare", "수익률 비교"]);
-    if (!document.getElementById("visual").hidden) links.push(["visual", "그림"]);
+    if (!document.getElementById("visual").hidden) links.push(["visual", "매수 단계 지도"]);
     if (!document.getElementById("issues").hidden) links.push(["issues", "요즘 이슈"]);
     if (!document.getElementById("indicators").hidden) links.push(["indicators", "관련 지표"]);
     if (!document.getElementById("history").hidden) links.push(["history", "과거와 비교"]);
