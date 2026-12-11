@@ -709,6 +709,9 @@
   /* 화면 밖 구역은 볼 때 배치한다(2026-12-04). 그림마다 폭을 읽느라 페이지 전체 배치를 30~40번 다시 계산해 휴대폰에서 몇 초씩 굳었다.
      contain-intrinsic-size 의 auto 는 한 번 그린 뒤의 실제 높이를 기억해 바로가기와 스크롤이 덜 튄다. */
   .vis-box:not(#regime), .compare-box, .siglog-box, .schedule-box, .hold-box, #card-groups > * { content-visibility: auto; contain-intrinsic-size: auto 900px; }
+  /* auto 는 첫 배치 때 아직 어느 구역이 화면 밖인지 몰라 모든 구역을 배치했다. 스크립트가 먼 구역에 .far 를 달아 처음에는 건너뛰고,
+     화면 위아래 한 화면 안에 오면 뗀다(2026-12-11, 부동산 대시보드 19차와 같은 방식. 아래 스크립트 '먼 구역' 설명). */
+  .far { content-visibility: hidden !important; contain-intrinsic-size: auto 900px; }
   /* 시장 국면(2026-11-29 고도화 1단계): 지수마다 카드 하나. 왼쪽 띠와 큰 글자 색은 상승장 빨강, 조정·약세장 파랑, 횡보장 회색. */
   .reg-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 12px; }
   @media (max-width: 1100px) { .reg-grid { grid-template-columns: minmax(0, 1fr); } }
@@ -1907,6 +1910,31 @@
   const FORECAST = __FORECAST_JSON__; // 과거 기반 예상(scripts/forecast.py). 2026-12-05 사용자 결정 B
   const IDXSIG = __IDXSIG_JSON__;     // QQQ·SPY 매수 지표(scripts/index_signals_live.py, 검증 backtest/index_signals.py). 2026-12-05
   const INDICATORS = __INDICATORS_JSON__;   // 관련 지표(메모리 가격, 증시 자금, 외국인 매매, VIX, 코인 공포·탐욕)
+  // ---- 먼 구역은 다가갈 때 배치하고 그린다(2026-12-11, 부동산 대시보드 19차와 같은 방식) ----------------------------
+  // 휴대폰 시험(CPU 4배 느리게, 글꼴 뺌)에서 첫 화면이 3초 넘게 굳었다. 그림이 칸 폭을 처음 잴 때 아직 안 보이는 구역까지 페이지 전체를
+  // 배치하느라 한 번에 1~2초가 걸렸다. 맨 위(오늘의 판정, 계좌, 시세 띠, 시장 국면) 밖 구역은 처음에 .far(content-visibility: hidden)로
+  // 배치를 건너뛰고, 화면 위아래 한 화면 안에 들어오면 .far 를 떼고 맡겨 둔 그림을 그린다. 글과 표는 지금처럼 바로 쓰고 폭을 재는 그림만 미룬다.
+  // IntersectionObserver 가 없는 브라우저는 바로 그린다. 인쇄 전에는 모두 펼쳐 그린다. 바로가기·카드 이동은 도착한 뒤 위치를 한 번 더 맞춘다
+  // (지나온 구역이 펼쳐지며 높이가 바뀔 수 있어서).
+  const LZ_WAIT = new Map();
+  const lzOpen = s => { if (!s.classList.contains("far")) return; if (LZ_IO) LZ_IO.unobserve(s); s.classList.remove("far");
+    const q = LZ_WAIT.get(s); LZ_WAIT.delete(s); if (q) q.forEach((f, el) => { if (el.isConnected) f(); }); };
+  const LZ_IO = "IntersectionObserver" in window ? new IntersectionObserver(es => es.forEach(e => { if (e.isIntersecting) lzOpen(e.target); }), { rootMargin: "100% 0px" }) : null;
+  if (LZ_IO) ["idxsig", "overview", "compare", "visual", "issues", "indicators", "history", "forecast", "holdings", "siglog", "schedule", "card-groups"].forEach(id => {
+    const s = document.getElementById(id); if (s) { s.classList.add("far"); LZ_WAIT.set(s, new Map()); LZ_IO.observe(s); } });
+  // 아직 먼 구역이면 그리기를 맡겨 두고 true 를 돌려준다. 같은 칸에 여러 번 맡기면(창 크기 바꿈 등) 마지막 것만 그린다.
+  const later = (el, fn) => { const s = LZ_IO && el && el.isConnected ? el.closest(".far") : null; if (!s) return false; LZ_WAIT.get(s).set(el, fn); return true; };
+  const lzAlign = (t, smooth) => {
+    const fix = () => { const m = parseFloat(getComputedStyle(t).scrollMarginTop) || 0; if (Math.abs(t.getBoundingClientRect().top - m) > 4) t.scrollIntoView({ block: "start" }); };
+    if (smooth && "onscrollend" in window) window.addEventListener("scrollend", () => { fix(); setTimeout(fix, 200); }, { once: true });
+    else setTimeout(() => { fix(); setTimeout(fix, 200); }, smooth ? 900 : 120);
+  };
+  const lzGo = (t, smooth) => { const s = t.closest(".far"); if (s) lzOpen(s); t.scrollIntoView({ behavior: smooth ? "smooth" : "auto", block: "start" }); if (LZ_IO) lzAlign(t, smooth); };
+  window.addEventListener("beforeprint", () => document.querySelectorAll(".far").forEach(lzOpen));
+  document.addEventListener("click", e => { const a = e.target.closest && e.target.closest('a[href^="#"]'); if (!a || !LZ_IO) return;
+    const t = a.getAttribute("href").length > 1 && document.getElementById(a.getAttribute("href").slice(1)); if (!t) return;
+    const s = t.closest(".far"); if (s) lzOpen(s); lzAlign(t, false); });
+
   // 카드 그래프 기간. 2026-11-28 부터 모두 달력 기준이다. 표의 기간별 등락, 수익률 비교와 같게 '30·91·182·365일 전 그날 또는
   // 그 전 마지막 거래일'을 첫 점으로 둔다. 전에는 1개월이 22거래일이라, 카드에 기간 수익률을 적으면 표의 1개월과 값이 달랐다.
   // 코인은 날마다 거래하므로 거래일 수로 자르면 기간이 짧아지는 문제도 같이 없어진다.
@@ -3684,7 +3712,7 @@
     let card = document.getElementById("stock-" + i);
     if (!card && stocks[i] && stocks[i].cardAs) card = document.getElementById("stock-" + stocks.findIndex(st => st.symbol === stocks[i].cardAs));
     if (!card) return;
-    card.scrollIntoView({ behavior: "smooth", block: "start" });
+    lzGo(card, true);
     card.classList.add("flash");
     setTimeout(() => card.classList.remove("flash"), 1200);
   };
@@ -3999,7 +4027,7 @@
     function treemapHtml() {
       const hv = holdingValues();
       const box = host.querySelector(".ov-map");
-      const Wt = Math.max(280, (box ? box.clientWidth : 700) - 4), Ht = window.innerWidth < 640 ? 320 : 380;
+      const Wt = Math.max(280, (box ? box.clientWidth : 700) - 4), Ht = matchMedia("(max-width: 639.98px)").matches ? 320 : 380;
       const groups = groupNames.map(g => ({ g, members: stocks.map((st, i) => ({ st, i, v: hv[st.symbol] || 0 })).filter(x => (x.st.group || "기타") === g && x.v > 0) }))
         .filter(x => x.members.length).map(x => Object.assign(x, { v: x.members.reduce((a, b) => a + b.v, 0) }));
       if (!groups.length) return "";
@@ -4207,7 +4235,7 @@
       if (it && (e.key === "Enter" || e.key === " ")) { e.preventDefault(); goCard(Number(it.dataset.i)); }
     });
     // 보유 금액 지도는 칸 폭을 재서 그리므로 화면에 붙은 뒤 채운다.
-    const fillTm = () => { const sl = host.querySelector(".tm-slot"); if (sl) sl.innerHTML = treemapHtml(); };
+    const fillTm = () => { const sl = host.querySelector(".tm-slot"); if (sl && !later(sl, fillTm)) sl.innerHTML = treemapHtml(); };
     const render0 = render;
     render = function () { render0(); fillTm(); };
     let rtm = null;
@@ -4361,7 +4389,7 @@
         '<div class="bm-list">' + mapHtml() + '</div></div>';
     }
     // CNN 공포·탐욕 게이지와 1년 추이는 '관련 지표'의 시장 심리 묶음으로 옮겼다(심리 지표가 두 구역에 나뉘어 있었음). 그리기는 이 함수를 그대로 쓴다.
-    FG_DRAW = el => { el.innerHTML = fgHtml(el.clientWidth || 700); };
+    FG_DRAW = el => { if (later(el, () => FG_DRAW(el))) return; el.innerHTML = fgHtml(el.clientWidth || 700); };
     host.addEventListener("click", e => {
       const it = e.target.closest("[data-i]");
       if (it) goCard(Number(it.dataset.i));
@@ -4395,7 +4423,8 @@
     const nice = (span, n) => { const raw = span / n || 1, mag = Math.pow(10, Math.floor(Math.log10(raw))), r = raw / mag; return (r < 1.5 ? 1 : r < 3 ? 2 : r < 7 ? 5 : 10) * mag; };
     const decOf = step => Math.max(0, -Math.floor(Math.log10(step) + 1e-9));
     const arr = v => Array.isArray(v) ? v : [];
-    const narrow = () => window.innerWidth <= 620;
+    // 폭은 matchMedia 로 본다. 스크립트 중간에 innerWidth 를 읽으면 그때까지 바뀐 페이지를 통째로 다시 배치한다.
+    const narrow = () => matchMedia("(max-width: 620px)").matches;
     const datesOf = it => arr(it.d).length ? it.d : arr(IND.fundsD);
 
     // 마우스를 올렸을 때의 값 글. 카드 위 큰 값은 수집 스크립트의 글을 그대로 쓴다.
@@ -4640,6 +4669,7 @@
         '<div class="ind-grid">' + g.ids.map(id => cardHtml(ITEMS[id], id)).join("") + '</div></section>';
     }
     function drawCard(card, g, rk) {
+      if (later(card, () => drawCard(card, g, rk))) return;
       const it = ITEMS[card.dataset.id], plot = card.querySelector(".ind-plot");
       // 그래프 높이: 기본 132px(휴대폰 112px). 나란히 놓인 옆 묶음 카드가 더 길어 이 카드가 늘어났으면 빈 높이만큼 키운다(최대 90px 더).
       // 먼저 비워서 잰다. 그려 둔 그림이 남아 있으면 그 높이가 다시 재어져 한 줄 배치로 바뀐 뒤에도 줄지 않는다.
@@ -4886,7 +4916,7 @@
 
     let plot = null;
     function drawChart() {
-      if (!plot) return;
+      if (!plot || later(plot, drawChart)) return;
       plot.innerHTML = "";
       const lines = pool.filter(st => st.kind === "index" ? onIdx[st.symbol] : color[st.symbol])
         .map(st => ({ st, isIdx: st.kind === "index", pts: pointsOf(st) }))
@@ -5099,7 +5129,7 @@
     // 한눈 요약의 [원화 기준]을 바꾸면 이 그래프도 같은 기준으로 다시 그린다.
     document.addEventListener("krw-toggle", () => render());
     // 화면 폭이 바뀌면 그래프만 다시 그린다.
-    let lastW = plot ? plot.clientWidth : 0, rt = null;
+    let lastW = -1, rt = null;  // 처음 폭은 읽지 않는다(먼 구역을 통째로 배치하게 됨). 첫 크기 바꿈 때 한 번 다시 그린다.
     window.addEventListener("resize", () => {
       clearTimeout(rt);
       rt = setTimeout(() => { if (plot && plot.clientWidth !== lastW) { lastW = plot.clientWidth; drawChart(); } }, 150);
@@ -5227,7 +5257,7 @@
       const open = host.classList.toggle("sl-open");
       slMore.textContent = open ? "접기" : "나머지 " + (Math.min(rows.length, 20) - 5) + "건 더 보기";
     });
-    const drawSl = () => { const c = host.querySelector(".sl-chart"); if (c) c.innerHTML = chartHtml(c.clientWidth || 600); };
+    const drawSl = () => { const c = host.querySelector(".sl-chart"); if (c && !later(c, drawSl)) c.innerHTML = chartHtml(c.clientWidth || 600); };
     drawSl();
     let rts = null;
     window.addEventListener("resize", () => { clearTimeout(rts); rts = setTimeout(drawSl, 150); });
@@ -5372,7 +5402,7 @@
     }
     document.getElementById("acct").addEventListener("click", e => {
       if (!e.target.closest(".acct-go")) return;
-      box.open = true; box.scrollIntoView({ behavior: "smooth", block: "start" });
+      box.open = true; lzGo(box, true);
     });
     box.hidden = false;
     render();
@@ -5907,7 +5937,7 @@
     }
 
     // 10개월선 작은 그림: 최근 24개 월말 종가(배당 포함)와 10개월 평균, 마지막 점은 이번 달 지금 값. 색은 CSS(테마 따라감).
-    const drawTen = () => host.querySelectorAll("svg.ix-ten").forEach(svg => {
+    const drawTen = () => later(host, drawTen) || host.querySelectorAll("svg.ix-ten").forEach(svg => {
       const it = items.find(x => x.sym === svg.dataset.sym);
       const m = it && it.trend && it.trend.months ? it.trend.months.filter(r => r[1] != null && r[2] != null) : [];
       const W = svg.parentNode.clientWidth, H = svg.parentNode.clientHeight;
@@ -6095,7 +6125,7 @@
       if (e.target.classList.contains("ix-hist")) drawHist();
       if (e.target.classList.contains("ix-rc")) drawRc();
     }, true);
-    let lastW = window.innerWidth, rt;
+    let lastW = -1, rt;  // 처음 폭은 읽지 않는다(그 자리에서 페이지를 다시 배치함). 첫 크기 바꿈 때 한 번 다시 그린다.
     window.addEventListener("resize", () => { clearTimeout(rt); rt = setTimeout(() => { if (window.innerWidth !== lastW) { lastW = window.innerWidth; drawTen(); drawHist(); drawRc(); } }, 150); });
     host.addEventListener("click", e => { const r = e.target.closest(".ix-name"); if (!r) return; const c = r.closest("[data-sym]"); const i = c ? idxOfSymbol(c.dataset.sym) : -1; if (i >= 0) goCard(i); });
   })();
