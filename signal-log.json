@@ -446,13 +446,8 @@
     }
   ],
   "episodes": {
-    "000660.KS": {
-      "start": "2026-11-06",
-      "maxLevel": 3,
-      "end": null
-    },
-    "^KS11": {
-      "start": "2026-11-06",
+    "ETH-USD": {
+      "start": "2026-11-08",
       "maxLevel": 3,
       "end": null
     },
@@ -461,22 +456,7 @@
       "maxLevel": 3,
       "end": null
     },
-    "ETH-USD": {
-      "start": "2026-11-08",
-      "maxLevel": 3,
-      "end": null
-    },
-    "SPCX": {
-      "start": "2026-11-27",
-      "maxLevel": 3,
-      "end": null
-    },
-    "QLD": {
-      "start": "2026-11-06",
-      "maxLevel": 3,
-      "end": null
-    },
-    "NVDA": {
+    "SNDK": {
       "start": "2026-11-06",
       "maxLevel": 3,
       "end": null
@@ -486,12 +466,32 @@
       "maxLevel": 1,
       "end": null
     },
-    "MSFT": {
-      "start": "2026-11-19",
-      "maxLevel": 2,
+    "SPCX": {
+      "start": "2026-11-27",
+      "maxLevel": 3,
       "end": null
     },
-    "PLTR": {
+    "QQQ": {
+      "start": "2026-12-04",
+      "maxLevel": 1,
+      "end": null
+    },
+    "QLD": {
+      "start": "2026-11-06",
+      "maxLevel": 3,
+      "end": null
+    },
+    "^KS11": {
+      "start": "2026-11-06",
+      "maxLevel": 3,
+      "end": null
+    },
+    "GOOGL": {
+      "start": "2026-11-06",
+      "maxLevel": 3,
+      "end": null
+    },
+    "000660.KS": {
       "start": "2026-11-06",
       "maxLevel": 3,
       "end": null
@@ -506,14 +506,14 @@
       "maxLevel": 1,
       "end": null
     },
-    "SNDK": {
-      "start": "2026-11-06",
-      "maxLevel": 3,
+    "MSFT": {
+      "start": "2026-11-19",
+      "maxLevel": 2,
       "end": null
     },
-    "QQQ": {
-      "start": "2026-12-04",
-      "maxLevel": 1,
+    "PLTR": {
+      "start": "2026-11-06",
+      "maxLevel": 3,
       "end": null
     },
     "005930.KS": {
@@ -521,7 +521,7 @@
       "maxLevel": 3,
       "end": null
     },
-    "GOOGL": {
+    "NVDA": {
       "start": "2026-11-06",
       "maxLevel": 3,
       "end": null
