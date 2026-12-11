@@ -446,43 +446,8 @@
     }
   ],
   "episodes": {
-    "QQQ": {
-      "start": "2026-12-04",
-      "maxLevel": 1,
-      "end": null
-    },
-    "PLTR": {
-      "start": "2026-11-06",
-      "maxLevel": 3,
-      "end": null
-    },
-    "000660.KS": {
-      "start": "2026-11-06",
-      "maxLevel": 3,
-      "end": null
-    },
-    "ETH-USD": {
-      "start": "2026-11-08",
-      "maxLevel": 3,
-      "end": null
-    },
-    "NVDA": {
-      "start": "2026-11-06",
-      "maxLevel": 3,
-      "end": null
-    },
     "^KS11": {
       "start": "2026-11-06",
-      "maxLevel": 3,
-      "end": null
-    },
-    "005930.KS": {
-      "start": "2026-11-06",
-      "maxLevel": 3,
-      "end": null
-    },
-    "BTC-KRW": {
-      "start": "2026-11-08",
       "maxLevel": 3,
       "end": null
     },
@@ -496,19 +461,14 @@
       "maxLevel": 3,
       "end": null
     },
-    "MU": {
-      "start": "2026-11-06",
-      "maxLevel": 3,
+    "^GSPC": {
+      "start": "2026-12-10",
+      "maxLevel": 1,
       "end": null
     },
     "SNDK": {
       "start": "2026-11-06",
       "maxLevel": 3,
-      "end": null
-    },
-    "^GSPC": {
-      "start": "2026-12-10",
-      "maxLevel": 1,
       "end": null
     },
     "QLD": {
@@ -523,6 +483,46 @@
     },
     "^IXIC": {
       "start": "2026-11-16",
+      "maxLevel": 1,
+      "end": null
+    },
+    "MU": {
+      "start": "2026-11-06",
+      "maxLevel": 3,
+      "end": null
+    },
+    "NVDA": {
+      "start": "2026-11-06",
+      "maxLevel": 3,
+      "end": null
+    },
+    "000660.KS": {
+      "start": "2026-11-06",
+      "maxLevel": 3,
+      "end": null
+    },
+    "005930.KS": {
+      "start": "2026-11-06",
+      "maxLevel": 3,
+      "end": null
+    },
+    "BTC-KRW": {
+      "start": "2026-11-08",
+      "maxLevel": 3,
+      "end": null
+    },
+    "PLTR": {
+      "start": "2026-11-06",
+      "maxLevel": 3,
+      "end": null
+    },
+    "ETH-USD": {
+      "start": "2026-11-08",
+      "maxLevel": 3,
+      "end": null
+    },
+    "QQQ": {
+      "start": "2026-12-04",
       "maxLevel": 1,
       "end": null
     }
