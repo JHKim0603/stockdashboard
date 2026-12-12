@@ -961,23 +961,55 @@
   @media (max-width: 960px) { .vis-grid { grid-template-columns: minmax(0, 1fr); } }
   .vis-panel h4 { font-size: 14px; font-weight: 700; color: var(--ink-primary); margin: 6px 0 2px; }
 
-  /* 간밤 미국 증시(2026-12-12): 시장 띠 아래. 3대 지수 등락, 크게 움직인 지표, 국내 마감 기사 제목 셋, 많이 나온 말 */
+  /* 간밤 미국 증시(2026-12-12): 시장 띠 아래. 3대 지수 등락(평소의 몇 배), 요약(AI 또는 사실 문장), 국내 마감 기사 제목 셋, 많이 나온 말,
+     접히는 '숫자로 더 보기'(업종 11개, 대형주 기여, 시장 폭, 같이 본 시장, 그날 일정). 막대는 HTML 칸이라 폭을 읽지 않는다. */
   .usn h3 { display: flex; flex-wrap: wrap; align-items: baseline; gap: 2px 8px; }
   .usn-d { font-size: 12.5px; font-weight: 400; color: var(--ink-muted); }
   .usn-idx { display: flex; flex-wrap: wrap; align-items: baseline; gap: 4px 16px; margin: 4px 0 2px; font-size: 14px; color: var(--ink-primary); }
   .usn-idx b { font-variant-numeric: tabular-nums; }
+  .usn-x { font-size: 12px; color: var(--ink-muted); }
+  .usn-x.hi { color: var(--ink-primary); font-weight: 700; }
   .usn-mv { font-size: 13px; color: var(--ink-secondary); line-height: 1.6; }
+  @media (max-width: 520px) { .usn-x:not(.hi) { display: none; } }
   .usn .up { color: var(--rise); }
   .usn .down { color: var(--fall); }
+  .usn-sum { margin: 8px 0 0; font-size: 14px; line-height: 1.7; color: var(--ink-primary); max-width: 78ch; word-break: keep-all; overflow-wrap: anywhere; }
+  .usn-ai { display: inline-block; margin-right: 6px; padding: 1px 7px; border-radius: 4px; font-size: 12px; font-weight: 700; line-height: 1.5; color: var(--accent); background: var(--accent-wash); vertical-align: 1px; }
   .usn-sub { font-size: 12.5px; font-weight: 700; color: var(--ink-secondary); margin: 10px 0 2px; }
   .usn-h { list-style: none; margin: 0; padding: 0; display: grid; gap: 3px; }
-  .usn-h li { font-size: 13.5px; line-height: 1.55; color: var(--ink-primary); padding-left: 12px; position: relative; min-width: 0; overflow-wrap: anywhere; }
+  .usn-h li { font-size: 13.5px; line-height: 1.55; color: var(--ink-primary); padding-left: 12px; position: relative; min-width: 0; word-break: keep-all; overflow-wrap: anywhere; }
   .usn-h li::before { content: "·"; position: absolute; left: 2px; color: var(--ink-muted); }
   .usn-h a { color: inherit; text-decoration: none; }
   .usn-h a:hover { text-decoration: underline; }
   .usn-src { font-size: 12px; color: var(--ink-muted); white-space: nowrap; }
-  .usn-terms { font-size: 12.5px; color: var(--ink-secondary); margin-top: 8px; line-height: 1.6; }
-  .usn-note { font-size: 12px; color: var(--ink-muted); margin: 6px 0 0; line-height: 1.5; }
+  .usn-terms { font-size: 12.5px; color: var(--ink-secondary); margin-top: 8px; line-height: 1.6; word-break: keep-all; }
+  .usn-more { margin-top: 8px; border-top: 1px solid var(--border); padding-top: 4px; }
+  .usn-more > summary { cursor: pointer; padding: 6px 0 2px; font-size: 13px; font-weight: 650; color: var(--accent); width: fit-content; }
+  .usn-grid { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 12px 32px; margin-top: 6px; }
+  @media (max-width: 760px) { .usn-grid { grid-template-columns: minmax(0, 1fr); } }
+  .usn-grid h4 { font-size: 13px; font-weight: 700; color: var(--ink-primary); margin: 0 0 4px; }
+  .usn-grid h4 span { font-weight: 400; font-size: 12px; color: var(--ink-muted); }
+  .usn-bars { display: grid; gap: 2px; }
+  .usn-bar { display: grid; grid-template-columns: 9.5em minmax(0, 1fr) 4.4em; align-items: center; gap: 8px; padding: 2px 0; font-size: 12.5px; line-height: 1.35; color: var(--ink-primary); }
+  .usn-bar.c4 { grid-template-columns: 8em 3.6em minmax(0, 1fr) 4.6em; }
+  .usn-bar .nm { min-width: 0; word-break: keep-all; }
+  .usn-bar .d { text-align: right; font-variant-numeric: tabular-nums; }
+  .usn-bar .v { text-align: right; font-variant-numeric: tabular-nums; color: var(--ink-secondary); }
+  .usn-bar .tr { position: relative; height: 12px; }
+  .usn-bar .tr::before { content: ""; position: absolute; left: 50%; top: -3px; bottom: -3px; width: 1px; background: var(--gridline); }
+  .usn-bar .b { position: absolute; top: 2px; height: 8px; min-width: 2px; }
+  .usn-bar .b.p { left: 50%; background: var(--rise); border-radius: 0 4px 4px 0; }
+  .usn-bar .b.n { right: 50%; background: var(--fall); border-radius: 4px 0 0 4px; }
+  .usn-bar:hover { background: var(--accent-wash); }
+  .usn-foot { margin-top: 4px; font-size: 12px; color: var(--ink-secondary); line-height: 1.5; }
+  .usn-rows { display: grid; gap: 6px; margin-top: 12px; }
+  .usn-row { display: grid; grid-template-columns: 6.5em minmax(0, 1fr); gap: 8px; font-size: 13px; line-height: 1.6; color: var(--ink-primary); }
+  .usn-row > .k { font-weight: 700; color: var(--ink-secondary); }
+  .usn-row > .v { min-width: 0; word-break: keep-all; }
+  .usn-cx { display: inline-block; margin-right: 12px; white-space: nowrap; }
+  .usn-cx .lv { color: var(--ink-secondary); font-variant-numeric: tabular-nums; }
+  .usn-cx.big { font-weight: 700; }
+  .usn-note { font-size: 12px; color: var(--ink-muted); margin: 8px 0 0; line-height: 1.5; word-break: keep-all; overflow-wrap: anywhere; }
   .vis-sub { font-size: 12px; color: var(--ink-muted); line-height: 1.5; margin-bottom: 8px; }
   .bm-row { display: grid; grid-template-columns: 96px minmax(0, 1fr) 112px; gap: 8px; align-items: center; padding: 3px 0; cursor: pointer; }
   .bm-row:hover .bm-name { color: var(--accent); }
@@ -3952,22 +3984,67 @@
   // ---- 간밤 미국 증시(2026-12-12) ----------------------------------------------------------
   // 아침에 보는 사람에게 전날 미국 장이 왜 움직였는지를 보여 준다. 숫자는 시세, 이유는 국내 언론의 마감 기사 제목을 그대로 옮긴 것이다.
   // 제목의 지수 방향·숫자가 실제와 어긋나는 기사(지난 장 기사)는 스크립트가 뺐다. 기사를 못 찾으면 숫자와 그 사실만 적는다.
+  // v2(같은 날 고도화): 지수마다 평소 하루 변동폭의 몇 배였는지, 요약 문단(AI 요약이 검증을 통과했으면 그것, 아니면 스크립트의 사실 문장),
+  // 접히는 '숫자로 더 보기'(업종 11개 막대, 대형주 기여 막대, 시장 폭, 같이 본 시장, 그날 일정). 휴대폰에서는 접어 둔다.
   (function buildUsNight() {
     const host = document.getElementById("usnight");
     const u = USNIGHT;
     if (!host || !u || !Array.isArray(u.idx) || !u.idx.length) return;
     const cl = v => Math.round(v * 10) === 0 ? "" : dirCls(v);
-    const idx = u.idx.map(x => '<span>' + esc(x.name) + ' <b class="' + cl(x.d1) + '">' + esc(x.t) + '</b></span>').join("");
-    const mv = (u.movers || []).length ? '<div class="usn-mv" title="필라델피아 반도체 지수 2%, WTI 유가 3%, 미국 10년물 금리 8bp, VIX 15%, 달러인덱스 0.7% 넘게 움직인 것만 적습니다.">크게 움직인 지표: ' +
+    const md = s => { const m = /^(\d{4})-(\d{2})-(\d{2})$/.exec(s || ""); if (!m) return esc(s || ""); const d = new Date(+m[1], +m[2] - 1, +m[3]); return (+m[2]) + "/" + (+m[3]) + "(" + "일월화수목금토"[d.getDay()] + ")"; };
+    const idx = u.idx.map(x => {
+      const hi = x.x != null && x.x >= 1.5;
+      const xs = x.x != null ? ' <span class="usn-x' + (hi ? ' hi' : '') + '" title="그날 등락폭이 평소 하루 변동폭(앞 1년 하루 등락률의 표준편차 ' + esc(x.sd) + '%)의 몇 배였는지입니다. 1.5배 넘으면 굵게 보입니다.">평소의 ' + esc(Number(x.x).toFixed(1)) + '배</span>' : "";
+      return '<span>' + esc(x.name) + ' <b class="' + cl(x.d1) + '">' + esc(x.t) + '</b>' + xs + '</span>';
+    }).join("");
+    const mv = (u.movers || []).length ? '<div class="usn-mv" title="필라델피아 반도체 지수 2%, WTI 유가 3%, 미국 10년물 금리 8bp, VIX 15%, 달러인덱스 0.7%, 금 2% 넘게 움직인 것만 적습니다.">크게 움직인 지표: ' +
       u.movers.map(m => esc(m.name) + ' <span class="' + cl(m.v) + '">' + esc(m.t) + '</span>').join(", ") + '</div>' : "";
+    // 요약: AI 요약(숫자를 자료와 맞춰 본 것)이 있으면 그것, 없으면 스크립트의 짧은 요약(brief). 지수 줄·크게 움직인 지표 줄과 겹치는 문장은 없다.
+    const ai = u.ai && u.ai.text ? u.ai : null;
+    const facts = (u.brief || []).length ? u.brief : (u.facts || []).slice(1);
+    const sum = ai ? '<p class="usn-sum"><span class="usn-ai" title="Claude(' + esc(ai.model || "") + ')가 이 칸의 숫자와 기사 제목만 보고 쓴 요약입니다. 만든 때 ' + esc(ai.made || "") + '">AI 요약</span>' + esc(ai.text) + '</p>'
+      : facts.length ? '<p class="usn-sum">' + esc(facts.join(" ")) + '</p>' : "";
     const heads = (u.heads || []).length ? '<div class="usn-sub">기사 제목으로 본 이유</div><ul class="usn-h">' +
       u.heads.map(h => '<li><a href="' + esc(h.link) + '" target="_blank" rel="noopener">' + esc(h.title) + '</a> <span class="usn-src">' + esc(h.source) + ', ' + esc(h.time) + '</span></li>').join("") + '</ul>' : "";
     const terms = (u.terms || []).length ? '<div class="usn-terms" title="장 마감 뒤 나온 국내 마감 기사 제목에서 3건 넘게, 그리고 15% 넘게 나온 말입니다.">마감 기사 ' + esc(u.nWrap) + '건에 많이 나온 말: ' +
       u.terms.map(t => esc(t.t) + ' ' + esc(t.n) + '건').join(", ") + '</div>' : "";
+    // 막대: 가운데 0 선에서 오르면 오른쪽(빨강), 내리면 왼쪽(파랑). 길이는 그 그림 안의 가장 큰 값 기준.
+    const bar = (v, max) => { const w = max > 0 ? Math.min(50, Math.abs(v) / max * 50) : 0; return '<span class="tr"><span class="b ' + (v >= 0 ? "p" : "n") + '" style="width:' + w.toFixed(1) + '%"></span></span>'; };
+    let sec = "";
+    if ((u.sectors || []).length) {
+      const mx = Math.max(...u.sectors.map(s => Math.abs(s.d1)));
+      const nUp = u.sectors.filter(s => Math.round(s.d1 * 10) > 0).length;
+      sec = '<div><h4>업종별 등락 <span>S&amp;P 500 업종 ETF, ' + u.sectors.length + '개 중 ' + nUp + '개 상승</span></h4><div class="usn-bars">' +
+        u.sectors.map(s => '<div class="usn-bar" title="' + esc(s.name) + ' (' + esc(s.sym) + ') ' + esc(s.t) + '"><span class="nm">' + esc(s.name) + '</span>' + bar(s.d1, mx) + '<span class="v">' + esc(s.t) + '</span></div>').join("") +
+        '</div></div>';
+    }
+    let top = "";
+    if (u.top && (u.top.rows || []).length) {
+      const T = u.top, mx = Math.max(...T.rows.map(r => Math.abs(r.c)));
+      top = '<div><h4>대형주 기여도 <span>S&amp;P 500 등락률 기준, 비중은 SPY ' + md(T.asOf) + ' 기준</span></h4><div class="usn-bars">' +
+        T.rows.map(r => '<div class="usn-bar c4" title="' + esc(r.name) + ' (' + esc(r.sym) + ') ' + esc(r.t) + ', 비중 ' + esc(Number(r.w).toFixed(1)) + '%, 기여 ' + esc(r.ct) + '"><span class="nm">' + esc(r.name) + '</span><span class="d ' + cl(r.d1) + '">' + esc(r.t) + '</span>' + bar(r.c, mx) + '<span class="v">' + esc(r.ct) + '</span></div>').join("") +
+        '</div><div class="usn-foot">비중 상위 ' + esc(T.n) + '개(지수의 ' + esc(Math.round(T.w)) + '%) 합 ' + esc(T.sumT) + ', 나머지 종목 ' + esc(T.restT) + '. 기여도는 비중 × 등락률입니다.</div></div>';
+    }
+    const rows = [];
+    const B = u.breadth;
+    if (B) rows.push(['시장 폭', 'S&amp;P 500 <b class="' + cl(parseFloat(String(B.spxT).replace("−", "-")) || 0) + '">' + esc(B.spxT) + '</b>, 동일가중 <b class="' + cl(B.rsp) + '">' + esc(B.rspT) + '</b>' +
+      (B.rutT ? ', 러셀 2000 <b class="' + cl(B.rut) + '">' + esc(B.rutT) + '</b>' : "") + '. ' + esc(B.text)]);
+    if ((u.cross || []).length) rows.push(['같이 본 시장', u.cross.map(c => '<span class="usn-cx' + (c.big ? ' big' : '') + '"' + (c.big ? ' title="평소보다 크게 움직였습니다."' : '') + '>' + esc(c.name) + ' <span class="lv">' + esc(c.lv) + '</span> <span class="' + cl(c.v) + '">' + esc(c.t) + '</span></span>').join("")]);
+    if ((u.events || []).length) rows.push(['그날 일정', esc(u.events.join(", "))]);
+    const more = (sec || top || rows.length) ? '<details class="usn-more"><summary>숫자로 더 보기</summary>' +
+      ((sec || top) ? '<div class="usn-grid">' + sec + top + '</div>' : "") +
+      (rows.length ? '<div class="usn-rows">' + rows.map(r => '<div class="usn-row"><span class="k">' + r[0] + '</span><span class="v">' + r[1] + '</span></div>').join("") + '</div>' : "") +
+      '</details>' : "";
+    const note = esc(u.note || "국내 언론의 뉴욕증시 마감 기사 제목을 그대로 옮겼습니다(Google 뉴스). 이유는 기사의 설명이며 이 대시보드가 판단한 것이 아닙니다.") +
+      (ai ? " AI 요약은 Claude(" + esc(ai.model || "") + ")가 이 칸의 숫자와 기사 제목만 보고 썼고, 숫자는 자료와 맞는지 확인했습니다." : "") +
+      (more ? " 업종은 SPDR 업종 ETF, 대형주 비중은 SPY 보유 비중(SSGA)입니다." : "");
     // 상태(혼조, 3대 지수 모두 상승…)는 제목 줄에 둔다. 지수 줄 끝에 두면 휴대폰에서 혼자 한 줄로 떨어졌다.
     host.innerHTML = '<h3>간밤 미국 증시 <span class="usn-d">' + esc(u.label) + ' ' + (u.state ? esc(u.state) + ' ' : "") + '마감</span></h3>' +
-      '<div class="usn-idx">' + idx + '</div>' + mv + heads + terms +
-      '<p class="usn-note">' + esc(u.note || "국내 언론의 뉴욕증시 마감 기사 제목을 그대로 옮겼습니다(Google 뉴스). 이유는 기사의 설명이며 이 대시보드가 판단한 것이 아닙니다.") + '</p>';
+      '<div class="usn-idx">' + idx + '</div>' + mv + sum + heads + terms + more +
+      '<p class="usn-note">' + note + '</p>';
+    // 숫자로 더 보기: 넓은 화면은 펼쳐 두고 휴대폰은 접어 둔다(폭은 matchMedia 로 본다).
+    const det = host.querySelector(".usn-more");
+    if (det && !matchMedia("(max-width: 700px)").matches) det.open = true;
     host.hidden = false;
   })();
 

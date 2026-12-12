@@ -247,16 +247,64 @@ $mailHeadHtml = if ($headline) {
 $mailCard = "background:#ffffff;border:1px solid #e1e0d9;border-radius:8px;padding:13px 15px;"
 $mailSub = "font-size:13.5px;font-weight:700;color:#0b0b0b;"
 $mailBriefHtml = if ($briefRows.Count -or $mailHeadHtml) { "$(Get-MailLabel '오늘의 브리핑')<div style='$mailCard'>$mailHeadHtml<table cellpadding=0 cellspacing=0 style='border-collapse:collapse;'>$($briefRows -join '')</table></div>" } else { "" }
-# 간밤 미국 증시(2026-12-12 요청): 화면 '간밤 미국 증시' 칸과 같은 내용. 3대 지수 등락, 크게 움직인 지표, 국내 마감 기사 제목 셋(링크), 많이 나온 말.
-# 이유는 기사 제목을 그대로 옮긴 것이고 이 스크립트가 짓지 않는다. 기사를 못 찾으면 숫자와 그 사실만 적는다.
+# 간밤 미국 증시(2026-12-12 요청): 화면 '간밤 미국 증시' 칸과 같은 내용. 3대 지수 등락(평소의 몇 배), 요약(AI 또는 사실 문장),
+# 숫자 표(업종 강약 셋씩, 대형주 기여도, 시장 폭, 같이 본 시장, 그날 일정), 국내 마감 기사 제목 셋(링크), 많이 나온 말.
+# 이유는 기사 제목을 그대로 옮긴 것이다. AI 요약은 숫자를 자료와 맞춰 본 것만 오고, 없으면 스크립트의 사실 문장을 쓴다.
 $usNightMailHtml = ""
 if ($usNight -and @($usNight.idx).Count) {
     $unEnc = { param($s) [System.Net.WebUtility]::HtmlEncode([string]$s) }
     $unCol = { param($v) $r1 = [math]::Round([double]$v, 1); if ($r1 -gt 0) { "#c62828" } elseif ($r1 -lt 0) { "#1f5fcc" } else { "#52514e" } }
-    $unIdx = @($usNight.idx | ForEach-Object { "$(& $unEnc $_.name) <b style='color:$(& $unCol $_.d1);'>$(& $unEnc $_.t)</b>" }) -join ", "
+    $unIvc = [Globalization.CultureInfo]::InvariantCulture
+    $unIdx = @($usNight.idx | ForEach-Object {
+        $xs = if ($null -ne $_.x -and [double]$_.x -ge 1.5) { " <span style='font-size:12px;font-weight:700;color:#0b0b0b;'>평소의 $(([double]$_.x).ToString('0.0', $unIvc))배</span>" } else { "" }
+        "$(& $unEnc $_.name) <b style='color:$(& $unCol $_.d1);'>$(& $unEnc $_.t)</b>$xs" }) -join ", "
     $unRows = "<div style='font-size:14px;color:#0b0b0b;line-height:1.6;'>$unIdx</div>"
     if (@($usNight.movers).Count) {
         $unRows += "<div style='font-size:12.5px;color:#52514e;line-height:1.6;margin-top:2px;'>크게 움직인 지표: " + (@($usNight.movers | ForEach-Object { "$(& $unEnc $_.name) <span style='color:$(& $unCol $_.v);'>$(& $unEnc $_.t)</span>" }) -join ", ") + "</div>"
+    }
+    # 요약: AI 요약이 있으면 그것, 없으면 스크립트의 짧은 요약(brief, 지수 줄·크게 움직인 지표 줄과 겹치는 문장은 없음).
+    $unAi = if ($usNight.ai -and $usNight.ai.text) { $usNight.ai } else { $null }
+    $unFacts = if (@($usNight.brief).Count) { @($usNight.brief) } else { @($usNight.facts | Select-Object -Skip 1) }
+    if ($unAi) {
+        $unRows += "<div style='font-size:13.5px;color:#0b0b0b;line-height:1.7;margin-top:8px;word-break:keep-all;'><span style='display:inline-block;font-size:11.5px;font-weight:700;color:#0f766e;background:#e3f1ef;border-radius:4px;padding:0 6px;margin-right:6px;'>AI 요약</span>$(& $unEnc $unAi.text)</div>"
+    } elseif ($unFacts.Count) {
+        $unRows += "<div style='font-size:13.5px;color:#0b0b0b;line-height:1.7;margin-top:8px;word-break:keep-all;'>$(& $unEnc ($unFacts -join ' '))</div>"
+    }
+    # 숫자 표: 왼쪽 항목 이름, 오른쪽 내용. 휴대폰 메일에서도 두 칸이 들어가도록 이름 칸을 좁게 둔다.
+    $unKv = New-Object System.Collections.ArrayList
+    $unSec = @($usNight.sectors)
+    if ($unSec.Count) {
+        $unSf = { param($s) "$(& $unEnc $s.name) <span style='color:$(& $unCol $s.d1);'>$(& $unEnc $s.t)</span>" }
+        if ($unSec.Count -le 6) { [void]$unKv.Add(@("업종", ((@($unSec | ForEach-Object { & $unSf $_ })) -join ", "))) }
+        else {
+            [void]$unKv.Add(@("강한 업종", ((@($unSec[0..2] | ForEach-Object { & $unSf $_ })) -join ", ")))
+            [void]$unKv.Add(@("약한 업종", ((@($unSec[-1..-3] | ForEach-Object { & $unSf $_ })) -join ", ")))
+        }
+    }
+    if ($usNight.top -and @($usNight.top.rows).Count) {
+        $unTop3 = @($usNight.top.rows | Sort-Object { [math]::Abs([double]$_.c) } -Descending | Select-Object -First 3)
+        # 배열 안에서는 쉼표가 + 보다 먼저 묶이므로 두 번째 칸은 통째로 괄호에 넣는다.
+        $unTopTxt = ((@($unTop3 | ForEach-Object { "$(& $unEnc $_.name) <span style='color:$(& $unCol $_.c);'>$(& $unEnc $_.ct)</span>" })) -join ", ") +
+            ". 비중 상위 $($usNight.top.n)개 합 $(& $unEnc $usNight.top.sumT), 나머지 종목 $(& $unEnc $usNight.top.restT)"
+        [void]$unKv.Add(@("대형주 기여도", $unTopTxt))
+    }
+    if ($usNight.breadth) {
+        $unB = $usNight.breadth
+        $unSpx = @($usNight.idx | Where-Object { $_.sym -eq "^GSPC" })[0]
+        $unBTxt = $(if ($unSpx) { "S&amp;P 500 <span style='color:$(& $unCol $unSpx.d1);'>$(& $unEnc $unSpx.t)</span>, " } else { "" }) +
+            "동일가중 <span style='color:$(& $unCol $unB.rsp);'>$(& $unEnc $unB.rspT)</span>" +
+            $(if ($unB.rutT) { ", 러셀 2000 <span style='color:$(& $unCol $unB.rut);'>$(& $unEnc $unB.rutT)</span>" } else { "" }) + ". $(& $unEnc $unB.text)"
+        [void]$unKv.Add(@("시장 폭", $unBTxt))
+    }
+    if (@($usNight.cross).Count) {
+        [void]$unKv.Add(@("같이 본 시장", ((@($usNight.cross | ForEach-Object {
+            $cw = if ($_.big) { "font-weight:700;" } else { "" }
+            "<span style='$cw'>$(& $unEnc $_.name) $(& $unEnc $_.lv) <span style='color:$(& $unCol $_.v);'>$(& $unEnc $_.t)</span></span>" })) -join ", ")))
+    }
+    if (@($usNight.events).Count) { [void]$unKv.Add(@("그날 일정", (& $unEnc (@($usNight.events) -join ", ")))) }
+    if ($unKv.Count) {
+        $unRows += "<table cellpadding=0 cellspacing=0 style='border-collapse:collapse;margin-top:10px;width:100%;'>" +
+            (@($unKv | ForEach-Object { "<tr><td style='width:82px;padding:3px 8px 3px 0;font-size:12px;font-weight:700;color:#52514e;vertical-align:top;white-space:nowrap;'>$($_[0])</td><td style='padding:3px 0;font-size:12.5px;color:#0b0b0b;line-height:1.55;word-break:keep-all;'>$($_[1])</td></tr>" }) -join "") + "</table>"
     }
     if (@($usNight.heads).Count) {
         $unRows += "<div style='font-size:12px;font-weight:700;color:#0f766e;margin:10px 0 3px;'>기사 제목으로 본 이유</div>" +
@@ -266,6 +314,7 @@ if ($usNight -and @($usNight.idx).Count) {
         $unRows += "<div style='font-size:12px;color:#52514e;line-height:1.6;margin-top:6px;'>마감 기사 $($usNight.nWrap)건에 많이 나온 말: " + (@($usNight.terms | ForEach-Object { "$(& $unEnc $_.t) $($_.n)건" }) -join ", ") + "</div>"
     }
     $unFoot = if ($usNight.note) { [string]$usNight.note } else { "국내 언론의 뉴욕증시 마감 기사 제목을 그대로 옮겼습니다. 이유는 기사의 설명이며 이 메일이 판단한 것이 아닙니다." }
+    if ($unAi) { $unFoot += " AI 요약은 Claude($($unAi.model))가 이 칸의 숫자와 기사 제목만 보고 썼고, 숫자는 자료와 맞는지 확인했습니다." }
     $unRows += "<div style='font-size:12px;color:#898781;line-height:1.5;margin-top:6px;'>$(& $unEnc $unFoot)</div>"
     # 상태(혼조, 3대 지수 모두 상승…)는 화면처럼 구역 제목에 둔다. 지수 줄 끝에 두면 휴대폰 메일에서 혼자 한 줄로 떨어졌다.
     $unState = if ($usNight.state) { "$($usNight.state) " } else { "" }

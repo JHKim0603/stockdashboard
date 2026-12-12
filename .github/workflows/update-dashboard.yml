@@ -130,6 +130,12 @@ jobs:
           python -m pip install --quiet numpy
           python scripts/forecast.py
 
+      # 간밤 미국 증시 AI 요약(2026-12-12, 사용자 결정: 데이터 분석 + AI 요약). 대시보드 만들기가 scripts/usnight_ai.py 로
+      # Claude API 를 부른다. 라이브러리 설치가 실패하거나 키(ANTHROPIC_API_KEY)가 없으면 AI 요약 없이 사실 문장만 보인다.
+      - name: AI summary library
+        continue-on-error: true
+        run: python -m pip install --quiet anthropic==2.20.0
+
       # QQQ·SPY 매수 지표(2026-12-05). 검증한 계산(backtest/index_signals.py)으로 지금 값을 index-signals.json 에 둔다.
       - name: Index buy indicators
         continue-on-error: true
@@ -137,6 +143,8 @@ jobs:
 
       - name: Generate dashboard.html
         shell: pwsh
+        env:
+          ANTHROPIC_API_KEY: ${{ secrets.ANTHROPIC_API_KEY }}
         run: ./Update-StockDashboard.ps1
 
       - name: Read email subject
@@ -249,13 +257,13 @@ jobs:
       - name: Commit caches and delivery marker
         continue-on-error: true
         run: |
-          if [[ -z "$(git status --porcelain .last-digest earnings-cache.json target-cache.json signal-log.json indicator-cache.json news-topic-cache.json funds-cache.json forecast-log.json)" ]]; then
+          if [[ -z "$(git status --porcelain .last-digest earnings-cache.json target-cache.json signal-log.json indicator-cache.json news-topic-cache.json funds-cache.json forecast-log.json usnight-ai.json)" ]]; then
             echo "no cache or marker change"
             exit 0
           fi
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          for f in .last-digest earnings-cache.json target-cache.json signal-log.json indicator-cache.json news-topic-cache.json funds-cache.json forecast-log.json; do
+          for f in .last-digest earnings-cache.json target-cache.json signal-log.json indicator-cache.json news-topic-cache.json funds-cache.json forecast-log.json usnight-ai.json; do
             if [[ -e "$f" ]]; then git add "$f"; fi
           done
           git commit -m "chore: accumulate caches $(TZ=Asia/Seoul date +%F)"
