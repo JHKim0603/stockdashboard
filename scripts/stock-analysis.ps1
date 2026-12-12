@@ -1323,6 +1323,8 @@ $output = $template.Replace("__STOCKS_JSON__", $stocksJson).Replace("__USDKRW_JS
 
 # 고도화 1~3단계(2026-11-29): 시장 국면, 과거와 비교, 요즘 이슈
 $output = $output.Replace("__REGIME_JSON__", (ConvertTo-JsonOrNull -InputObject @($regimes) -Depth 6)).Replace("__HISTORY_JSON__", (ConvertTo-JsonOrNull -InputObject $history -Depth 8)).Replace("__TOPICS_JSON__", (ConvertTo-JsonOrNull -InputObject $topics -Depth 6)).Replace("__FORECAST_JSON__", $forecastJson).Replace("__IDXSIG_JSON__", $idxSigJson)
+# 간밤 미국 증시(2026-12-12): 3대 지수 등락, 크게 움직인 지표, 마감 기사 제목. 만들지 못했으면 null(칸을 그리지 않음).
+$output = $output.Replace("__USNIGHT_JSON__", (ConvertTo-JsonOrNull -InputObject $usNight -Depth 5))
 
 $outPath = Join-Path $root "dashboard.html"
 Set-Content -Path $outPath -Value $output -Encoding UTF8

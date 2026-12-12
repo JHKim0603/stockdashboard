@@ -1840,6 +1840,8 @@ foreach ($itA in (@($indicators.memory) + @($indicators.funds) + @($indicators.f
 }
 Write-Host "관련 지표: 받지 못한 것 $($indFailed.Count)건$(if ($indFailed.Count) { " ($($indFailed -join ', '))" })"
 
+# 간밤 미국 증시(아래)가 같은 시세를 다시 받지 않도록 받은 것을 남겨 둔다.
+$stripSrc = @{}
 $marketStrip = @(foreach ($d in $stripDefs) {
     $inWatch = @($stocks | Where-Object { $_.symbol -eq $d.sym })[0]
     $src = if ($inWatch) { [PSCustomObject]@{ dates = $inWatch.dates; series = $inWatch.series } }
@@ -1847,6 +1849,7 @@ $marketStrip = @(foreach ($d in $stripDefs) {
         elseif ($d.sym -eq "^VIX" -and $vixLong) { $vixLong }
         else { Get-StripSeries $d.sym }
     if (-not $src -or @($src.series).Count -lt 2) { continue }
+    $stripSrc[$d.sym] = $src
     $sr = @($src.series | ForEach-Object { [double]$_ })
     # ^TNX 는 예전에 금리 × 10(42.5 = 4.25%)으로 오던 때가 있었다. 20 을 넘으면 10 으로 나눠 % 로 맞춘다.
     if ($d.rate -and $sr[-1] -gt 20) { $sr = @($sr | ForEach-Object { [math]::Round($_ / 10, 3) }) }
@@ -1876,6 +1879,236 @@ $marketStrip = @(foreach ($d in $stripDefs) {
     }
 })
 Write-Host "시장 띠 $($marketStrip.Count)/$($stripDefs.Count)개"
+# 간밤 미국 증시(2026-12-12 요청): 메일이 나가는 아침에는 전날 미국 장이 끝나 있다. 3대 지수 등락과 크게 움직인 지표(숫자)에
+# 국내 언론의 뉴욕증시 마감 기사 제목(Google 뉴스)을 붙여, 그날 왜 움직였는지를 기사의 말로 보여 준다.
+# 이유를 이 스크립트가 짓지 않는다. 기사 제목을 그대로 옮기고, 제목에 적힌 지수 방향·숫자가 실제 등락과 어긋나면
+# 지난 장 기사로 보고 뺀다(12/12 아침 검색 결과에 며칠 전 '뉴욕증시 3% 급락' 기사가 섞여 있었다).
+# 기사를 받지 못하거나 맞는 기사가 없으면 숫자만 적고 그렇다고 밝힌다.
+function Get-UsWrapCheck {
+    # 제목이 실제 등락과 맞으면 빈 문자열, 어긋나면 이유를 돌려준다. $d1Of: 기호 → 그날 등락률(%).
+    param([string]$title, [hashtable]$d1Of)
+    $upW = '상승|올라|오른|반등|강세|급등|↑|껑충|뛰어|뛴'
+    $dnW = '하락|내려|내린|떨어|급락|약세|↓|폭락|밀려|미끄러'
+    foreach ($m in [regex]::Matches($title, "(나스닥|S&P\s?500|S&P|에스앤피|다우)(?:존스)?(?:\s?지수)?\s*(?:는|은|도|가|이|만)?\s*(?:(\d+(?:\.\d+)?)\s*%\s*)?(?:대\s*)?($upW|$dnW)")) {
+        $nm = $m.Groups[1].Value -replace '\s', ''
+        $sym = if ($nm -like "나스닥*") { "^IXIC" } elseif ($nm -like "다우*") { "^DJI" } else { "^GSPC" }
+        if (-not $d1Of.ContainsKey($sym)) { continue }
+        $act = [double]$d1Of[$sym]
+        $up = $m.Groups[3].Value -match "^($upW)$"
+        if ([math]::Abs($act) -ge 0.15 -and (($act -gt 0) -ne $up)) { return "$nm 방향이 실제와 반대" }
+        if ($m.Groups[2].Success) {
+            $num = [double]$m.Groups[2].Value
+            if ([math]::Abs($num - [math]::Abs($act)) -gt [math]::Max(0.6, 0.35 * [math]::Abs($act))) { return "$nm $num% 가 실제($([math]::Round($act, 2))%)와 다름" }
+        }
+    }
+    $vals = @($d1Of.Values | ForEach-Object { [double]$_ })
+    # '뉴욕증시, … 3% 안팎 급락'처럼 시장 전체 숫자를 적은 제목은 그 크기·방향으로 움직인 지수가 하나는 있어야 한다.
+    $g = [regex]::Match($title, '(?:뉴욕\s?증시|3대\s?지수|미\s?증시|美\s?증시|미국\s?증시)\s*,?\s*(?:[^…\d%]{0,25}?(?:에|속|로)\s+)?(\d+(?:\.\d+)?)\s*%\s*(?:안팎|대|넘게|이상)?\s*(급락|하락|폭락|급등|상승|폭등)')
+    if ($g.Success) {
+        $num = [double]$g.Groups[1].Value; $up = $g.Groups[2].Value -match '급등|상승|폭등'
+        $near = @($vals | Where-Object { (($_ -gt 0) -eq $up) -and [math]::Abs([math]::Abs($_) - $num) -le [math]::Max(0.8, 0.4 * $num) }).Count
+        if (-not $near) { return "시장 전체 $num% 가 실제와 다름" }
+    }
+    if ($vals.Count -ge 3) {
+        $allUp = @($vals | Where-Object { $_ -ge 0.15 }).Count -eq $vals.Count
+        $allDn = @($vals | Where-Object { $_ -le -0.15 }).Count -eq $vals.Count
+        $anyUp = @($vals | Where-Object { $_ -ge 0.15 }).Count -gt 0
+        $anyDn = @($vals | Where-Object { $_ -le -0.15 }).Count -gt 0
+        if ($title -match '일제히\s*(상승|올라|반등|강세|급등)|3대\s?지수\s*(모두\s*)?(상승|올라|급등)' -and $anyDn) { return "'모두 상승'이 실제와 다름" }
+        if ($title -match '일제히\s*(하락|내려|급락|약세)|3대\s?지수\s*(모두\s*)?(하락|내려|급락)' -and $anyUp) { return "'모두 하락'이 실제와 다름" }
+        if ($title -match '(상승|강세|반등)\s*마감' -and $allDn) { return "'상승 마감'이 실제와 반대" }
+        if ($title -match '(하락|약세)\s*마감' -and $allUp) { return "'하락 마감'이 실제와 반대" }
+        if ($title -match '혼조' -and ($allUp -or $allDn) -and -not @($vals | Where-Object { [math]::Abs($_) -lt 0.3 }).Count) { return "'혼조'가 실제와 다름" }
+    }
+    ""
+}
+function Get-UsWrapPctText {
+    # 등락률 글자: 소수 첫째 자리, 10% 이상은 정수, 소수 첫째 자리로 0 이면 보합(Format-Pct1 과 같은 규칙).
+    param([double]$v)
+    if ([math]::Round($v, 1) -eq 0) { return "보합" }
+    $a = [math]::Abs($v)
+    $t = if ($a -ge 9.95) { [math]::Round($a).ToString("0", [Globalization.CultureInfo]::InvariantCulture) } else { $a.ToString("0.0", [Globalization.CultureInfo]::InvariantCulture) }
+    "$(if ($v -gt 0) { '+' } else { '−' })$t%"
+}
+$usNight = $null
+try {
+    $nyTz = $null
+    foreach ($tzId in @("America/New_York", "Eastern Standard Time")) { try { $nyTz = [TimeZoneInfo]::FindSystemTimeZoneById($tzId); break } catch {} }
+    if (-not $nyTz) { throw "뉴욕 시간대를 찾지 못했습니다" }
+    $ivc = [Globalization.CultureInfo]::InvariantCulture
+    # 뉴욕 정규장은 현지 16:00 에 끝난다(서머타임이면 한국 05:00, 아니면 06:00).
+    $closeUtcOf = { param([string]$d) [TimeZoneInfo]::ConvertTimeToUtc([datetime]::ParseExact("$d 16:00", "yyyy-MM-dd HH:mm", $ivc), $nyTz) }
+    $usDefs = @(
+        @{ sym = "^IXIC"; name = "나스닥" }, @{ sym = "^GSPC"; name = "S&P 500" }, @{ sym = "^DJI"; name = "다우" },
+        @{ sym = "^SOX"; name = "필라델피아 반도체 지수"; kind = "pct"; th = 2 },
+        @{ sym = "CL=F"; name = "WTI 유가"; kind = "pct"; th = 3 },
+        @{ sym = "^TNX"; name = "미국 10년물 금리"; kind = "bp"; th = 8 },
+        @{ sym = "^VIX"; name = "VIX"; kind = "pct"; th = 15 },
+        @{ sym = "DX-Y.NYB"; name = "달러인덱스"; kind = "pct"; th = 0.7 })
+    $usSer = @{}
+    foreach ($u in $usDefs) {
+        $w = @($stocks | Where-Object { $_.symbol -eq $u.sym })[0]
+        # 시장 띠에서 이미 받은 것(^SOX, ^TNX, DX-Y.NYB)은 다시 받지 않는다.
+        $src = if ($w) { [PSCustomObject]@{ dates = $w.dates; series = $w.series } } elseif ($stripSrc.ContainsKey($u.sym)) { $stripSrc[$u.sym] } else { Get-StripSeries $u.sym "1mo" }
+        if ($src -and @($src.series).Count -ge 2) { $usSer[$u.sym] = $src }
+    }
+    if (-not $usSer["^GSPC"]) { throw "S&P 500 시세가 없습니다" }
+    # 그날 = S&P 500 의 마지막 봉. 미국 장중에 돈 실행이면(예약이 밀려 한국 밤에 돈 경우) 아직 끝나지 않은 봉이라 그 앞 봉을 쓴다.
+    $gd = @($usSer["^GSPC"].dates | ForEach-Object { [string]$_ })
+    $nowUtc = (Get-Date).ToUniversalTime()
+    $si = $gd.Count - 1
+    if ($nowUtc -lt (& $closeUtcOf $gd[$si]).AddMinutes(15)) { $si-- }
+    if ($si -lt 1) { throw "끝난 거래일이 없습니다" }
+    $usSession = $gd[$si]
+    $closeUtc = & $closeUtcOf $usSession
+    $chgOf = {
+        param($src, [string]$day, [bool]$rate)
+        $ds = @($src.dates | ForEach-Object { [string]$_ }); $sr = @($src.series | ForEach-Object { [double]$_ })
+        $i = [array]::LastIndexOf($ds, $day)
+        # 그날 봉이 없으면(휴장이 다른 시장, 시세 누락) 쓰지 않는다. 다른 날 등락을 그날 것처럼 적지 않기 위해서다.
+        if ($i -lt 1) { return $null }
+        $a = $sr[$i - 1]; $b = $sr[$i]
+        if ($rate -and $b -gt 20) { $a /= 10; $b /= 10 }
+        if ($a -eq 0) { return $null }
+        [PSCustomObject]@{ d1 = [math]::Round(($b / $a - 1) * 100, 2); bp = [math]::Round(($b - $a) * 100, 1) }
+    }
+    $usIdx = @(foreach ($u in $usDefs[0..2]) {
+        if (-not $usSer[$u.sym]) { continue }
+        $c = & $chgOf $usSer[$u.sym] $usSession $false
+        if ($c) { [PSCustomObject]@{ sym = $u.sym; name = $u.name; d1 = $c.d1; t = (Get-UsWrapPctText $c.d1) } }
+    })
+    $d1Of = @{}
+    foreach ($x in $usIdx) { $d1Of[$x.sym] = [double]$x.d1 }
+    $usMv = @(foreach ($u in $usDefs[3..($usDefs.Count - 1)]) {
+        if (-not $usSer[$u.sym]) { continue }
+        $c = & $chgOf $usSer[$u.sym] $usSession ($u.kind -eq "bp")
+        if (-not $c) { continue }
+        $v = if ($u.kind -eq "bp") { $c.bp } else { $c.d1 }
+        if ([math]::Abs($v) -lt $u.th) { continue }
+        $t = if ($u.kind -eq "bp") { "$(if ($v -gt 0) { '+' } else { '−' })$([math]::Round([math]::Abs($v)).ToString('0', $ivc))bp" } else { Get-UsWrapPctText $v }
+        [PSCustomObject]@{ name = $u.name; v = $v; t = $t }
+    })
+    $nUpI = @($usIdx | Where-Object { [math]::Round([double]$_.d1, 1) -gt 0 }).Count
+    $nDnI = @($usIdx | Where-Object { [math]::Round([double]$_.d1, 1) -lt 0 }).Count
+    $usState = if (-not $usIdx.Count) { "" } elseif ($nUpI -eq $usIdx.Count) { "3대 지수 모두 상승" } elseif ($nDnI -eq $usIdx.Count) { "3대 지수 모두 하락" } elseif ($nUpI -and $nDnI) { "혼조" } elseif ($nUpI) { "대체로 상승" } elseif ($nDnI) { "대체로 하락" } else { "보합" }
+    if ($usIdx.Count -lt 3 -and $usState -like "3대*") { $usState = if ($nUpI) { "상승" } else { "하락" } }
+
+    # 마감 기사 제목. 장이 끝난 뒤 하루 남짓(26시간) 안에 나온 국내 기사만 본다. 검색 기간은 장 마감부터 지금까지를 덮는 최소 일수다.
+    # 'when:1d' 로도 100건(한 번에 오는 최대)이 차서, 기간을 넓히면 관련도순으로 새 기사가 밀린다.
+    $hrs = ($nowUtc - $closeUtc).TotalHours
+    $wDays = [math]::Min(3, [math]::Max(1, [math]::Ceiling(($hrs + 1) / 24)))
+    $wrapEnd = $closeUtc.AddHours(26)
+    $raw = @{}
+    $fetchOk = 0
+    foreach ($q in @("뉴욕증시 마감", "뉴욕증시")) {
+        $uri = Get-NewsUri -query $q -lang "ko" -withinDays $wDays
+        $content = $null
+        for ($try = 1; $try -le 3 -and -not $content; $try++) {
+            try { $content = (Invoke-WebRequest -Uri $uri -Headers $headers -UseBasicParsing -TimeoutSec 25).Content }
+            catch {
+                $st = if ($_.Exception.Response) { [int]$_.Exception.Response.StatusCode } else { 0 }
+                if (($st -ne 503 -and $st -ne 429) -or $try -eq 3) { Write-Warning "간밤 미국 증시 기사 '$q' 를 받지 못했습니다(HTTP $st): $($_.Exception.Message)"; break }
+                Start-Sleep -Seconds ($try * 4)
+            }
+        }
+        if (-not $content) { continue }
+        try { [xml]$rss = $content } catch { Write-Warning "간밤 미국 증시 기사 '$q' 를 읽지 못했습니다: $($_.Exception.Message)"; continue }
+        $fetchOk++
+        foreach ($it in @($rss.rss.channel.item)) {
+            $src = [string]$(if ($it.source -is [Xml.XmlElement]) { $it.source.InnerText } else { $it.source })
+            $title = [string]$it.title
+            if ($src -and $title.EndsWith(" - $src")) { $title = $title.Substring(0, $title.Length - $src.Length - 3).Trim() }
+            elseif ($title -match '^(.*) - ([^-]{1,40})$') { $title = $matches[1].Trim(); if (-not $src) { $src = $matches[2].Trim() } }
+            $pub = $null
+            try { $pub = [DateTimeOffset]::Parse([string]$it.pubDate, $ivc).UtcDateTime } catch { continue }
+            if ($pub -lt $closeUtc.AddMinutes(-10) -or $pub -gt $wrapEnd -or $pub -gt $nowUtc.AddMinutes(5)) { continue }
+            $key = ($title -replace '\s+', '').ToLowerInvariant()
+            if (-not $raw.ContainsKey($key)) { $raw[$key] = [PSCustomObject]@{ title = $title; source = $src; pub = $pub; link = [string]$it.link } }
+        }
+    }
+    # 마감 기사만 남긴다: 미국 증시를 말하고 방향 낱말이 있으며, 개장·장중·야간 거래·전망·국내 증시 기사는 뺀다.
+    $reMkt = '뉴욕\s?증시|뉴욕\s?마감|뉴욕마켓|美\s?증시|미\s?증시|미국\s?증시|월가|나스닥|다우|S&P'
+    $reDir = '마감|상승|하락|혼조|반등|급락|급등|강세|약세|보합|↑|↓|최고|올라|내려|떨어'
+    $reSkip = '야간|프리마켓|개장|출발|장중|선물|전망(?!에|\s?속|으로)|\[주간|주간\s?(전망|증시|시황)|이번\s?주|다음\s?주|서학개미|ETF|머니플로우|코스피|코스닥|일정|특징주|할까|될까|\?'
+    $causeDefs = @(
+        @{ t = "반도체"; re = '반도체|엔비디아|브로드컴|마이크론|AMD|필리' },
+        @{ t = "기술주"; re = '기술주|빅테크|테크주|대형\s?기술' },
+        @{ t = "AI"; re = '(?<![A-Za-z])AI(?![A-Za-z])|인공지능|데이터\s?센터' },
+        @{ t = "유가"; re = '유가|원유|WTI' },
+        @{ t = "금리"; re = '금리|국채|채권' },
+        @{ t = "연준"; re = '연준|Fed|FOMC|파월' },
+        @{ t = "물가"; re = '물가|CPI|PCE|인플레' },
+        @{ t = "고용"; re = '고용|일자리|실업' },
+        @{ t = "실적"; re = '실적|어닝' },
+        @{ t = "관세"; re = '관세|무역' },
+        @{ t = "지정학"; re = '지정학|중동|이란|이스라엘|러시아|우크라이나|(?<!무역\s?)전쟁' },
+        @{ t = "중국"; re = '중국|中' },
+        @{ t = "저가 매수"; re = '저가\s?매수|반발\s?매수|저점\s?매수' },
+        @{ t = "차익 실현"; re = '차익\s?실현|이익\s?실현' },
+        @{ t = "트럼프"; re = '트럼프' })
+    $tier3 = '^(연합뉴스|연합인포맥스|뉴시스|뉴스1)$'
+    $tier2 = '연합뉴스TV|한국경제|한경|매일경제|매경|머니투데이|이데일리|서울경제|이투데이|헤럴드경제|아시아경제|파이낸셜뉴스|조선비즈|조선일보|중앙일보|동아일보|한국일보|경향신문|한겨레|국민일보|세계일보|문화일보|SBS|MBC|KBS|YTN|JTBC|뉴스핌|머니S|비즈니스포스트|글로벌이코노믹|인포스탁'
+    $nDrop = 0
+    $wraps = @(foreach ($r in $raw.Values) {
+        if (Test-SpamHeadline -title $r.title -source $r.source) { continue }
+        if ($r.title -notmatch '[가-힣]' -or $r.title -notmatch $reMkt -or $r.title -notmatch $reDir -or $r.title -match $reSkip) { continue }
+        $why = Get-UsWrapCheck $r.title $d1Of
+        if ($why) { $nDrop++; Write-Host "    (간밤 미국 증시: 뺀 제목 - $why | $($r.source) | $($r.title))"; continue }
+        $clean = (($r.title -replace '^\s*((\[[^\]]{1,20}\]|【[^】]{1,20}】)\s*)+', '') -replace '\s*[\(\[](종합|상보|속보|\d보|마감)[\)\]]\s*', ' ' -replace '\.\.\.', '…' -replace '\s*[|│]\s*$', '' -replace '\s{2,}', ' ').Trim()
+        $terms = @($causeDefs | Where-Object { $clean -match $_.re } | ForEach-Object { $_.t })
+        $tier = if ($r.source -match $tier3) { 3 } elseif ($r.source -match $tier2) { 2 } else { 1 }
+        $hasWhy = $terms.Count -gt 0 -or $clean -match '(에|속에?|여파로?|우려로?|기대로?|영향으로?)\s*\S*\s*(상승|하락|혼조|반등|급락|급등|강세|약세)'
+        [PSCustomObject]@{
+            title = $clean; source = [string]$r.source; pub = $r.pub; link = $r.link; terms = $terms; hasWhy = $hasWhy
+            score = $tier + [math]::Min(2, $terms.Count) + $(if ($r.title -match '종합|상보') { 0.5 } else { 0 }) + $(if ($hasWhy) { 1 } else { 0 })
+        }
+    })
+    # 제목 셋을 고른다: 이유가 적힌 제목, 믿을 만한 통신사·경제지 순. 같은 곳에서 둘을 고르지 않고, 거의 같은 제목(글자 두 개 묶음이 절반 넘게 같음)도 하나만 둔다.
+    $bigrams = { param([string]$s) $z = ($s -replace '[\s\p{P}\p{S}]', ''); $h = @{}; for ($i = 0; $i -lt $z.Length - 1; $i++) { $h[$z.Substring($i, 2)] = 1 }; $h }
+    $picked = New-Object System.Collections.ArrayList
+    foreach ($w in @($wraps | Sort-Object @{ Expression = { $_.score }; Descending = $true }, @{ Expression = { $_.pub }; Descending = $true })) {
+        if ($picked.Count -ge 3) { break }
+        if (@($picked | Where-Object { $_.source -eq $w.source }).Count) { continue }
+        $bw = & $bigrams $w.title
+        $dup = $false
+        foreach ($p in $picked) {
+            $bp = & $bigrams $p.title
+            $inter = @($bw.Keys | Where-Object { $bp.ContainsKey($_) }).Count
+            $uni = $bw.Count + $bp.Count - $inter
+            if ($uni -and $inter / $uni -ge 0.5) { $dup = $true; break }
+        }
+        if ($dup) { continue }
+        # 이유가 적힌 제목이 하나라도 있으면 이유 없는 제목('뉴욕증시 혼조 마감')은 고르지 않는다.
+        if (-not $w.hasWhy -and @($wraps | Where-Object { $_.hasWhy }).Count) { continue }
+        [void]$picked.Add($w)
+    }
+    # 기사 제목에 많이 나온 말: 마감 기사 5건 이상일 때, 3건 넘게 그리고 15% 넘게 나온 말 4개까지.
+    $termsOut = @()
+    if ($wraps.Count -ge 5) {
+        $cnt = @{}
+        foreach ($w in $wraps) { foreach ($t in $w.terms) { $cnt[$t] = 1 + [int]$cnt[$t] } }
+        $termsOut = @($cnt.GetEnumerator() | Where-Object { $_.Value -ge 3 -and $_.Value / $wraps.Count -ge 0.15 } | Sort-Object @{ Expression = { $_.Value }; Descending = $true }, @{ Expression = { $_.Key } } |
+            Select-Object -First 4 | ForEach-Object { [PSCustomObject]@{ t = [string]$_.Key; n = [int]$_.Value } })
+    }
+    $kstOf = { param([datetime]$u) $u.AddHours(9) }
+    $sd = [datetime]::ParseExact($usSession, "yyyy-MM-dd", $ivc)
+    $usNote = if (-not $fetchOk) { "기사 제목을 받지 못해 숫자만 적었습니다." } elseif (-not $picked.Count) { "장 마감 뒤 나온 국내 마감 기사를 아직 찾지 못해 숫자만 적었습니다." } else { "" }
+    $usNight = [PSCustomObject]@{
+        session = $usSession
+        label   = "$($sd.Month)/$($sd.Day)($("일월화수목금토"[[int]$sd.DayOfWeek]))"
+        state   = $usState
+        idx     = $usIdx
+        movers  = $usMv
+        heads   = @($picked | ForEach-Object { $k = & $kstOf $_.pub; [PSCustomObject]@{ title = $_.title; source = $_.source; time = "$($k.Month)/$($k.Day) $($k.ToString('HH:mm'))"; link = $_.link } })
+        terms   = $termsOut
+        nWrap   = $wraps.Count
+        note    = $usNote
+    }
+    Write-Host "간밤 미국 증시: $usSession $usState, 마감 기사 $($wraps.Count)건(어긋나 뺀 것 $($nDrop)건), 고른 제목 $($picked.Count)건, 많이 나온 말 $(@($termsOut | ForEach-Object { "$($_.t) $($_.n)" }) -join ', ')"
+} catch {
+    Write-Warning "간밤 미국 증시를 만들지 못했습니다: $($_.Exception.Message)"
+    $usNight = $null
+}
 
 # ConvertTo-Json on $null returns $null (not the string "null"), and String.Replace() coerces a
 # $null replacement to "" — which would emit `const fearGreed = ;` into the page, a hard
@@ -1908,7 +2141,7 @@ function ConvertTo-JsonOrNull {
 $problems = New-Object System.Collections.Generic.List[string]
 
 $renderedHtml = Get-Content -Path $outPath -Raw -Encoding UTF8
-foreach ($token in @("__STOCKS_JSON__", "__USDKRW_JSON__", "__USDKRW_SERIES_JSON__", "__FEARGREED_JSON__", "__FETCHED_AT__", "__HIGHLIGHTS_JSON__", "__SCHEDULE_JSON__", "__STRIP_JSON__", "__BRIEF_JSON__", "__SIGNAL_LOG_JSON__", "__INDICATORS_JSON__")) {
+foreach ($token in @("__STOCKS_JSON__", "__USDKRW_JSON__", "__USDKRW_SERIES_JSON__", "__FEARGREED_JSON__", "__FETCHED_AT__", "__HIGHLIGHTS_JSON__", "__SCHEDULE_JSON__", "__STRIP_JSON__", "__BRIEF_JSON__", "__SIGNAL_LOG_JSON__", "__INDICATORS_JSON__", "__USNIGHT_JSON__")) {
     if ($renderedHtml -like "*$token*") { $problems.Add("템플릿 치환 누락: $token") }
 }
 

@@ -247,6 +247,28 @@ $mailHeadHtml = if ($headline) {
 $mailCard = "background:#ffffff;border:1px solid #e1e0d9;border-radius:8px;padding:13px 15px;"
 $mailSub = "font-size:13.5px;font-weight:700;color:#0b0b0b;"
 $mailBriefHtml = if ($briefRows.Count -or $mailHeadHtml) { "$(Get-MailLabel '오늘의 브리핑')<div style='$mailCard'>$mailHeadHtml<table cellpadding=0 cellspacing=0 style='border-collapse:collapse;'>$($briefRows -join '')</table></div>" } else { "" }
+# 간밤 미국 증시(2026-12-12 요청): 화면 '간밤 미국 증시' 칸과 같은 내용. 3대 지수 등락, 크게 움직인 지표, 국내 마감 기사 제목 셋(링크), 많이 나온 말.
+# 이유는 기사 제목을 그대로 옮긴 것이고 이 스크립트가 짓지 않는다. 기사를 못 찾으면 숫자와 그 사실만 적는다.
+$usNightMailHtml = ""
+if ($usNight -and @($usNight.idx).Count) {
+    $unEnc = { param($s) [System.Net.WebUtility]::HtmlEncode([string]$s) }
+    $unCol = { param($v) $r1 = [math]::Round([double]$v, 1); if ($r1 -gt 0) { "#c62828" } elseif ($r1 -lt 0) { "#1f5fcc" } else { "#52514e" } }
+    $unIdx = @($usNight.idx | ForEach-Object { "$(& $unEnc $_.name) <b style='color:$(& $unCol $_.d1);'>$(& $unEnc $_.t)</b>" }) -join ", "
+    $unRows = "<div style='font-size:14px;color:#0b0b0b;line-height:1.6;'>$unIdx <span style='color:#52514e;'>($(& $unEnc $usNight.state))</span></div>"
+    if (@($usNight.movers).Count) {
+        $unRows += "<div style='font-size:12.5px;color:#52514e;line-height:1.6;margin-top:2px;'>크게 움직인 지표: " + (@($usNight.movers | ForEach-Object { "$(& $unEnc $_.name) <span style='color:$(& $unCol $_.v);'>$(& $unEnc $_.t)</span>" }) -join ", ") + "</div>"
+    }
+    if (@($usNight.heads).Count) {
+        $unRows += "<div style='font-size:12px;font-weight:700;color:#0f766e;margin:10px 0 3px;'>기사 제목으로 본 이유</div>" +
+            (@($usNight.heads | ForEach-Object { "<div style='font-size:13px;color:#0b0b0b;line-height:1.6;margin-bottom:2px;'>· <a href='$(& $unEnc $_.link)' style='color:#0b0b0b;'>$(& $unEnc $_.title)</a> <span style='font-size:12px;color:#6e6c66;'>($(& $unEnc $_.source), $(& $unEnc $_.time))</span></div>" }) -join "")
+    }
+    if (@($usNight.terms).Count) {
+        $unRows += "<div style='font-size:12px;color:#52514e;line-height:1.6;margin-top:6px;'>마감 기사 $($usNight.nWrap)건에 많이 나온 말: " + (@($usNight.terms | ForEach-Object { "$(& $unEnc $_.t) $($_.n)건" }) -join ", ") + "</div>"
+    }
+    $unFoot = if ($usNight.note) { [string]$usNight.note } else { "국내 언론의 뉴욕증시 마감 기사 제목을 그대로 옮겼습니다. 이유는 기사의 설명이며 이 메일이 판단한 것이 아닙니다." }
+    $unRows += "<div style='font-size:12px;color:#898781;line-height:1.5;margin-top:6px;'>$(& $unEnc $unFoot)</div>"
+    $usNightMailHtml = "$(Get-MailLabel "간밤 미국 증시 $($usNight.label) 마감")<div style='$mailCard'>$unRows</div>"
+}
 $mailHlHtml = "$(Get-MailLabel '지금 주목할 점')<div style='$mailCard'><div style='font-size:12.5px;color:#0b0b0b;line-height:1.65;'>$($mailHlLines -join '<br>')</div></div>"
 
 # 시장 국면(고도화 1·2단계, 2026-11-29): 화면 '시장 국면' 카드와 같은 문장. 지수마다 국면, 위치, 다음 기준, 지표, 과거 비교 한 줄.
@@ -716,6 +738,7 @@ $emailHtml = @"
     <a href="$dashboardUrl" style="display:inline-block;background:#0f766e;color:#ffffff;font-size:13px;font-weight:bold;text-decoration:none;padding:10px 18px;border-radius:6px;">📊 대시보드 열기 →</a>
   </div>
   $mailBriefHtml
+  $usNightMailHtml
   $regMailHtml
   $ixMailHtml
   <div style="margin-top:22px;"><!--MAIL_CHARTS--></div>
@@ -730,7 +753,7 @@ $emailHtml = @"
   $(Get-MailLabel '종목별 상세')
   $detailHtml
   <div style="margin-top:22px;font-size:12px;color:#898781;line-height:1.6;">
-    출처: 시세 Yahoo Finance, 뉴스 Google 뉴스(국내 기사가 없는 종목만 영문 원문 제목), 메모리 가격 DRAMeXchange(TrendForce), 증시 자금 금융투자협회, 외국인 매매 네이버 증권, 코인 공포·탐욕지수 Alternative.me. 개인 투자 판단의 참고용 요약입니다.<br>
+    출처: 시세 Yahoo Finance, 뉴스 Google 뉴스(국내 기사가 없는 종목만 영문 원문 제목, 간밤 미국 증시는 국내 언론 마감 기사 제목), 메모리 가격 DRAMeXchange(TrendForce), 증시 자금 금융투자협회, 외국인 매매 네이버 증권, 코인 공포·탐욕지수 Alternative.me. 개인 투자 판단의 참고용 요약입니다.<br>
     실적, 목표주가, 이동평균선, 전체 차트는 <a href="$dashboardUrl" style="color:#0f766e;">대시보드</a>에서 확인하시기 바랍니다.
   </div>
 </div>
