@@ -1006,6 +1006,7 @@
   .usn-row { display: grid; grid-template-columns: 6.5em minmax(0, 1fr); gap: 8px; font-size: 13px; line-height: 1.6; color: var(--ink-primary); }
   .usn-row > .k { font-weight: 700; color: var(--ink-secondary); }
   .usn-row > .v { min-width: 0; word-break: keep-all; }
+  @media (max-width: 520px) { .usn-row { grid-template-columns: minmax(0, 1fr); gap: 0; } }
   .usn-cx { display: inline-block; margin-right: 12px; white-space: nowrap; }
   .usn-cx .lv { color: var(--ink-secondary); font-variant-numeric: tabular-nums; }
   .usn-cx.big { font-weight: 700; }
@@ -4003,7 +4004,7 @@
     const ai = u.ai && u.ai.text ? u.ai : null;
     const facts = (u.brief || []).length ? u.brief : (u.facts || []).slice(1);
     const sum = ai ? '<p class="usn-sum"><span class="usn-ai" title="Claude(' + esc(ai.model || "") + ')가 이 칸의 숫자와 기사 제목만 보고 쓴 요약입니다. 만든 때 ' + esc(ai.made || "") + '">AI 요약</span>' + esc(ai.text) + '</p>'
-      : facts.length ? '<p class="usn-sum">' + esc(facts.join(" ")) + '</p>' : "";
+      : facts.length ? '<p class="usn-sum usn-brief">' + esc(facts.join(" ")) + '</p>' : "";
     const heads = (u.heads || []).length ? '<div class="usn-sub">기사 제목으로 본 이유</div><ul class="usn-h">' +
       u.heads.map(h => '<li><a href="' + esc(h.link) + '" target="_blank" rel="noopener">' + esc(h.title) + '</a> <span class="usn-src">' + esc(h.source) + ', ' + esc(h.time) + '</span></li>').join("") + '</ul>' : "";
     const terms = (u.terms || []).length ? '<div class="usn-terms" title="장 마감 뒤 나온 국내 마감 기사 제목에서 3건 넘게, 그리고 15% 넘게 나온 말입니다.">마감 기사 ' + esc(u.nWrap) + '건에 많이 나온 말: ' +
@@ -4043,8 +4044,10 @@
       '<div class="usn-idx">' + idx + '</div>' + mv + sum + heads + terms + more +
       '<p class="usn-note">' + note + '</p>';
     // 숫자로 더 보기: 넓은 화면은 펼쳐 두고 휴대폰은 접어 둔다(폭은 matchMedia 로 본다).
-    const det = host.querySelector(".usn-more");
+    const det = host.querySelector(".usn-more"), br = host.querySelector(".usn-brief");
     if (det && !matchMedia("(max-width: 700px)").matches) det.open = true;
+    // 짧은 요약(brief)은 숫자 칸의 업종·기여도·시장 폭을 문장으로 옮긴 것이라, 숫자 칸이 펼쳐져 있으면 숨긴다(같은 숫자를 두 번 보이지 않게).
+    if (det && br) { const sync = () => { br.hidden = det.open; }; sync(); det.addEventListener("toggle", sync); }
     host.hidden = false;
   })();
 

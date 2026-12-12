@@ -247,9 +247,9 @@ $mailHeadHtml = if ($headline) {
 $mailCard = "background:#ffffff;border:1px solid #e1e0d9;border-radius:8px;padding:13px 15px;"
 $mailSub = "font-size:13.5px;font-weight:700;color:#0b0b0b;"
 $mailBriefHtml = if ($briefRows.Count -or $mailHeadHtml) { "$(Get-MailLabel '오늘의 브리핑')<div style='$mailCard'>$mailHeadHtml<table cellpadding=0 cellspacing=0 style='border-collapse:collapse;'>$($briefRows -join '')</table></div>" } else { "" }
-# 간밤 미국 증시(2026-12-12 요청): 화면 '간밤 미국 증시' 칸과 같은 내용. 3대 지수 등락(평소의 몇 배), 요약(AI 또는 사실 문장),
+# 간밤 미국 증시(2026-12-12 요청): 화면 '간밤 미국 증시' 칸과 같은 내용. 3대 지수 등락(평소의 몇 배), 크게 움직인 지표, AI 요약(있을 때),
 # 숫자 표(업종 강약 셋씩, 대형주 기여도, 시장 폭, 같이 본 시장, 그날 일정), 국내 마감 기사 제목 셋(링크), 많이 나온 말.
-# 이유는 기사 제목을 그대로 옮긴 것이다. AI 요약은 숫자를 자료와 맞춰 본 것만 오고, 없으면 스크립트의 사실 문장을 쓴다.
+# 이유는 기사 제목을 그대로 옮긴 것이다. AI 요약은 숫자를 자료와 맞춰 본 것만 온다. 짧은 사실 문장(brief)은 숫자 표와 같은 내용이라 표가 없을 때만 쓴다.
 $usNightMailHtml = ""
 if ($usNight -and @($usNight.idx).Count) {
     $unEnc = { param($s) [System.Net.WebUtility]::HtmlEncode([string]$s) }
@@ -261,14 +261,6 @@ if ($usNight -and @($usNight.idx).Count) {
     $unRows = "<div style='font-size:14px;color:#0b0b0b;line-height:1.6;'>$unIdx</div>"
     if (@($usNight.movers).Count) {
         $unRows += "<div style='font-size:12.5px;color:#52514e;line-height:1.6;margin-top:2px;'>크게 움직인 지표: " + (@($usNight.movers | ForEach-Object { "$(& $unEnc $_.name) <span style='color:$(& $unCol $_.v);'>$(& $unEnc $_.t)</span>" }) -join ", ") + "</div>"
-    }
-    # 요약: AI 요약이 있으면 그것, 없으면 스크립트의 짧은 요약(brief, 지수 줄·크게 움직인 지표 줄과 겹치는 문장은 없음).
-    $unAi = if ($usNight.ai -and $usNight.ai.text) { $usNight.ai } else { $null }
-    $unFacts = if (@($usNight.brief).Count) { @($usNight.brief) } else { @($usNight.facts | Select-Object -Skip 1) }
-    if ($unAi) {
-        $unRows += "<div style='font-size:13.5px;color:#0b0b0b;line-height:1.7;margin-top:8px;word-break:keep-all;'><span style='display:inline-block;font-size:11.5px;font-weight:700;color:#0f766e;background:#e3f1ef;border-radius:4px;padding:0 6px;margin-right:6px;'>AI 요약</span>$(& $unEnc $unAi.text)</div>"
-    } elseif ($unFacts.Count) {
-        $unRows += "<div style='font-size:13.5px;color:#0b0b0b;line-height:1.7;margin-top:8px;word-break:keep-all;'>$(& $unEnc ($unFacts -join ' '))</div>"
     }
     # 숫자 표: 왼쪽 항목 이름, 오른쪽 내용. 휴대폰 메일에서도 두 칸이 들어가도록 이름 칸을 좁게 둔다.
     $unKv = New-Object System.Collections.ArrayList
@@ -302,6 +294,14 @@ if ($usNight -and @($usNight.idx).Count) {
             "<span style='$cw'>$(& $unEnc $_.name) $(& $unEnc $_.lv) <span style='color:$(& $unCol $_.v);'>$(& $unEnc $_.t)</span></span>" })) -join ", ")))
     }
     if (@($usNight.events).Count) { [void]$unKv.Add(@("그날 일정", (& $unEnc (@($usNight.events) -join ", ")))) }
+    # 요약: AI 요약이 있으면 그것. 없으면 스크립트의 짧은 요약(brief)인데, 아래 숫자 표와 같은 내용이라 표가 없을 때만 넣는다.
+    $unAi = if ($usNight.ai -and $usNight.ai.text) { $usNight.ai } else { $null }
+    $unFacts = if (@($usNight.brief).Count) { @($usNight.brief) } else { @($usNight.facts | Select-Object -Skip 1) }
+    if ($unAi) {
+        $unRows += "<div style='font-size:13.5px;color:#0b0b0b;line-height:1.7;margin-top:8px;word-break:keep-all;'><span style='display:inline-block;font-size:11.5px;font-weight:700;color:#0f766e;background:#e3f1ef;border-radius:4px;padding:0 6px;margin-right:6px;'>AI 요약</span>$(& $unEnc $unAi.text)</div>"
+    } elseif ($unFacts.Count -and -not $unKv.Count) {
+        $unRows += "<div style='font-size:13.5px;color:#0b0b0b;line-height:1.7;margin-top:8px;word-break:keep-all;'>$(& $unEnc ($unFacts -join ' '))</div>"
+    }
     if ($unKv.Count) {
         $unRows += "<table cellpadding=0 cellspacing=0 style='border-collapse:collapse;margin-top:10px;width:100%;'>" +
             (@($unKv | ForEach-Object { "<tr><td style='width:82px;padding:3px 8px 3px 0;font-size:12px;font-weight:700;color:#52514e;vertical-align:top;white-space:nowrap;'>$($_[0])</td><td style='padding:3px 0;font-size:12.5px;color:#0b0b0b;line-height:1.55;word-break:keep-all;'>$($_[1])</td></tr>" }) -join "") + "</table>"
