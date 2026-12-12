@@ -122,7 +122,8 @@ def call(data, model):
     print(f"모델 {used}, 입력 {n_in} 토큰, 출력 {u.get('output_tokens')} 토큰, "
           f"{d.get('duration_ms')}ms, 결과 {d.get('subtype')}")
     if d.get("is_error"):
-        why = f"Claude Code 오류({d.get('api_error_status') or d.get('subtype')}): {str(d.get('result') or '')[:200]}"
+        st = d.get("api_error_status")
+        why = f"Claude Code 오류{f'({st})' if st else ''}: {str(d.get('result') or '')[:200]}"
         auth = d.get("api_error_status") in (401, 403) or re.search(r"(?i)auth|login|token|log in", str(d.get("result")))
         return None, why, not auth
     so = d.get("structured_output")
