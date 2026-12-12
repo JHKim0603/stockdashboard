@@ -254,7 +254,7 @@ if ($usNight -and @($usNight.idx).Count) {
     $unEnc = { param($s) [System.Net.WebUtility]::HtmlEncode([string]$s) }
     $unCol = { param($v) $r1 = [math]::Round([double]$v, 1); if ($r1 -gt 0) { "#c62828" } elseif ($r1 -lt 0) { "#1f5fcc" } else { "#52514e" } }
     $unIdx = @($usNight.idx | ForEach-Object { "$(& $unEnc $_.name) <b style='color:$(& $unCol $_.d1);'>$(& $unEnc $_.t)</b>" }) -join ", "
-    $unRows = "<div style='font-size:14px;color:#0b0b0b;line-height:1.6;'>$unIdx <span style='color:#52514e;'>($(& $unEnc $usNight.state))</span></div>"
+    $unRows = "<div style='font-size:14px;color:#0b0b0b;line-height:1.6;'>$unIdx</div>"
     if (@($usNight.movers).Count) {
         $unRows += "<div style='font-size:12.5px;color:#52514e;line-height:1.6;margin-top:2px;'>크게 움직인 지표: " + (@($usNight.movers | ForEach-Object { "$(& $unEnc $_.name) <span style='color:$(& $unCol $_.v);'>$(& $unEnc $_.t)</span>" }) -join ", ") + "</div>"
     }
@@ -267,7 +267,9 @@ if ($usNight -and @($usNight.idx).Count) {
     }
     $unFoot = if ($usNight.note) { [string]$usNight.note } else { "국내 언론의 뉴욕증시 마감 기사 제목을 그대로 옮겼습니다. 이유는 기사의 설명이며 이 메일이 판단한 것이 아닙니다." }
     $unRows += "<div style='font-size:12px;color:#898781;line-height:1.5;margin-top:6px;'>$(& $unEnc $unFoot)</div>"
-    $usNightMailHtml = "$(Get-MailLabel "간밤 미국 증시 $($usNight.label) 마감")<div style='$mailCard'>$unRows</div>"
+    # 상태(혼조, 3대 지수 모두 상승…)는 화면처럼 구역 제목에 둔다. 지수 줄 끝에 두면 휴대폰 메일에서 혼자 한 줄로 떨어졌다.
+    $unState = if ($usNight.state) { "$($usNight.state) " } else { "" }
+    $usNightMailHtml = "$(Get-MailLabel "간밤 미국 증시 $($usNight.label) $($unState)마감")<div style='$mailCard'>$unRows</div>"
 }
 $mailHlHtml = "$(Get-MailLabel '지금 주목할 점')<div style='$mailCard'><div style='font-size:12.5px;color:#0b0b0b;line-height:1.65;'>$($mailHlLines -join '<br>')</div></div>"
 

@@ -2007,12 +2007,12 @@ try {
             try { $content = (Invoke-WebRequest -Uri $uri -Headers $headers -UseBasicParsing -TimeoutSec 25).Content }
             catch {
                 $st = if ($_.Exception.Response) { [int]$_.Exception.Response.StatusCode } else { 0 }
-                if (($st -ne 503 -and $st -ne 429) -or $try -eq 3) { Write-Warning "간밤 미국 증시 기사 '$q' 를 받지 못했습니다(HTTP $st): $($_.Exception.Message)"; break }
+                if (($st -ne 503 -and $st -ne 429) -or $try -eq 3) { Write-Warning "간밤 미국 증시: '$q' 검색 결과를 받지 못했습니다(HTTP $st): $($_.Exception.Message)"; break }
                 Start-Sleep -Seconds ($try * 4)
             }
         }
         if (-not $content) { continue }
-        try { [xml]$rss = $content } catch { Write-Warning "간밤 미국 증시 기사 '$q' 를 읽지 못했습니다: $($_.Exception.Message)"; continue }
+        try { [xml]$rss = $content } catch { Write-Warning "간밤 미국 증시: '$q' 검색 결과를 읽지 못했습니다: $($_.Exception.Message)"; continue }
         $fetchOk++
         foreach ($it in @($rss.rss.channel.item)) {
             $src = [string]$(if ($it.source -is [Xml.XmlElement]) { $it.source.InnerText } else { $it.source })
