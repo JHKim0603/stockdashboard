@@ -2092,7 +2092,7 @@ try {
     }
     $kstOf = { param([datetime]$u) $u.AddHours(9) }
     $sd = [datetime]::ParseExact($usSession, "yyyy-MM-dd", $ivc)
-    $usNote = if (-not $fetchOk) { "기사 제목을 받지 못해 숫자만 적었습니다." } elseif (-not $picked.Count) { "장 마감 뒤 나온 국내 마감 기사를 아직 찾지 못해 숫자만 적었습니다." } else { "" }
+    $usNote = if (-not $fetchOk) { "기사 제목을 받지 못해 숫자만 적었습니다." } elseif (-not $picked.Count) { "장 마감 뒤 26시간 안에 나온 국내 마감 기사를 찾지 못해 숫자만 적었습니다." } else { "" }
     $usNight = [PSCustomObject]@{
         session = $usSession
         label   = "$($sd.Month)/$($sd.Day)($("일월화수목금토"[[int]$sd.DayOfWeek]))"
