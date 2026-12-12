@@ -1617,7 +1617,10 @@ try {
                 [System.IO.File]::WriteAllText($fundsCachePath, (ConvertTo-Json -InputObject $fundsCache -Depth 4 -Compress), (New-Object System.Text.UTF8Encoding $false))
             } catch { Write-Warning "funds-cache.json 에 실패 시작일을 적지 못했습니다: $($_.Exception.Message)" }
         }
-        $kofiaLast = $fundsD[-1]
+        # 금융투자협회 값의 마지막 날: 예탁금 말고 다른 항목에 값이 있는 마지막 날짜. 저장값 뒤에는 전에 이어 붙인 네이버 날짜(다른 항목은 빈칸)가
+        # 있을 수 있어 맨 끝 날짜를 쓰면 안 된다(2026-12-12: 두 번째 실행에서 '마지막으로 받은 12/9 값'이라고 잘못 적었음, 실제 빚투 등은 12/3).
+        $kofiaLast = @(for ($i = $fundsD.Count - 1; $i -ge 0; $i--) { if (@($fundDefs | Where-Object { $_.key -ne "deposit" -and $null -ne @($fundVals[$_.key])[$i] }).Count) { $fundsD[$i]; break } }) | Select-Object -First 1
+        if (-not $kofiaLast) { $kofiaLast = $fundsD[-1] }
         # 투자자예탁금만은 네이버 증권에서 최근 40거래일을 받아 저장값 뒤에 잇는다(2026-12-11). 네이버 값은 금융투자협회 자료를 옮긴 것이라
         # 겹치는 날(11/27~12/3)의 값이 원 단위까지 같았다. 빚투는 네이버 값의 기준이 달라(약 4천억 원 적음) 잇지 않고, 미수금·선물예수금은 네이버에 없다.
         # 이어 붙인 날은 다른 항목을 빈칸(null)으로 두고 funds-cache.json 에도 남겨, 40거래일보다 오래 막혀도 기록이 끊기지 않게 한다.
