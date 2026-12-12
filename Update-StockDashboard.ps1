@@ -2287,10 +2287,11 @@ try {
             Select-Object -First 4 | ForEach-Object { [PSCustomObject]@{ t = [string]$_.Key; n = [int]$_.Value } })
     }
     # AI 요약(2026-12-12 사용자 결정 '데이터 분석 + AI 요약'): 위 숫자와 마감 기사 제목만 주고 Claude 가 3~4문장으로 쓴다.
-    # 부르는 것은 scripts/usnight_ai.py(공식 Python SDK). 자료에 없는 숫자, 앞날 예상, 매수·매도 말이 있으면 버리고 사실 문장을 보여 준다.
+    # 부르는 것은 scripts/usnight_ai.py(Claude Code, 사용자의 Claude 구독). 자료에 없는 숫자, 앞날 예상, 매수·매도 말이 있으면 버리고 사실 문장을 보여 준다.
     # 같은 장은 한 번만 부른다(usnight-ai.json, 봇이 커밋). 처음 부를 때 마감 기사가 8건 미만이었고 지금 8건 넘게 늘었으면 다시 부른다.
-    # ANTHROPIC_API_KEY 가 없으면(로컬 실행, 키를 넣기 전) 부르지 않는다. 검증에서 버려지거나 실패하면 그 사실(tries)을 적어 두고,
-    # 같은 장에서 두 번 실패했으면 기사가 8건 넘게 늘기 전에는 다시 부르지 않는다(실행마다 요금이 나가지 않게).
+    # 구독 토큰 CLAUDE_CODE_OAUTH_TOKEN 이 없으면(로컬 실행, 토큰을 넣기 전) 부르지 않는다. API 키(따로 결제)는 쓰지 않는다(12/12 사용자 요청).
+    # 검증에서 버려지거나 실패하면 그 사실(tries)을 적어 두고, 같은 장에서 두 번 실패했으면 기사가 8건 넘게 늘기 전에는 다시 부르지 않는다
+    # (실행마다 구독 사용량을 쓰지 않게).
     $usAi = $null
     try {
     $aiPath = Join-Path $root "usnight-ai.json"
@@ -2305,7 +2306,7 @@ try {
         Write-Host "    (간밤 미국 증시 AI 요약: $($aiCache.made) 에 쓴 것을 그대로 씀)"
     } elseif ($aiRest) {
         Write-Host "    (간밤 미국 증시 AI 요약: 이 장에서 $($aiTries)번 실패해 기사가 더 늘 때까지 부르지 않음)"
-    } elseif ($env:ANTHROPIC_API_KEY -and $picked.Count) {
+    } elseif ($env:CLAUDE_CODE_OAUTH_TOKEN -and $picked.Count) {
         $sdA = [datetime]::ParseExact($usSession, "yyyy-MM-dd", $ivc)
         $aiIn = [PSCustomObject]@{
             session = "$($sdA.Month)/$($sdA.Day)($("일월화수목금토"[[int]$sdA.DayOfWeek])) 마감"

@@ -12,13 +12,23 @@ Claude 에게 3~4문장 요약을 쓰게 하고 결과를 JSON 으로 남긴다.
 - 앞날 예상, 매수·매도 말, 줄표가 있으면 버린다. 길이와 문장 수가 벗어나도 버린다.
 - 기사 제목은 남이 쓴 글이라 그 안의 지시를 따르지 않게 한다(시스템 글에 적음).
 기록은 모두 표준 출력으로 낸다(Windows PowerShell 5.1 에서 표준 오류를 받으면 오류로 멈출 수 있음).
-API 키는 환경 변수 ANTHROPIC_API_KEY(GitHub 저장소 비밀값)에서 SDK 가 읽는다.
+
+부르는 방법(2026-12-12 사용자 요청 '구독한 요금제 외 추가 비용은 안 들게'):
+API 키(따로 결제) 대신 사용자의 Claude 구독으로 Claude Code 를 부른다(claude -p, 도구 없음, JSON 형식 출력).
+GitHub 실행에서는 저장소 비밀값 CLAUDE_CODE_OAUTH_TOKEN(사용자가 claude setup-token 으로 만든 1년짜리 토큰)을 쓴다.
+공식 문서의 인증 순서에서 ANTHROPIC_API_KEY 가 토큰보다 앞서므로, 키가 환경에 있어도 Claude Code 에는 넘기지 않는다.
+Claude Code 위치는 PATH 의 claude, 없으면 환경 변수 CLAUDE_CLI(로컬 시험용).
 """
 import json
+import os
 import re
+import shutil
+import subprocess
 import sys
+import tempfile
 
-MODEL = "claude-opus-5-5"
+# 구독에서 쓸 수 있는 최신 Opus 를 먼저 부르고, 실패하면(한도, 요금제에 없는 모델 등) Sonnet 으로 한 번 더 부른다.
+MODELS = ["opus", "sonnet"]
 
 SYSTEM = """당신은 한국 개인 투자자가 아침에 보는 주식 대시보드의 '간밤 미국 증시' 요약을 쓰는 편집자입니다.
 사용자 메시지의 JSON 자료(계산한 숫자)와 국내 언론의 뉴욕증시 마감 기사 제목만 근거로 씁니다.
@@ -85,35 +95,40 @@ def write(path, obj):
         json.dump(obj, f, ensure_ascii=False)
 
 
-def call(data):
-    import anthropic
+def cli_path():
+    return shutil.which("claude") or os.environ.get("CLAUDE_CLI") or ""
 
-    client = anthropic.Anthropic(timeout=90.0, max_retries=2)
-    kwargs = dict(
-        model=MODEL,
-        max_tokens=16000,
-        system=SYSTEM,
-        messages=[{"role": "user", "content": user_text(data)}],
-        output_config={"effort": "medium", "format": {"type": "json_schema", "schema": SCHEMA}},
-    )
+
+def call(data, model):
+    """((요약, 쓴 모델), None) 또는 (None, 이유, 다른 모델로 다시 해 볼지)."""
+    cmd = [cli_path(), "-p", "--output-format", "json", "--json-schema", json.dumps(SCHEMA),
+           "--system-prompt", SYSTEM, "--tools", "", "--model", model, "--effort", "medium",
+           "--no-session-persistence", "--setting-sources", "", "--strict-mcp-config"]
+    env = {k: v for k, v in os.environ.items() if k not in ("ANTHROPIC_API_KEY", "ANTHROPIC_AUTH_TOKEN")}
+    env["DISABLE_AUTOUPDATER"] = "1"
+    # 빈 폴더에서 돌려 저장소의 CLAUDE.md 같은 설정을 읽지 않게 한다.
+    with tempfile.TemporaryDirectory() as cwd:
+        p = subprocess.run(cmd, input=user_text(data), capture_output=True, text=True, encoding="utf-8",
+                           errors="replace", timeout=300, cwd=cwd, env=env)
     try:
-        # 안전 분류기가 거절하면 서버가 다른 모델로 이어 쓴다(fallbacks). 받는 모델은 응답의 model 로 남긴다.
-        resp = client.beta.messages.create(betas=["server-side-fallback-2026-07-01"], fallbacks="default", **kwargs)
-    except anthropic.BadRequestError as e:
-        print(f"대비 모델 설정과 함께 보낸 요청이 거절되어 설정 없이 한 번 더 보냅니다: {e.message}")
-        resp = client.messages.create(**kwargs)
-    u = resp.usage
-    print(f"모델 {resp.model}, 입력 {u.input_tokens} 토큰, 출력 {u.output_tokens} 토큰, 끝난 이유 {resp.stop_reason}")
-    if resp.stop_reason == "refusal":
-        return None, "모델이 답하지 않음(refusal)"
-    if resp.stop_reason == "max_tokens":
-        return None, "답이 길이 한도에서 끊김"
-    text = next((b.text for b in resp.content if b.type == "text"), "")
-    try:
-        summary = str(json.loads(text)["summary"]).strip()
-    except (ValueError, KeyError, TypeError):
-        return None, "답이 정한 JSON 모양이 아님"
-    return (summary, resp.model), None
+        d = json.loads(p.stdout)
+    except ValueError:
+        err = " ".join((p.stderr or p.stdout or "").split())[:200]
+        return None, f"Claude Code 실행 실패(코드 {p.returncode}): {err}", False
+    mu = d.get("modelUsage") or {}
+    used = max(mu, key=lambda k: (mu[k] or {}).get("outputTokens", 0)) if mu else model
+    u = d.get("usage") or {}
+    n_in = sum(int(u.get(k) or 0) for k in ("input_tokens", "cache_creation_input_tokens", "cache_read_input_tokens"))
+    print(f"모델 {used}, 입력 {n_in} 토큰, 출력 {u.get('output_tokens')} 토큰, "
+          f"{d.get('duration_ms')}ms, 결과 {d.get('subtype')}")
+    if d.get("is_error"):
+        why = f"Claude Code 오류({d.get('api_error_status') or d.get('subtype')}): {str(d.get('result') or '')[:200]}"
+        auth = d.get("api_error_status") in (401, 403) or re.search(r"(?i)auth|login|token|log in", str(d.get("result")))
+        return None, why, not auth
+    so = d.get("structured_output")
+    if not isinstance(so, dict) or not isinstance(so.get("summary"), str):
+        return None, "답이 정한 JSON 모양이 아님", True
+    return (so["summary"].strip(), used), None, False
 
 
 def main(argv):
@@ -134,27 +149,20 @@ def main(argv):
         return 2
     in_path, out_path = argv
     data = json.load(open(in_path, encoding="utf-8-sig"))
-    try:
-        import anthropic
-    except ImportError:
-        write(out_path, {"ok": False, "reason": "anthropic 패키지가 없음(pip install anthropic)"})
+    if not cli_path():
+        write(out_path, {"ok": False, "reason": "Claude Code 가 설치되지 않음"})
         return 0
-    try:
-        got, why = call(data)
-    except anthropic.AuthenticationError:
-        got, why = None, "API 키가 맞지 않음(401)"
-    except anthropic.PermissionDeniedError:
-        got, why = None, "API 키 권한 없음(403)"
-    except anthropic.NotFoundError:
-        got, why = None, f"모델 {MODEL} 을 찾지 못함(404)"
-    except anthropic.RateLimitError:
-        got, why = None, "요청 한도 초과(429), 다음 실행에서 다시 부름"
-    except anthropic.APIStatusError as e:
-        got, why = None, f"API 오류 {e.status_code}: {e.message}"
-    except anthropic.APIConnectionError:
-        got, why = None, "API 연결 실패"
-    except Exception as e:  # 요약이 없어도 대시보드는 만든다
-        got, why = None, f"{type(e).__name__}: {e}"
+    got, why = None, None
+    for model in MODELS:
+        try:
+            got, why, again = call(data, model)
+        except subprocess.TimeoutExpired:
+            got, why, again = None, "Claude Code 가 300초 안에 끝나지 않음", False
+        except Exception as e:  # 요약이 없어도 대시보드는 만든다
+            got, why, again = None, f"{type(e).__name__}: {e}", False
+        if got or not again:
+            break
+        print(f"{model} 로 쓰지 못해 다음 모델로 다시 부릅니다: {why}")
     if got:
         summary, model = got
         why = check(summary, user_text(data))

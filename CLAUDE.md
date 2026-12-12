@@ -47,7 +47,7 @@
 - 로컬 실행(Windows PowerShell 5.1, 브라우저를 열지 않음, 몇 분): `python scripts/forecast.py`(numpy 필요, 약 35초), `python scripts/index_signals_live.py`(약 10초)
   다음 `$env:CI = "1"; .\Update-StockDashboard.ps1`.
   `forecast.json`, `index-signals.json` 이 없거나 30시간 넘게 지났으면 화면과 메일에 안내 문장이 나옵니다.
-- 로컬 실행 뒤 되돌릴 파일(봇이 관리): `earnings-cache.json`, `target-cache.json`, `signal-log.json`, `indicator-cache.json`, `news-topic-cache.json`, `funds-cache.json`, `.last-digest`, `forecast-log.json`(새 파일이면 지움), `usnight-ai.json`(키가 있는 로컬 실행에서만 생김, 새 파일이면 지움)
+- 로컬 실행 뒤 되돌릴 파일(봇이 관리): `earnings-cache.json`, `target-cache.json`, `signal-log.json`, `indicator-cache.json`, `news-topic-cache.json`, `funds-cache.json`, `.last-digest`, `forecast-log.json`(새 파일이면 지움), `usnight-ai.json`(토큰이 있는 로컬 실행에서만 생김, 새 파일이면 지움)
 - 나스닥·S&P 500 은 카드를 숨기고(`CardAs`) 계산에만 씁니다. 같은 정보를 화면 여러 곳에 다시 그리지 않습니다(2026-12-11 중복 정리).
 - 종목 기사는 국내 기사만, 국내 기사가 없을 때만 영문 원문 제목(2026-12-08 사용자 결정). 기계 번역은 다시 넣지 않습니다.
   같은 기준은 '평소(모든 날)', 통계 값은 '점수'·'보통'으로 부릅니다('아무 날', '백분위', '가운데', '자리'는 쓰지 않음).
@@ -76,9 +76,10 @@
 - 관련 지표(2026-11-23)는 인증키 없이 받는 공개 자료만 씁니다: 메모리 현물가(DRAMeXchange), 국내 증시 자금(금융투자협회), 외국인 매매(네이버 증권), VIX, 코인 공포·탐욕지수(Alternative.me). 외국인 순매수는 빨강, 순매도는 파랑입니다.
 - 간밤 미국 증시(2026-12-12): 이유는 국내 언론의 뉴욕증시 마감 기사 제목을 그대로 옮기고, 스크립트가 이유를 짓지 않습니다.
   같은 날 고도화(사용자 결정 '데이터 분석 + AI 요약'): 업종 ETF 11개, SPY 비중 상위 10개 기여도, 시장 폭, 같이 본 시장, 그날 일정을 계산하고,
-  요약 문단은 Claude API(`scripts/usnight_ai.py`)가 이 칸의 숫자와 마감 기사 제목만 보고 씁니다. 자료에 없는 숫자, 앞날 예상, 매수·매도 권유,
+  요약 문단은 Claude Code(`scripts/usnight_ai.py`, 사용자의 Claude 구독)가 이 칸의 숫자와 마감 기사 제목만 보고 씁니다. 자료에 없는 숫자, 앞날 예상, 매수·매도 권유,
   대시, 숫자 바로 뒤 조사가 하나라도 있으면 버리고 스크립트의 짧은 요약(`brief`)을 보입니다. 앞날 예측이나 가격 예상은 AI 에게 시키지 않습니다.
-  키는 GitHub 비밀값 `ANTHROPIC_API_KEY` 이고 없으면 부르지 않습니다. 같은 장은 한 번만 부르고(`usnight-ai.json`, 봇 커밋) 실패는 두 번까지입니다.
+  인증은 GitHub 비밀값 `CLAUDE_CODE_OAUTH_TOKEN`(사용자가 `claude setup-token` 으로 만든 구독 토큰)이고 없으면 부르지 않습니다.
+  사용자 요청(12/12)으로 구독 외 추가 비용이 나가는 API 키(`ANTHROPIC_API_KEY`)는 쓰지 않습니다. 같은 장은 한 번만 부르고(`usnight-ai.json`, 봇 커밋) 실패는 두 번까지입니다.
   기여도 단위 %p 는 소수 둘째 자리까지 씁니다(0.1%p 아래 값이 대부분이라 등락률 표기 규칙의 예외).
   제목의 지수 방향·숫자가 실제 등락과 어긋나면 지난 장 기사로 보고 뺍니다(`Get-UsWrapCheck`). 계산·기준값·고르는 순서는 `Update-StockDashboard.ps1` 의
   '간밤 미국 증시' 구역 한 곳에 있고, 화면(`buildUsNight`, 시장 띠 아래 `#usnight`)과 메일(`$usNightMailHtml`, 브리핑 아래)이 같은 자료(`USNIGHT`)를 씁니다.

@@ -19,7 +19,7 @@ Local stock-summary dashboard. No backend, no build step — just PowerShell + a
 - `backtest-stats.json` — 매수 신호의 과거 10년 성적(분야별). `backtest/backtest.py` 가 만들고 대시보드가 신호 옆에 붙입니다.
 - `backtest/` — 매수 기준 과거 검증 도구와 결과(`backtest/README.md`). `backtest/forecast_check.py`·`FORECAST-CHECK.md`(앞으로의 움직임 예상)와 `backtest/different_check.py`·`DIFFERENT-CHECK.md`('이번은 다르다' 판단 + 과거 기반 예상), `backtest/direction_check.py`·`DIRECTION-CHECK.md`(오를 확률 상세 검증)는 2026-12-05 검증입니다.
 - `scripts/forecast.py` — 과거 기반 예상(2026-12-05). 대시보드를 만들기 전에 돌아 `forecast.json`(저장소에 올리지 않음)을 쓰고, 날마다의 예상을 `forecast-log.json` 에 쌓습니다.
-- `scripts/usnight_ai.py` — 간밤 미국 증시 AI 요약(2026-12-12). 대시보드 만들기가 숫자와 마감 기사 제목을 넘기면 Claude API(공식 Python SDK `anthropic`)로
+- `scripts/usnight_ai.py` — 간밤 미국 증시 AI 요약(2026-12-12). 대시보드 만들기가 숫자와 마감 기사 제목을 넘기면 Claude Code(`claude -p`, 사용자의 Claude 구독)로
   3~4문장 요약을 받고, 숫자·금지어 검증을 통과한 것만 돌려줍니다. `--dry 입력` 은 보낼 글을, `--check 입력 글` 은 검증만 해 봅니다.
 - `usnight-ai.json` — 간밤 미국 증시 AI 요약의 저장값(장 날짜, 기사 수, 글, 모델, 만든 때 또는 실패 횟수). 봇이 커밋합니다.
 - `forecast-log.json` — 과거 기반 예상의 실제 기록(날짜, 종목, 기간, 오를 확률, 평소, 범위, 최대 하락). 기간이 지나면 채점합니다. 봇이 커밋하고 로컬 실행 뒤에는 지웁니다.
@@ -713,6 +713,21 @@ Local stock-summary dashboard. No backend, no build step — just PowerShell + a
     '대형주 기여도'와 '시장 폭' 뒷부분이 빠지던 것(배열 안 쉼표가 + 보다 먼저 묶임)을 고쳤습니다. AI 요약은 키가 없는 경로(GitHub)와 잘못된 키 경로
     (이 PC, 401 → 저장값에 실패 기록, 두 번 뒤에는 부르지 않음)를 시험했고, 검증 함수는 좋은 예 통과, 자료에 없는 숫자·'가능성'·숫자 뒤 조사 예는 버렸습니다.
   - 남은 일: 키를 넣은 뒤 실제 AI 요약이 검증을 통과하는지 확인합니다(키가 없어 이번에는 부르지 않는 경로와 잘못된 키 경로만 시험).
+    → 같은 날 API 키 대신 구독 토큰으로 바꿨습니다(아래).
+
+- **간밤 미국 증시 AI 요약을 구독으로 (2026-12-12)**: 사용자 요청: "내가 구독한 요금제 외 추가 비용은 안들면 좋겠는데?"
+  - 까닭: API(Claude Console)는 claude.ai 구독과 따로 결제하고, 사용자의 Pro 요금제에는 API 크레딧이 들어 있지 않아 키를 넣으면 추가 비용이 나갑니다.
+  - 바꾼 것: `scripts/usnight_ai.py` 가 공식 Python SDK 대신 Claude Code 를 부릅니다(`claude -p`, JSON 형식 출력 `--json-schema`, 도구 없음
+    `--tools ""`, 빈 폴더에서 설정 파일 읽지 않음, 세션 저장 안 함). 모델은 구독의 최신 Opus(`--model opus`, effort medium)이고 실패하면 Sonnet 으로 한 번 더 부릅니다.
+    쓴 모델은 결과의 `modelUsage` 에서 출력이 가장 많은 것으로 적습니다. 검증(길이, 문장 수, 금지어, 숫자 뒤 조사, 자료에 없는 숫자)은 그대로입니다.
+  - 인증: 저장소 비밀값 `CLAUDE_CODE_OAUTH_TOKEN`(사용자가 `claude setup-token` 으로 만드는 1년짜리 구독 토큰, 공식 문서상 Pro·Max·Ultra·Team·Enterprise).
+    공식 인증 순서에서 `ANTHROPIC_API_KEY` 가 토큰보다 앞서 API 요금이 나갈 수 있어, 스크립트는 키가 환경에 있어도 Claude Code 에 넘기지 않고
+    워크플로도 키를 더 넘기지 않습니다. 토큰이 없으면 Claude Code 를 설치하지도 부르지도 않습니다.
+  - 워크플로: 'AI summary library'(pip `anthropic`) 대신 'AI summary tool (Claude Code)'. 토큰이 있을 때만 `npm install -g @anthropic-ai/claude-code@2.1.345`
+    (이 PC 에서 시험한 버전으로 고정, 바꿀 때는 이 줄의 버전만 올림).
+  - 비용: 추가 결제 없음. 구독 사용량에서 장마다 한 번만 씁니다(이번 시험 출력 1,485 토큰). 구독 한도에 걸리면 실패로 적고 사실 문장을 보입니다.
+  - 확인: 이 PC 의 Pro 구독으로 12/11 장 실제 입력(기사 제목 40개)을 넣어 claude-opus-5-5 가 13초 만에 5문장을 썼고 검증을 통과했습니다.
+  - 남은 일: 사용자가 토큰을 비밀값으로 넣은 뒤 GitHub 실행(메일 없음)에서 같은 결과가 나오는지 확인합니다.
 
 ## Usage
 
