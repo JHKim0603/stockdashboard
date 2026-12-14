@@ -5948,7 +5948,7 @@
         };
         const base = CBN.map(nm => CB[nm].base);
         h += '<div class="ix-mxh">단계와 10개월선을 함께 보면</div><div class="vis-sub">분할 단계에 들어간 날을 그 전 월말의 10개월선 위·아래로 나눠 1년 뒤 오른 비율을 셌습니다(' +
-          CBN.map(nm => esc(nm) + ' ' + CB[nm].from + '년~').join(', ') + ', 지금 단계 규칙 그대로). 칸의 두 숫자는 ' + CBN.map(esc).join(' · ') + ' 순서이고, 작은 글씨는 횟수와 1년 뒤 보통 등락입니다.</div>';
+          CBN.map(nm => esc(nm) + ' ' + CB[nm].from + '년~').join(', ') + ', 지금 단계 규칙 그대로). 칸의 두 숫자는 ' + CBN.map(esc).join(', ') + ' 순서이고, 작은 글씨는 횟수와 1년 뒤 보통 등락입니다.</div>';
         h += '<div class="fc-scroll"><table class="ix-mx"><thead><tr><th>단계에 들어간 날</th><th>그때 10개월선 위</th><th>그때 10개월선 아래</th></tr></thead><tbody>' +
           '<tr><th>1차·추가 매수(1·2단계)</th>' + cell("1-2|위") + cell("1-2|아래") + '</tr>' +
           '<tr><th>적극 매수(3단계)</th>' + cell("3|위") + cell("3|아래") + '</tr>' +
@@ -5998,7 +5998,7 @@
         (P.n || 8) + '번 이상 켜짐, 1년 점수 ' + (P.pct1y || 55) + ' 이상, 3개월 점수 ' + (P.pct3m || 50) + ' 이상, 1년 뒤 오른 비율이 평소 이상, S&amp;P 500의 세 시기(1950~1989, 1990~2007, 2008~) 중 두 시기 이상에서 나음.</p>' +
         '<p>후보 ' + (D.signals || []).length + '개를 한꺼번에 시험해 하나쯤은 우연히 통과할 수 있습니다.' + (ep40 ? ' VIX 40 이상은 서로 다른 시기가 ' + ep40 + '번뿐이라 이 점을 함께 봐야 합니다.' : '') + '</p>' +
         (dS && dQ ? '<p>적립식으로 매달 넣는 돈의 절반을 현금으로 모아 두었다가 지표가 켜진 날 넣는 방식은 10년 뒤 평가액이 바로 넣을 때보다 대체로 적었습니다(VIX 40 이상: SPY 보통 ' +
-          one(dS.med) + ', QQQ ' + one(dQ.med) + '). 13개 중 보통 결과가 나았던 지표는 SPY ' + better("SPY") + '개, QQQ ' + better("QQQ") + '개입니다. 기다리는 동안 오르는 몫을 놓치기 때문입니다. 따로 있는 여윳돈을 더 넣을 때 참고하는 지표입니다.</p>' : '') +
+          one(dS.med) + ', QQQ ' + one(dQ.med) + '). ' + ((a, b) => '13개 중 보통 결과가 나았던 지표는 ' + (!a && !b ? 'SPY와 QQQ 모두 없습니다.' : !b ? 'SPY ' + a + '개이고, QQQ는 없습니다.' : !a ? 'QQQ ' + b + '개이고, SPY는 없습니다.' : 'SPY ' + a + '개, QQQ ' + b + '개입니다.'))(better("SPY"), better("QQQ")) + ' 기다리는 동안 오르는 몫을 놓치기 때문입니다. 따로 있는 여윳돈을 더 넣을 때 참고하는 지표입니다.</p>' : '') +
         (ddTxt ? '<p>고점 대비 −10%, −20%, −30%(지금 분할 매수 단계의 기준)의 1년 점수: ' + ddTxt + '.' +
           (vrIx ? ' 하락 기준을 −15·−25·−35%나 −20·−30·−40%로 바꾼 안은 확실히 낫지 않아 그대로 두고, 미국 지수는 VIX ' + vrIx.vix + ' 이상이면 분할 ' + vrIx.level + '단계로 보게 했습니다(' +
             '<a href="https://github.com/JHKim0603/stockdashboard/blob/master/backtest/INDEX-RULES.md" target="_blank" rel="noopener">기준 비교</a>).' : '') + '</p>' : '') +
@@ -6034,7 +6034,7 @@
           '<p class="ix-hsum ix-rsum"></p><div class="fc-scroll"><table class="his-t ix-rt"></table></div>' +
           '<div class="ix-hfig ix-rfig"><svg class="ix-hsvg ix-rsvg" role="img"></svg><div class="ix-tip" hidden></div></div>' +
           '<div class="ix-legend"><span><i class="ix-sw la"></i>규칙 − 한 번에</span><span><i class="ix-sw lb"></i>규칙 − 12개월 나눠</span><span>가로: 시작 달, 세로: 10년 뒤 금액 차이(0 위면 규칙이 많음)</span></div>' +
-          '<div class="ix-note">시작 달이 한 달씩만 달라 기간이 겹치므로, 경우의 수만큼 독립된 결과는 아닙니다. 미국 지수가 크게 오른 기간의 결과이며 앞으로도 같다는 뜻은 아닙니다. 매매를 권하는 것이 아닙니다.</div></details>';
+          '<div class="ix-note">시작 달이 한 달씩만 달라 기간이 겹치므로, 경우의 수만큼 독립된 결과는 아닙니다. 미국 지수가 크게 오른 기간의 결과라 앞으로도 같다고 볼 수 없고, 매매를 권하는 것도 아닙니다.</div></details>';
       }
     }
     if (F.note) h += '<div class="his-fail">' + esc(F.note) + '</div>';
