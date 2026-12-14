@@ -1272,7 +1272,8 @@ function Get-NewsTerms {
         foreach ($q in @($raw.NewsQuery, $raw.NewsQueryEn)) {
             if (-not $q) { continue }
             foreach ($w in ([string]$q -split '\s+')) {
-                if ($w -match '^[A-Za-z]{4,}$' -and $w -notmatch '^(stock|index|Composite|Technology|price)$') { $t += $w }
+                # 운용사·상품군 이름(ProShares, Ultra 등)은 다른 상품 기사에도 나와 빼다(2026-12-14: QLD 카드에 'ProShares Ultra Anthropic' 기사가 붙었음).
+                if ($w -match '^[A-Za-z]{4,}$' -and $w -notmatch '^(stock|index|Composite|Technology|price|ProShares|Ultra|UltraPro|Invesco|SPDR|iShares|Vanguard|Direxion|Trust|Fund|Shares)$') { $t += $w }
             }
         }
         # 국내 기사 검색어의 한글 이름(알파벳 카드의 '구글' 같은)도 찾는다.
@@ -1340,7 +1341,7 @@ $stripDefs = @(
     @{ sym = "^GSPC";   name = "S&P 500";           dp = 2 }
     @{ sym = "^SOX";    name = "필라델피아 반도체"; dp = 2 }
     @{ sym = "^VIX";    name = "VIX(변동성)";       dp = 2 }
-    @{ sym = "KRW=X";   name = "원/달러 환율";      dp = 2; suffix = "원" }
+    @{ sym = "KRW=X";   name = "원/달러 환율";      dp = 1; suffix = "원" }   # 국내 기사 표기(1,321.2원), 2026-12-14
     @{ sym = "BTC-KRW"; name = "비트코인";          dp = 0; prefix = "₩" }
     # 2026-11-08 추가: 반도체·빅테크 값에 영향이 큰 금리와 달러. 금리는 % 변화 대신 bp(0.01%p)로 적는다(rate).
     @{ sym = "^TNX";     name = "미국 10년물 금리"; dp = 2; suffix = "%"; rate = $true }
@@ -1733,7 +1734,8 @@ $foreignItems = @(foreach ($t in @($tickers | Where-Object { $_.Symbol -match '^
         if ($o5 -ne 0) { $lines += "기관은 같은 기간 $(Format-Eok ([math]::Abs($o5))) $(& $word $o5)했습니다." }
         if ($hold.Count -ge 21) {
             $hd = $hold[-1] - $hold[-21]
-            $lines += "외국인 보유율은 $($hold[-1].ToString('0.00', $indInv))%$(if ([math]::Abs($hd) -lt 0.005) { '로 20거래일 전과 같습니다.' } else { "로 20거래일 전보다 $([math]::Abs($hd).ToString('0.00', $indInv))%p $(if ($hd -gt 0) { '높습니다' } else { '낮습니다' })." })"
+            # 소수 첫째 자리(공통 규칙 4 '필요 이상의 소수', 2026-12-14 표현 점검: 전에는 49.16%, 1.29%p).
+            $lines += "외국인 보유율은 $($hold[-1].ToString('0.0', $indInv))%$(if ([math]::Abs($hd) -lt 0.05) { '로 20거래일 전과 거의 같습니다.' } else { "로 20거래일 전보다 $([math]::Abs($hd).ToString('0.0', $indInv))%p $(if ($hd -gt 0) { '높습니다' } else { '낮습니다' })." })"
         }
         [PSCustomObject]@{
             symbol    = $t.Symbol
@@ -1986,7 +1988,7 @@ try {
     $closeUtcOf = { param([string]$d) [TimeZoneInfo]::ConvertTimeToUtc([datetime]::ParseExact("$d 16:00", "yyyy-MM-dd HH:mm", $ivc), $nyTz) }
     $usDefs = @(
         @{ sym = "^IXIC"; name = "나스닥" }, @{ sym = "^GSPC"; name = "S&P 500" }, @{ sym = "^DJI"; name = "다우" },
-        @{ sym = "^SOX"; name = "필라델피아 반도체 지수"; kind = "pct"; th = 2 },
+        @{ sym = "^SOX"; name = "필라델피아 반도체지수"; kind = "pct"; th = 2 },
         @{ sym = "CL=F"; name = "WTI 유가"; kind = "pct"; th = 3 },
         @{ sym = "^TNX"; name = "미국 10년물 금리"; kind = "bp"; th = 8 },
         @{ sym = "^VIX"; name = "VIX"; kind = "pct"; th = 15 },
@@ -2080,8 +2082,8 @@ try {
     $usSec = @($secRows | Sort-Object { [double]$_.d1 } -Descending)
     # 대형주 등락: S&P 500 비중 상위 10개(미국 시가총액 상위 종목, 비중은 SPY 보유 비중으로 하루 이틀 전 기준)의 그날 등락률.
     # 종목은 자기 등락률로만 말한다. 지수 기여도(비중 × 등락률, %p)는 2026-12-14 사용자 요청으로 뺐다: 'S&P 500 을 가장 크게 끌어올린
-    # 브로드컴 +0.22%p'를 브로드컴이 오른 폭으로 읽어, 같은 날 필라델피아 반도체 지수 +4.2% 와 어긋나 보였다(브로드컴 자체는 +8.7%).
-    # 반도체 종목(semi)은 필라델피아 반도체 지수와 이어 말할 때 쓴다.
+    # 브로드컴 +0.22%p'를 브로드컴이 오른 폭으로 읽어, 같은 날 필라델피아 반도체지수 +4.2% 와 어긋나 보였다(브로드컴 자체는 +8.7%).
+    # 반도체 종목(semi)은 필라델피아 반도체지수와 이어 말할 때 쓴다.
     $usTop = $null
     $usSemi = @("NVDA", "AVGO", "AMD", "MU", "QCOM", "TXN", "INTC", "AMAT", "LRCX", "KLAC", "ADI", "MRVL")
     $wts = Get-UsSpyWeights 10
@@ -2160,7 +2162,7 @@ try {
         $nSecUp = @($usSec | Where-Object { [math]::Round([double]$_.d1, 1) -gt 0 }).Count
         [void]$usFacts.Add("$($usSec.Count)개 업종 중 $($nSecUp)개가 올랐습니다. 가장 강한 업종은 $($usSec[0].name) $($usSec[0].t), 가장 약한 업종은 $($usSec[-1].name) $($usSec[-1].t)였습니다.")
     }
-    # 대형주와 반도체(2026-12-14 사용자 요청 '브로드컴이 많이 올랐고 그 영향으로 필라델피아 반도체 지수도 많이 올랐다처럼 단순하게').
+    # 대형주와 반도체(2026-12-14 사용자 요청 '브로드컴이 많이 올랐고 그 영향으로 필라델피아 반도체지수도 많이 올랐다처럼 단순하게').
     # 종목은 자기 등락률로, 지수는 이름을 붙여 말한다. 2% 넘게 움직인 대형주만 '크게'로 적는다. 반도체 지수는 30개 종목을 담고 있어
     # 한 종목 때문에 움직였다고 쓰지 않고 'OO 등 반도체주가 강해'로 쓴다. 조사가 필요 없는 틀로 쓴다(Get-Josa 는 이 뒤에 불러온다).
     $capSent = ""; $semiSent = ""; $semiBrief = ""
@@ -2172,7 +2174,7 @@ try {
             elseif ($bigUp.Count) { "미국 시가총액 상위 $($usTop.n)개 종목 가운데 크게 오른 종목은 $(& $capJoin $bigUp)였습니다." }
             elseif ($bigDn.Count) { "미국 시가총액 상위 $($usTop.n)개 종목 가운데 크게 내린 종목은 $(& $capJoin $bigDn)였습니다." }
             else { "미국 시가총액 상위 $($usTop.n)개 종목은 모두 2% 안에서 움직였습니다." }
-        $soxC = @($usCross | Where-Object { $_.name -eq "필라델피아 반도체 지수" })[0]
+        $soxC = @($usCross | Where-Object { $_.name -eq "필라델피아 반도체지수" })[0]
         if ($soxC -and $soxC.big) {
             $soxSg = [math]::Sign([double]$soxC.v)
             $semiLead = @($usTop.rows | Where-Object { $_.semi -and [math]::Sign([double]$_.d1) -eq $soxSg -and [math]::Abs([double]$_.d1) -ge 2 } |
@@ -2180,9 +2182,9 @@ try {
             if ($semiLead) {
                 $semiMood = if ($soxSg -gt 0) { "강해" } else { "약해" }
                 $semiVerb = if ($soxSg -gt 0) { "올랐습니다" } else { "내렸습니다" }
-                $semiSent = "$($semiLead.name) 등 반도체주가 $semiMood 필라델피아 반도체 지수가 $([string]$soxC.t -replace '^[+−]', '') $semiVerb."
+                $semiSent = "$($semiLead.name) 등 반도체주가 $semiMood 필라델피아 반도체지수가 $([string]$soxC.t -replace '^[+−]', '') $semiVerb."
                 # 짧은 요약은 바로 위 '크게 움직인 지표' 줄에 반도체 지수 숫자가 있어 숫자 없이 잇는다.
-                $semiBrief = "$($semiLead.name) 등 반도체주가 $semiMood 필라델피아 반도체 지수도 크게 $semiVerb."
+                $semiBrief = "$($semiLead.name) 등 반도체주가 $semiMood 필라델피아 반도체지수도 크게 $semiVerb."
             }
         }
         [void]$usFacts.Add($capSent)

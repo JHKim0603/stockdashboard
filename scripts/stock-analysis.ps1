@@ -414,7 +414,10 @@ foreach ($st in $stocks) {
         $first = $hit[0]
         $priceTxt = "$($st.currency)$(Format-Price $first.value $st.currency)"
         $slopeTxt = if ($first.slopeUp) { "오르는 중인" } else { "내려가는 중인" }
-        $hitTxt = if ($first.intraday) { "장중 $slopeTxt $names($priceTxt)까지 내려왔다가 $(([double]$first.gapPct).ToString('0.0'))% 위에서 마감했습니다" } else { "$slopeTxt $names($priceTxt)에 닿았습니다" }
+        # 국내 장중 실행이면 아직 마감 전이라 '마감했습니다'가 아니라 '지금 n% 위에 있습니다'로 쓴다(2026-12-14 표현 점검: 11:17 메일에 '마감했습니다').
+        $krOpen = $krIntraday -and ([string]$st.symbol -match '\.K[SQ]$|^\^K[SQ]')
+        $hitEnd = if ($krOpen) { "지금 $(([double]$first.gapPct).ToString('0.0'))% 위에 있습니다" } else { "$(([double]$first.gapPct).ToString('0.0'))% 위에서 마감했습니다" }
+        $hitTxt = if ($first.intraday) { "장중 $slopeTxt $names($priceTxt)까지 내려왔다가 $hitEnd" } else { "$slopeTxt $names($priceTxt)에 닿았습니다" }
         $stTxt = if ($st.signalStats.ma) { " $($st.signalStats.ma.short)" } else { "" }
         Add-Highlight "매수 기준" "$topic $hitTxt. 이평선 도달 매수 기준에 해당합니다.$stTxt" (105 + $(if ($first.firstTouch) { 3 } else { 0 })) $st.symbol
     } elseif (@($lv | Where-Object { $_.refSignal }).Count) {
@@ -451,7 +454,9 @@ foreach ($st in $stocks) {
     }
     if ($null -ne $st.relM1 -and [math]::Abs([double]$st.relM1) -ge 15) {
         $relWord = if ($st.relM1 -ge 0) { "강했습니다" } else { "약했습니다" }
-        Add-Highlight "시장 대비" "$topic 최근 1개월 $($st.relBase)보다 $([math]::Abs([double]$st.relM1).ToString('0.0'))%p $relWord." (40 + [math]::Abs([double]$st.relM1) / 10) $st.symbol
+        $relA = [math]::Abs([double]$st.relM1)
+        $relT = if ($relA -ge 9.95) { [math]::Round($relA).ToString("0") } else { $relA.ToString("0.0") }   # 공통 규칙 4(10% 이상 정수)
+        Add-Highlight "시장 대비" "$topic 최근 1개월 $($st.relBase)보다 ${relT}%p $relWord." (40 + [math]::Abs([double]$st.relM1) / 10) $st.symbol
     }
 }
 # 이미 2단계 이상에 있던 종목은 단계별로 한 줄에 묶는다. 하락장에서는 여러 종목이 한꺼번에 같은 단계에 머물러서, 한 종목씩
@@ -642,7 +647,12 @@ try {
                 t = "원/달러 환율 1개월 $(Format-Pct1 $krw1m)(±2% 넘으면 반영)" })
         }
         $nU = @($F | Where-Object { $_.dir -gt 0 }).Count; $nD = @($F | Where-Object { $_.dir -lt 0 }).Count; $nF = $F.Count - $nU - $nD
-        $sumTxt = "지표 $($F.Count)개 중 상승 요인 ${nU}개, 하락 요인 ${nD}개입니다$(if ($nF) { "(중립 ${nF}개)" })."
+        # 없는 쪽을 '0개'로 세지 않는다(2026-12-14 표현 점검: '상승 요인 0개, 하락 요인 4개' → '4개가 하락 요인이고, 상승 요인은 없습니다').
+        $nfTxt = if ($nF) { "(중립 ${nF}개)" } else { "" }
+        $sumTxt = if ($nU -eq 0 -and $nD -gt 0) { "지표 $($F.Count)개 중 ${nD}개가 하락 요인이고, 상승 요인은 없습니다$nfTxt." }
+            elseif ($nD -eq 0 -and $nU -gt 0) { "지표 $($F.Count)개 중 ${nU}개가 상승 요인이고, 하락 요인은 없습니다$nfTxt." }
+            elseif ($nU -eq 0 -and $nD -eq 0) { "지표 $($F.Count)개가 모두 중립입니다." }
+            else { "지표 $($F.Count)개 중 상승 요인 ${nU}개, 하락 요인 ${nD}개입니다$nfTxt." }
         $pos = "$(if ($dd -lt 0.05) { '52주 고점과 같고' } else { "52주 고점보다 $($dd.ToString('0.0', $invC))% 낮고" }), 200일선보다 $([math]::Abs($d200).ToString('0.0', $invC))% $(if ($d200 -ge 0) { '위' } else { '아래' })입니다."
         $hi = [double]$s0.rangeHigh
         $toLv = { param([double]$lv) ($hi * (1 - $lv / 100) / $cl - 1) * 100 }
@@ -760,7 +770,11 @@ try {
         $y1 = $rows[2]
         $line = ""
         if ($y1.same -and $y1.all) {
-            $line = "${fromY}년 이후 '$($rg.word)'이었던 $($y1.same.n.ToString('N0', $invC))거래일 가운데 1년 뒤 오른 때가 $($y1.same.up)%, 보통 $($y1.same.medT)였습니다. 모든 날은 $($y1.all.up)%, 보통 $($y1.all.medT)입니다."
+            # 나란히 적는 두 값은 자릿수를 맞추되, 둘 다 10% 이상이면 정수로 쓴다(공통 규칙 4, 2026-12-14: '+19.2%, +14.5%' → '+19%, +15%').
+            $bothBig = [math]::Abs([double]$y1.same.med) -ge 9.95 -and [math]::Abs([double]$y1.all.med) -ge 9.95
+            $medS = if ($bothBig) { Format-Pct1 $y1.same.med } else { $y1.same.medT }
+            $medA = if ($bothBig) { Format-Pct1 $y1.all.med } else { $y1.all.medT }
+            $line = "${fromY}년 이후 '$($rg.word)'이었던 $($y1.same.n.ToString('N0', $invC))거래일 가운데 1년 뒤 오른 때가 $($y1.same.up)%, 보통 ${medS}였습니다. 모든 날은 $($y1.all.up)%, 보통 ${medA}입니다."
             if ($y1.same.n -lt 120) { $line += " 날이 적어 참고용입니다." }
         }
         $rg.past = $line
@@ -826,8 +840,9 @@ try {
         $rx = @($rx | Select-Object -Last 8)
         $avgA = 0.0; foreach ($x in $rx) { $avgA += [math]::Abs($x.pct) }; $avgA = $avgA / $rx.Count
         $mx = @($rx | Sort-Object { [math]::Abs($_.pct) } -Descending)[0]
-        $mxD = "$($mx.d.Substring(0, 4)).$([int]$mx.d.Substring(5, 2))"
-        $why = "지난 $($rx.Count)번 실적 발표 전후 이틀 등락 폭은 평균 $($avgA.ToString('0.0', $invC))%였고, 가장 컸던 때는 $mxD $(Format-Pct1 $mx.pct -pair)입니다."
+        # 문장 속 날짜는 '2026.6'이 아니라 '2026년 6월'(공통 규칙 4, 2026-12-14 표현 점검). 표의 칸은 그대로 '2026.6'.
+        $mxD = "$($mx.d.Substring(0, 4))년 $([int]$mx.d.Substring(5, 2))월"
+        $why = "지난 $($rx.Count)번 실적 발표 전후 이틀 등락 폭은 평균 $($avgA.ToString('0.0', $invC))%였고, 가장 컸던 때는 $mxD $(Format-Pct1 $mx.pct)입니다."
         $earnRx[$st.symbol] = $why
         $earnList += [PSCustomObject]@{ sym = $st.symbol; name = $st.name; list = $rx; avg = [math]::Round($avgA, 1); why = $why
             next = $(if ($st.earnings -and $st.earnings.date) { [string]$st.earnings.date } else { "" }) }
@@ -955,14 +970,15 @@ try {
                 if ($st -and $st.perf -and $null -ne $st.perf.m1) { & $addI $st.name (Format-Pct1 $st.perf.m1) "1개월" "$($st.name) 1개월 $(Format-Pct1 $st.perf.m1)" }
             }
             $ex = $exOf[$r.key]
-            $dvTxt = if ($null -eq $r.dv) { "" } elseif ($r.dv -ge 1) { "로 8~28일 전 기록 평균보다 $([math]::Round($r.dv))%p 늘었습니다." } elseif ($r.dv -le -1) { "로 8~28일 전 기록 평균보다 $([math]::Round(-$r.dv))%p 줄었습니다." } else { "로 8~28일 전 기록 평균과 비슷합니다." }
+            # '8~28일 전 기록 평균'은 개발자 말이라 '직전 3주 평균'으로 쓴다(최근 7일 앞의 3주, 부동산 '직전 4주 평균'과 같은 꼴, 2026-12-14).
+            $dvTxt = if ($null -eq $r.dv) { "" } elseif ($r.dv -ge 1) { "로 직전 3주 평균보다 $([math]::Round($r.dv))%p 늘었습니다." } elseif ($r.dv -le -1) { "로 직전 3주 평균보다 $([math]::Round(-$r.dv))%p 줄었습니다." } else { "로 직전 3주 평균과 비슷합니다." }
             $shareTxt = "기사 비중이 $([math]::Round($r.share))%$(if ($dvTxt) { $dvTxt } else { '입니다.' })"
             $symTxt = if (@($r.syms).Count) { " 주로 $((@($r.syms) | ForEach-Object { $symName[$_] }) -join '·') 기사입니다." } else { "" }
             [PSCustomObject]@{
                 key = $r.key; name = $r.name; n = $r.n; share = $r.share; dv = $r.dv; rise = ($rise -contains $r)
                 text = "$shareTxt$symTxt"
                 idx = @($idx)
-                idxLine = $(if ($idx.Count) { "관련 지수는 $((@($idx) | ForEach-Object { $_.m }) -join ', ')입니다." } else { "" })
+                idxLine = $(if ($idx.Count) { "관련 수치는 $((@($idx) | ForEach-Object { $_.m }) -join ', ')입니다." } else { "" })
                 ex = $(if ($ex) { [PSCustomObject]@{ title = [string]$ex.title; link = [string]$ex.link; source = [string]$ex.source; date = [string]$ex.date } } else { $null })
             }
         })
@@ -994,6 +1010,31 @@ $mvEnd = { param([double]$p) if ([math]::Abs($p) -lt 0.05) { "보합이었습니
 $stripBy = @{}
 foreach ($x in @($marketStrip)) { $stripBy[[string]$x.symbol] = $x }
 $pctW = { param([double]$p) $a = [math]::Abs($p); if ($a -ge 10) { [math]::Round($a).ToString("0") } else { $a.ToString("0.0") } }
+# 같은 쪽으로 움직인 지수를 한 문장으로 묶는다(2026-12-14 표현 점검, 국내 시황 기사처럼). '코스닥은 2.9% 올랐습니다. S&P 500은 0.3% 올랐습니다.'처럼
+# 같은 끝맺음이 이어지던 것을 '코스닥은 2.9%, S&P 500은 0.3% 올랐습니다.'로. 연속 기록·급등 같은 다른 꼴의 문장은 그대로 둔다.
+function Join-SameMove {
+    param([string[]]$sents)
+    $out = New-Object System.Collections.ArrayList
+    $parts = New-Object System.Collections.ArrayList
+    $verb = ""
+    $flush = {
+        if ($parts.Count) { [void]$out.Add("$($parts -join ', ') $verb.") }
+        $parts.Clear()
+    }
+    foreach ($s in @($sents)) {
+        $m = [regex]::Match([string]$s, '^(\S.*?[은는] [\d.,]+%) (올랐습니다|내렸습니다)\.$')
+        if ($m.Success -and $m.Groups[1].Value -notmatch '(니다|었고|였고)') {
+            if ($parts.Count -and $verb -ne $m.Groups[2].Value) { & $flush }
+            $verb = $m.Groups[2].Value
+            [void]$parts.Add($m.Groups[1].Value)
+        } else {
+            & $flush
+            if ($s) { [void]$out.Add([string]$s) }
+        }
+    }
+    & $flush
+    @($out)
+}
 # 코스피·나스닥은 관심 종목 목록의 지수 카드(2년 일봉)에서 크기와 연속 기록을 읽는다.
 $idxRows = @(foreach ($pair in @(@{ sym = "^KS11"; name = "코스피" }, @{ sym = "^IXIC"; name = "나스닥" })) {
     $s0 = @($stocks | Where-Object { $_.symbol -eq $pair.sym })[0]
@@ -1064,7 +1105,7 @@ foreach ($s in $maNew) {
 }
 if ($sigNames.Count) { $hlText += "오늘 새로 매수 기준에 든 종목은 $($sigNames -join ', ')입니다." }
 else { $hlText += "오늘 새로 매수 기준에 든 종목은 없습니다." }
-$headline = if ($hlTitle) { [PSCustomObject]@{ tone = $hlTone; title = $hlTitle; text = ($hlText -join " ") } } else { $null }
+$headline = if ($hlTitle) { [PSCustomObject]@{ tone = $hlTone; title = $hlTitle; text = ((Join-SameMove $hlText) -join " ") } } else { $null }
 
 # 브리핑 '시장': 결론에 쓴 코스피·나스닥 말고 나머지 지수와 불안 지수.
 $mk = @()
@@ -1088,7 +1129,7 @@ if ($stripBy.ContainsKey("^VIX")) {
     $vixTxt = $vix.ToString("0.0")
     if ($vix -ge 25) { $mk += "미국 증시 불안 지수(VIX)가 $vixTxt$(Get-JosaRo $vixTxt) 높습니다." }
 }
-Add-Brief "시장" ($mk -join " ")
+Add-Brief "시장" ((Join-SameMove $mk) -join " ")
 if ($members.Count) {
     $top = @($members | Sort-Object { [math]::Abs([double]$_.perf.d1) } -Descending)[0]
     $topD = [double]$top.perf.d1
@@ -1116,7 +1157,8 @@ if ($cnt.Count) { $sig += "분할 매수 구간에 든 종목은 $($cnt -join ',
 # 오늘 새로 든 종목은 맨 위 결론이 말한다. 여기는 지금 상태(단계별 개수, 며칠째 이평선에 닿아 있는 종목)만 적는다.
 $maKeep = @($maHit | Where-Object { -not @($_.maLevels | Where-Object { $_ -and $_.buySignal -and $_.firstTouch }).Count })
 if ($maKeep.Count) {
-    $sig += "이평선에 닿아 있는 종목은 $(($maKeep | ForEach-Object { $w = @($_.maLevels | Where-Object { $_ -and $_.buySignal })[0].window; "$($_.name) ${w}일선" }) -join ', ')입니다."
+    # 'KOSPI 20일선'은 종목이 아니라 선 이름으로 읽혀 'KOSPI(20일선)'으로 쓴다(2026-12-14 표현 점검).
+    $sig += "이평선에 닿아 있는 종목은 $(($maKeep | ForEach-Object { $w = @($_.maLevels | Where-Object { $_ -and $_.buySignal })[0].window; "$($_.name)(${w}일선)" }) -join ', ')입니다."
 }
 if (-not $sig.Count -and -not $maHit.Count) { $sig += "분할 매수 단계나 이평선 도달 매수 기준에 해당하는 종목은 없습니다." }
 Add-Brief "매수 신호" ($sig -join " ")

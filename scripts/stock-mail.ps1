@@ -24,7 +24,8 @@ function Get-MailPctText {
     param($v)
     if ($null -eq $v) { return "–" }
     $d = [double]$v
-    $digits = if ([math]::Abs($d) -ge 100) { "0" } else { "0.0" }
+    # 공통 규칙 4: 10% 이상은 정수(2026-12-14 표현 점검, 전에는 100% 이상만 정수라 +62.0% 꼴). 화면 fmtPct 와 같다.
+    $digits = if ([math]::Abs($d) -ge 9.95) { "0" } else { "0.0" }
     "$(if ($d -gt 0) { '+' } elseif ($d -lt 0) { '−' })$([math]::Abs($d).ToString($digits))%"
 }
 function Get-MailPctCell {
@@ -703,7 +704,8 @@ $detailHtml = (@(foreach ($g in $groupOrder) {
 "@
 })) -join "`n"
 
-$fxLine = if ($usdKrw) { " · USD/KRW $($usdKrw.ToString('N2'))" } else { "" }
+# 환율은 세 대시보드 모두 '원/달러'로 쓴다(국내 기사 표기, 2026-12-14 표현 점검. 전에는 USD/KRW 1,320.18).
+$fxLine = if ($usdKrw) { " · 원/달러 $($usdKrw.ToString('N1', $invC))원" } else { "" }
 $fgLine = if ($fearGreed) { " · 공포·탐욕지수 $($fearGreed.score)($($fearGreed.ratingKo))" } else { "" }
 $intraLine = if ($krIntraday) { " · 국내 종목은 $krTimeTxt 장중 가격" } else { "" }
 
@@ -806,7 +808,7 @@ $emailHtml = @"
   $detailHtml
   <div style="margin-top:22px;font-size:12px;color:#898781;line-height:1.6;">
     출처: 시세 Yahoo Finance, 뉴스 Google 뉴스(국내 기사가 없는 종목만 영문 원문 제목, 간밤 미국 증시는 국내 언론 마감 기사 제목), 메모리 가격 DRAMeXchange(TrendForce), 증시 자금 금융투자협회, 외국인 매매 네이버 증권, 코인 공포·탐욕지수 Alternative.me. 개인 투자 판단의 참고용 요약입니다.<br>
-    실적, 목표주가, 이동평균선, 전체 차트는 <a href="$dashboardUrl" style="color:#0f766e;">대시보드</a>에서 확인하시기 바랍니다.
+    실적, 목표주가, 이동평균선, 전체 차트는 <a href="$dashboardUrl" style="color:#0f766e;">대시보드</a>에서 볼 수 있습니다.
   </div>
 </div>
 </body></html>

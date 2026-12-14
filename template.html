@@ -1931,7 +1931,7 @@
     <div class="modal-panel" role="dialog" aria-modal="true" aria-labelledby="fx-modal-name">
       <div class="modal-head">
         <div>
-          <div class="name" id="fx-modal-name">USD/KRW 환율</div>
+          <div class="name" id="fx-modal-name">원/달러 환율</div>
           <div class="unit">Yahoo Finance</div>
         </div>
         <button type="button" class="modal-close" id="fx-modal-close" aria-label="닫기">✕</button>
@@ -3206,7 +3206,7 @@
       a.appendChild(arrow);
       const metaSpan = document.createElement("span");
       metaSpan.className = "news-meta";
-      const metaParts = [item.source, item.date];
+      const metaParts = [item.source, dLabel(item.date)];
       if (item.en) metaParts.push("영문 기사");
       metaSpan.textContent = metaParts.filter(Boolean).join(", ");
       a.appendChild(metaSpan);
@@ -3645,7 +3645,7 @@
       mk.style.left = (x(k) / W * 100).toFixed(2) + "%";
       mk.style.top = (y(data[k]) / H * 100).toFixed(1) + "%";
       mk.textContent = "▲";
-      mk.title = dates[k] + " 분할 " + en.lv + "단계에 들어감(그때 1년 고점보다 " + en.dd.toFixed(1) + "% 낮음)";
+      mk.title = dLabel(dates[k]) + " 분할 " + en.lv + "단계에 들어감(그때 1년 고점보다 " + en.dd.toFixed(1) + "% 낮음)";
       plotWrap.appendChild(mk);
       stageMarks++;
     });
@@ -3711,7 +3711,11 @@
     { key: "d1", label: "오늘" }, { key: "w1", label: "1주" }, { key: "m1", label: "1개월" },
     { key: "ytd", label: "연초 대비" }, { key: "y1", label: "1년" }
   ];
-  const fmtPct = v => (v === null || v === undefined) ? "–" : (v > 0 ? "+" : v < 0 ? "−" : "") + Math.abs(v).toFixed(Math.abs(v) >= 100 ? 0 : 1) + "%";
+  // 수익률·손익(공통 규칙 4): 10% 이상은 정수, 그 밖은 소수 첫째 자리(2026-12-14 표현 점검, 전에는 100% 이상만 정수라 +62.0% 꼴이었음).
+  // 52주 고점 대비 하락률처럼 기준선과 견주는 값은 이 함수를 쓰지 않고 소수 첫째 자리를 둔다(−29.6% 가 −30% 로 보이면 3단계로 읽힘).
+  const fmtPct = v => (v === null || v === undefined) ? "–" : (v > 0 ? "+" : v < 0 ? "−" : "") + Math.abs(v).toFixed(Math.abs(v) >= 9.95 ? 0 : 1) + "%";
+  // 'yyyy-MM-dd' → '12/14(월)', 올해가 아니면 앞에 '2025년 '(공통 규칙 4, 업무·부동산과 같은 꼴, 2026-12-14 표현 점검: 카드 기사 날짜가 2026-12-14 꼴이었음).
+  function dLabel(s) { const m = /^(\d{4})-(\d{2})-(\d{2})/.exec(s || ""); if (!m) return s || ""; const d = new Date(+m[1], +m[2] - 1, +m[3]); return (+m[1] !== new Date().getFullYear() ? m[1] + "년 " : "") + (+m[2]) + "/" + (+m[3]) + "(" + "일월화수목금토"[d.getDay()] + ")"; }
   const dirCls = v => (v === null || v === undefined || Math.abs(v) < 0.005) ? "" : (v > 0 ? "up" : "down");
   // ---- 원화 기준 수익률 ------------------------------------------------------------------------
   // 미국 종목·미국 지수·달러 코인은 달러 가격이라, 원화로 산 사람의 실제 수익률은 그 사이 환율 변화만큼 다르다.
@@ -3996,7 +4000,7 @@
       const xs = x.x != null ? ' <span class="usn-x' + (hi ? ' hi' : '') + '" title="그날 등락폭이 평소 하루 변동폭(앞 1년 하루 등락률의 표준편차 ' + esc(x.sd) + '%)의 몇 배였는지입니다. 1.5배 넘으면 굵게 보입니다.">평소의 ' + esc(Number(x.x).toFixed(1)) + '배</span>' : "";
       return '<span>' + esc(x.name) + ' <b class="' + cl(x.d1) + '">' + esc(x.t) + '</b>' + xs + '</span>';
     }).join("");
-    const mv = (u.movers || []).length ? '<div class="usn-mv" title="필라델피아 반도체 지수 2%, WTI 유가 3%, 미국 10년물 금리 8bp, VIX 15%, 달러인덱스 0.7%, 금 2% 넘게 움직인 것만 적습니다.">크게 움직인 지표: ' +
+    const mv = (u.movers || []).length ? '<div class="usn-mv" title="필라델피아 반도체지수 2%, WTI 유가 3%, 미국 10년물 금리 8bp, VIX 15%, 달러인덱스 0.7%, 금 2% 넘게 움직인 것만 적습니다.">크게 움직인 지표: ' +
       u.movers.map(m => esc(m.name) + ' <span class="' + cl(m.v) + '">' + esc(m.t) + '</span>').join(", ") + '</div>' : "";
     // 요약: AI 요약(숫자를 자료와 맞춰 본 것)이 있으면 그것, 없으면 스크립트의 짧은 요약(brief). 지수 줄·크게 움직인 지표 줄과 겹치는 문장은 없다.
     const ai = u.ai && u.ai.text ? u.ai : null;
@@ -5294,7 +5298,7 @@
       return { n: list.length, avg, up: Math.round(list.filter(r => r.ret > 0).length / list.length * 100), rel: rels.length ? rels.reduce((s, r) => s + r.rel, 0) / rels.length : null };
     };
     const fresh = statOf(rows.filter(r => !r.e.atStart)), start = statOf(rows.filter(r => r.e.atStart));
-    const pp = v => (v >= 0 ? "+" : "−") + Math.abs(v).toFixed(1) + "%p";
+    const pp = v => (v >= 0 ? "+" : "−") + Math.abs(v).toFixed(Math.abs(v) >= 9.95 ? 0 : 1) + "%p";   // 10%p 이상은 정수(공통 규칙 4)
     // '새로 켜진 신호 9건, 평균 −2.8%, 오른 비율 44%, 시장 대비 +2.8%p / …'처럼 이어 붙인 통계 줄을 문장으로 쓴다(2026-11-27).
     const statTxt = (s, label) => s ? label + " " + s.n + "건은 평균 " + fmtPct(s.avg) + (s.rel !== null ? "(시장 대비 " + pp(s.rel) + ")" : "") + "이고, 오른 신호는 " + s.up + "%입니다." : "";
     const fmtPx = (v, ccy) => (ccy || "") + fmtNum(v, ccy);
@@ -5668,10 +5672,10 @@
     const T = TOPICS;
     if (!T || !(T.items || []).length) return;
     host.innerHTML = '<h3>요즘 이슈</h3><div class="vis-sub">최근 7일 관심 종목 기사 ' + Number(T.total).toLocaleString("ko-KR") + '건을 제목 단어로 주제에 붙여 센 결과입니다. ' +
-      '한 기사가 여러 주제에 들 수 있고, 영문 기사는 원문 제목으로 셉니다. 종목마다 기사 수가 달라(코인 기사가 가장 많음) 종목마다 같은 무게로 셉니다.' + (T.baseDays >= 3 ? ' 8~28일 전 기록 평균보다 5%p 넘게 늘어난 주제를 먼저 둡니다.' : '') + '</div>' +
+      '한 기사가 여러 주제에 들 수 있고, 영문 기사는 원문 제목으로 셉니다. 종목마다 기사 수가 달라(코인 기사가 가장 많음) 종목마다 같은 무게로 셉니다.' + (T.baseDays >= 3 ? ' 직전 3주(8~28일 전) 평균보다 5%p 넘게 늘어난 주제를 먼저 둡니다.' : '') + '</div>' +
       '<div class="iss-grid">' + T.items.map(it => '<div class="iss-card"><div class="iss-k">' + (it.rise ? "많이 늘어난 주제" : "많이 나온 주제") + '</div>' +
         '<div class="iss-n">' + esc(it.name) + '</div><div class="iss-t">' + esc(it.text) + '</div>' +
-        ((it.idx || []).length ? '<div class="iss-x"><div class="iss-xk">관련 지수</div>' + it.idx.map(o => '<div class="iss-xr"><span>' + esc(o.n) + '</span><b>' + esc(o.v) + '</b>' +
+        ((it.idx || []).length ? '<div class="iss-x"><div class="iss-xk">관련 수치</div>' + it.idx.map(o => '<div class="iss-xr"><span>' + esc(o.n) + '</span><b>' + esc(o.v) + '</b>' +
           (o.s ? '<em>' + esc(o.s) + '</em>' : "") + '</div>').join("") + '</div>' : "") +
         (it.ex ? '<a class="iss-ex" href="' + esc(it.ex.link) + '" target="_blank" rel="noopener">' + esc(it.ex.title) + ' <small>' + esc(it.ex.source || "") +
           (it.ex.date ? ', ' + esc(regMd(it.ex.date)) : "") + '</small></a>' : "") + '</div>').join("") + '</div>';
