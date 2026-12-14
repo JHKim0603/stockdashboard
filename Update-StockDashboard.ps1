@@ -1930,16 +1930,9 @@ function Get-UsWrapPctText {
     $t = if ($a -ge 9.95) { [math]::Round($a).ToString("0", [Globalization.CultureInfo]::InvariantCulture) } else { $a.ToString("0.0", [Globalization.CultureInfo]::InvariantCulture) }
     "$(if ($v -gt 0) { '+' } else { '−' })$t%"
 }
-function Format-UsPp {
-    # 지수 기여도(%p). 대부분 0.5%p 아래라 소수 둘째 자리까지 쓴다(첫째 자리면 0.0·0.1 로 뭉개짐).
-    param([double]$v)
-    $r = [math]::Round($v, 2)
-    if ($r -eq 0) { return "0.00%p" }
-    "$(if ($r -gt 0) { '+' } else { '−' })$([math]::Abs($r).ToString('0.00', [Globalization.CultureInfo]::InvariantCulture))%p"
-}
 function Get-UsSpyWeights {
     # S&P 500 비중 상위 종목. SPY(S&P 500 추종 ETF)를 운용하는 State Street 가 매일 올리는 보유 종목 엑셀(xlsx)을 받아 읽는다.
-    # 알파벳은 A주(GOOGL)·C주(GOOG)를 합친다. 받지 못하면 $null(대형주 기여 칸을 그리지 않음).
+    # 알파벳은 A주(GOOGL)·C주(GOOG)를 합친다. 받지 못하면 $null(대형주 등락 칸을 그리지 않음).
     param([int]$top = 10)
     $tmp = [IO.Path]::GetTempFileName()
     try {
@@ -2062,7 +2055,7 @@ try {
     if ($usIdx.Count -lt 3 -and $usState -like "3대*") { $usState = if ($nUpI) { "상승" } else { "하락" } }
 
     # ---- 고도화(2026-12-12 두 번째 요청 "좀 더 상세히 … 대시보드나 AI 로직으로 분석") -----------------------------
-    # 업종, 대형주 기여, 시장 폭, 같이 본 시장, 그날 일정을 계산하고 사실 문장($usFacts)으로 정리한다. AI 요약이 없을 때 화면·메일은
+    # 업종, 대형주 등락, 시장 폭, 같이 본 시장, 그날 일정을 계산하고 사실 문장($usFacts)으로 정리한다. AI 요약이 없을 때 화면·메일은
     # 이 문장을 보여 주고, AI 요약을 쓸 때는 이 숫자들만 근거로 준다.
     $usSec = @(); $usTop = $null; $usBreadth = $null; $usCross = @(); $usEvents = New-Object System.Collections.ArrayList; $usFacts = New-Object System.Collections.ArrayList; $usBrief = New-Object System.Collections.ArrayList
     try {
@@ -2085,25 +2078,25 @@ try {
         if ($c) { [PSCustomObject]@{ sym = $u.sym; name = $u.name; d1 = $c.d1; t = (Get-UsWrapPctText $c.d1) } }
     })
     $usSec = @($secRows | Sort-Object { [double]$_.d1 } -Descending)
-    # 대형주 기여: S&P 500 비중 상위 10개의 그날 등락 × 비중. 비중은 SPY 보유 비중(하루 이틀 전 기준)이라 근사값이다.
+    # 대형주 등락: S&P 500 비중 상위 10개(미국 시가총액 상위 종목, 비중은 SPY 보유 비중으로 하루 이틀 전 기준)의 그날 등락률.
+    # 종목은 자기 등락률로만 말한다. 지수 기여도(비중 × 등락률, %p)는 2026-12-14 사용자 요청으로 뺐다: 'S&P 500 을 가장 크게 끌어올린
+    # 브로드컴 +0.22%p'를 브로드컴이 오른 폭으로 읽어, 같은 날 필라델피아 반도체 지수 +4.2% 와 어긋나 보였다(브로드컴 자체는 +8.7%).
+    # 반도체 종목(semi)은 필라델피아 반도체 지수와 이어 말할 때 쓴다.
     $usTop = $null
-    if ($d1Of.ContainsKey("^GSPC")) {
-        $wts = Get-UsSpyWeights 10
-        if ($wts) {
-            $topRows = @(foreach ($h in $wts.rows) {
-                $src = & $serOf ($h.tk -replace '\.', '-')
-                if (-not $src) { continue }
-                $c = & $chgOf $src $usSession $false
-                if (-not $c) { continue }
-                $cv = [double]$h.w * [double]$c.d1 / 100
-                [PSCustomObject]@{ sym = $h.tk; name = $(if ($usKoName[$h.tk]) { $usKoName[$h.tk] } else { $h.tk }); w = [math]::Round($h.w, 2); d1 = $c.d1; t = (Get-UsWrapPctText $c.d1); c = [math]::Round($cv, 3); ct = (Format-UsPp $cv) }
-            })
-            if ($topRows.Count -ge 5) {
-                $sumC = [double]($topRows | Measure-Object -Property c -Sum).Sum
-                $restC = [double]$d1Of["^GSPC"] - $sumC
-                $usTop = [PSCustomObject]@{ asOf = $wts.asOf; n = $topRows.Count; w = [math]::Round([double]($topRows | Measure-Object -Property w -Sum).Sum, 1)
-                    rows = @($topRows | Sort-Object { [double]$_.c } -Descending); sum = [math]::Round($sumC, 3); sumT = (Format-UsPp $sumC); rest = [math]::Round($restC, 3); restT = (Format-UsPp $restC) }
-            }
+    $usSemi = @("NVDA", "AVGO", "AMD", "MU", "QCOM", "TXN", "INTC", "AMAT", "LRCX", "KLAC", "ADI", "MRVL")
+    $wts = Get-UsSpyWeights 10
+    if ($wts) {
+        $topRows = @(foreach ($h in $wts.rows) {
+            $src = & $serOf ($h.tk -replace '\.', '-')
+            if (-not $src) { continue }
+            $c = & $chgOf $src $usSession $false
+            if (-not $c) { continue }
+            [PSCustomObject]@{ sym = $h.tk; name = $(if ($usKoName[$h.tk]) { $usKoName[$h.tk] } else { $h.tk }); w = [math]::Round($h.w, 2); d1 = $c.d1; t = (Get-UsWrapPctText $c.d1); semi = [bool]($usSemi -contains $h.tk) }
+        })
+        if ($topRows.Count -ge 5) {
+            $usTop = [PSCustomObject]@{ asOf = $wts.asOf; n = $topRows.Count
+                nUp = @($topRows | Where-Object { [math]::Round([double]$_.d1, 1) -gt 0 }).Count
+                rows = @($topRows | Sort-Object { [double]$_.d1 } -Descending) }
         }
     }
     # 시장 폭: 시가총액 가중 S&P 500 과 동일가중 S&P 500(RSP), 중소형주 러셀 2000 을 견준다. 차이가 0.4%p 이상일 때만 한쪽이 강했다고 적는다.
@@ -2167,11 +2160,33 @@ try {
         $nSecUp = @($usSec | Where-Object { [math]::Round([double]$_.d1, 1) -gt 0 }).Count
         [void]$usFacts.Add("$($usSec.Count)개 업종 중 $($nSecUp)개가 올랐습니다. 가장 강한 업종은 $($usSec[0].name) $($usSec[0].t), 가장 약한 업종은 $($usSec[-1].name) $($usSec[-1].t)였습니다.")
     }
+    # 대형주와 반도체(2026-12-14 사용자 요청 '브로드컴이 많이 올랐고 그 영향으로 필라델피아 반도체 지수도 많이 올랐다처럼 단순하게').
+    # 종목은 자기 등락률로, 지수는 이름을 붙여 말한다. 2% 넘게 움직인 대형주만 '크게'로 적는다. 반도체 지수는 30개 종목을 담고 있어
+    # 한 종목 때문에 움직였다고 쓰지 않고 'OO 등 반도체주가 강해'로 쓴다. 조사가 필요 없는 틀로 쓴다(Get-Josa 는 이 뒤에 불러온다).
+    $capSent = ""; $semiSent = ""; $semiBrief = ""
     if ($usTop) {
-        [void]$usFacts.Add("S&P 500 등락 가운데 비중 상위 $($usTop.n)개 종목 기여는 $($usTop.sumT), 나머지 종목은 $($usTop.restT)였습니다.")
-        $tU = $usTop.rows[0]; $tD = $usTop.rows[-1]
-        if ([double]$tU.c -ge 0.03) { [void]$usFacts.Add("가장 크게 끌어올린 종목은 $($tU.name) $($tU.ct)였습니다.") }
-        if ([double]$tD.c -le -0.03) { [void]$usFacts.Add("가장 크게 끌어내린 종목은 $($tD.name) $($tD.ct)였습니다.") }
+        $bigUp = @($usTop.rows | Where-Object { [double]$_.d1 -ge 2 } | Select-Object -First 3)
+        $bigDn = @($usTop.rows | Where-Object { [double]$_.d1 -le -2 } | Sort-Object { [double]$_.d1 } | Select-Object -First 3)
+        $capJoin = { param($rs) (@($rs | ForEach-Object { "$($_.name) $($_.t)" })) -join ", " }
+        $capSent = if ($bigUp.Count -and $bigDn.Count) { "미국 시가총액 상위 $($usTop.n)개 종목 가운데 크게 오른 종목은 $(& $capJoin $bigUp), 크게 내린 종목은 $(& $capJoin $bigDn)였습니다." }
+            elseif ($bigUp.Count) { "미국 시가총액 상위 $($usTop.n)개 종목 가운데 크게 오른 종목은 $(& $capJoin $bigUp)였습니다." }
+            elseif ($bigDn.Count) { "미국 시가총액 상위 $($usTop.n)개 종목 가운데 크게 내린 종목은 $(& $capJoin $bigDn)였습니다." }
+            else { "미국 시가총액 상위 $($usTop.n)개 종목은 모두 2% 안에서 움직였습니다." }
+        $soxC = @($usCross | Where-Object { $_.name -eq "필라델피아 반도체 지수" })[0]
+        if ($soxC -and $soxC.big) {
+            $soxSg = [math]::Sign([double]$soxC.v)
+            $semiLead = @($usTop.rows | Where-Object { $_.semi -and [math]::Sign([double]$_.d1) -eq $soxSg -and [math]::Abs([double]$_.d1) -ge 2 } |
+                Sort-Object { [math]::Abs([double]$_.d1) } -Descending)[0]
+            if ($semiLead) {
+                $semiMood = if ($soxSg -gt 0) { "강해" } else { "약해" }
+                $semiVerb = if ($soxSg -gt 0) { "올랐습니다" } else { "내렸습니다" }
+                $semiSent = "$($semiLead.name) 등 반도체주가 $semiMood 필라델피아 반도체 지수가 $([string]$soxC.t -replace '^[+−]', '') $semiVerb."
+                # 짧은 요약은 바로 위 '크게 움직인 지표' 줄에 반도체 지수 숫자가 있어 숫자 없이 잇는다.
+                $semiBrief = "$($semiLead.name) 등 반도체주가 $semiMood 필라델피아 반도체 지수도 크게 $semiVerb."
+            }
+        }
+        [void]$usFacts.Add($capSent)
+        if ($semiSent) { [void]$usFacts.Add($semiSent) }
     }
     if ($usBreadth) { [void]$usFacts.Add("동일가중 S&P 500 지수는 $($usBreadth.rspT)$(if ($usBreadth.rutT) { ", 러셀 2000 지수는 $($usBreadth.rutT)" })였습니다. $($usBreadth.text)") }
     if ($usMv.Count) { [void]$usFacts.Add("크게 움직인 지표는 $((@($usMv | ForEach-Object { "$($_.name) $($_.t)" }) -join ', '))였습니다.") }
@@ -2179,15 +2194,11 @@ try {
     # 짧은 요약(brief): AI 요약이 없을 때 화면·메일이 보여 주는 2~5문장. 지수 줄·크게 움직인 지표 줄과 겹치는 문장은 뺀다.
     foreach ($x in @($usIdx | Where-Object { $_.x -ge 1.5 })) { [void]$usBrief.Add("$($x.name) 움직임은 평소 하루 변동폭의 $(([double]$x.x).ToString('0.0', $ivc))배였습니다.") }
     if ($usSec.Count -ge 5) { [void]$usBrief.Add("$($usSec.Count)개 업종 중 $($nSecUp)개가 올랐습니다. 가장 강한 업종은 $($usSec[0].name) $($usSec[0].t), 가장 약한 업종은 $($usSec[-1].name) $($usSec[-1].t)였습니다.") }
-    if ($usTop) {
-        $bU = if ([double]$tU.c -ge 0.03) { "가장 크게 끌어올린 종목은 $($tU.name) $($tU.ct)" } else { "" }
-        $bD = if ([double]$tD.c -le -0.03) { "가장 크게 끌어내린 종목은 $($tD.name) $($tD.ct)" } else { "" }
-        $bJ = @(@($bU, $bD) | Where-Object { $_ }) -join ", "
-        if ($bJ) { [void]$usBrief.Add("S&P 500 등락에서 $($bJ)였습니다.") }
-    }
+    if ($capSent) { [void]$usBrief.Add($capSent) }
+    if ($semiBrief) { [void]$usBrief.Add($semiBrief) }
     if ($usBreadth) { [void]$usBrief.Add([string]$usBreadth.text) }
     } catch { Write-Warning "간밤 미국 증시 분석 일부를 만들지 못했습니다: $($_.Exception.Message)" }
-    Write-Host "간밤 미국 증시 분석: 업종 $($usSec.Count)/11, 대형주 기여 $(if ($usTop) { "$($usTop.n)개(SPY $($usTop.asOf))" } else { '없음' }), 시장 폭 $(if ($usBreadth) { '있음' } else { '없음' }), 같이 본 시장 $($usCross.Count)개, 일정 $($usEvents.Count)건"
+    Write-Host "간밤 미국 증시 분석: 업종 $($usSec.Count)/11, 대형주 $(if ($usTop) { "$($usTop.n)개(SPY $($usTop.asOf))" } else { '없음' }), 시장 폭 $(if ($usBreadth) { '있음' } else { '없음' }), 같이 본 시장 $($usCross.Count)개, 일정 $($usEvents.Count)건"
 
     # 마감 기사 제목. 장이 끝난 뒤 하루 남짓(26시간) 안에 나온 국내 기사만 본다. 검색 기간은 장 마감부터 지금까지를 덮는 최소 일수다.
     # 'when:1d' 로도 100건(한 번에 오는 최대)이 차서, 기간을 넓히면 관련도순으로 새 기사가 밀린다.
@@ -2297,7 +2308,9 @@ try {
     $aiPath = Join-Path $root "usnight-ai.json"
     $aiCache = $null
     if (Test-Path $aiPath) { try { $aiCache = Get-Content -Raw -Encoding UTF8 $aiPath | ConvertFrom-Json } catch { $aiCache = $null } }
-    $aiSame = $aiCache -and [string]$aiCache.session -eq $usSession
+    # 지시문(scripts/usnight_ai.py)이 바뀌면 같은 장이라도 새로 쓴다. 2026-12-14 기여도 표현을 뺐을 때 12/11 요약이 옛 지시문으로 남아 있었다.
+    $aiVer = try { (Get-FileHash (Join-Path $root "scripts/usnight_ai.py") -Algorithm SHA256).Hash.Substring(0, 12) } catch { "" }
+    $aiSame = $aiCache -and [string]$aiCache.session -eq $usSession -and [string]$aiCache.ver -eq $aiVer
     $aiFresh = $aiSame -and $aiCache.text -and ([int]$aiCache.nWrap -ge 8 -or $wraps.Count -lt [int]$aiCache.nWrap + 8)
     $aiTries = if ($aiSame -and -not $aiCache.text) { [int]$aiCache.tries } else { 0 }
     $aiRest = $aiTries -ge 2 -and $wraps.Count -lt [int]$aiCache.nWrap + 8
@@ -2313,7 +2326,7 @@ try {
             state = $usState; facts = @($usFacts)
             indices = @($usIdx | ForEach-Object { [PSCustomObject]@{ name = $_.name; change = $_.t; timesUsual = $_.x } })
             sectors = @($usSec | ForEach-Object { "$($_.name) $($_.t)" })
-            topContrib = $(if ($usTop) { @($usTop.rows | ForEach-Object { "$($_.name) $($_.t), 기여 $($_.ct)" }) } else { @() })
+            largeCaps = $(if ($usTop) { @($usTop.rows | ForEach-Object { "$($_.name) $($_.t)$(if ($_.semi) { ', 반도체주' })" }) } else { @() })
             breadth = $(if ($usBreadth) { "시가총액 가중 S&P 500 $($usBreadth.spxT), 동일가중 $($usBreadth.rspT)$(if ($usBreadth.rutT) { ", 러셀 2000 $($usBreadth.rutT)" })" } else { "" })
             otherMarkets = @($usCross | ForEach-Object { "$($_.name) $($_.lv) $($_.t)" }); events = @($usEvents)
             headlines = @($wraps | Sort-Object @{ Expression = { $_.score }; Descending = $true }, @{ Expression = { $_.pub }; Descending = $true } | Select-Object -First 40 | ForEach-Object { "$($_.title) ($($_.source))" })
@@ -2328,11 +2341,11 @@ try {
         if (Test-Path $outF) {
             $aiR = Get-Content -Raw -Encoding UTF8 $outF | ConvertFrom-Json
             if ($aiR.ok) {
-                $usAi = [PSCustomObject]@{ session = $usSession; nWrap = $wraps.Count; text = [string]$aiR.text; model = [string]$aiR.model; made = $nowKst.ToString("yyyy-MM-dd HH:mm") }
+                $usAi = [PSCustomObject]@{ session = $usSession; ver = $aiVer; nWrap = $wraps.Count; text = [string]$aiR.text; model = [string]$aiR.model; made = $nowKst.ToString("yyyy-MM-dd HH:mm") }
                 [IO.File]::WriteAllText($aiPath, (ConvertTo-Json -InputObject $usAi -Depth 3), (New-Object System.Text.UTF8Encoding $false))
             } else {
                 Write-Warning "간밤 미국 증시 AI 요약을 쓰지 않습니다: $($aiR.reason)"
-                $aiFail = [PSCustomObject]@{ session = $usSession; nWrap = $wraps.Count; text = ""; tries = $aiTries + 1; reason = [string]$aiR.reason; made = $nowKst.ToString("yyyy-MM-dd HH:mm") }
+                $aiFail = [PSCustomObject]@{ session = $usSession; ver = $aiVer; nWrap = $wraps.Count; text = ""; tries = $aiTries + 1; reason = [string]$aiR.reason; made = $nowKst.ToString("yyyy-MM-dd HH:mm") }
                 [IO.File]::WriteAllText($aiPath, (ConvertTo-Json -InputObject $aiFail -Depth 3), (New-Object System.Text.UTF8Encoding $false))
             }
         } else { Write-Warning "간밤 미국 증시 AI 요약: 결과 파일이 없습니다(파이썬 실행 실패)" }

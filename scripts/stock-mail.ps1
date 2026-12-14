@@ -248,7 +248,7 @@ $mailCard = "background:#ffffff;border:1px solid #e1e0d9;border-radius:8px;paddi
 $mailSub = "font-size:13.5px;font-weight:700;color:#0b0b0b;"
 $mailBriefHtml = if ($briefRows.Count -or $mailHeadHtml) { "$(Get-MailLabel '오늘의 브리핑')<div style='$mailCard'>$mailHeadHtml<table cellpadding=0 cellspacing=0 style='border-collapse:collapse;'>$($briefRows -join '')</table></div>" } else { "" }
 # 간밤 미국 증시(2026-12-12 요청): 화면 '간밤 미국 증시' 칸과 같은 내용. 3대 지수 등락(평소의 몇 배), 크게 움직인 지표, AI 요약(있을 때),
-# 숫자 표(업종 강약 셋씩, 대형주 기여도, 시장 폭, 같이 본 시장, 그날 일정), 국내 마감 기사 제목 셋(링크), 많이 나온 말.
+# 숫자 표(업종 강약 셋씩, 많이 움직인 대형주, 시장 폭, 같이 본 시장, 그날 일정), 국내 마감 기사 제목 셋(링크), 많이 나온 말.
 # 이유는 기사 제목을 그대로 옮긴 것이다. AI 요약은 숫자를 자료와 맞춰 본 것만 온다. 짧은 사실 문장(brief)은 숫자 표와 같은 내용이라 표가 없을 때만 쓴다.
 $usNightMailHtml = ""
 if ($usNight -and @($usNight.idx).Count) {
@@ -273,12 +273,13 @@ if ($usNight -and @($usNight.idx).Count) {
             [void]$unKv.Add(@("약한 업종", ((@($unSec[-1..-3] | ForEach-Object { & $unSf $_ })) -join ", ")))
         }
     }
+    # 대형주(2026-12-14): 미국 시가총액 상위 10개 중 많이 움직인 셋의 자기 등락률. 지수 기여도(%p)는 종목이 오른 폭으로 읽혀 뺐다(사용자 요청).
     if ($usNight.top -and @($usNight.top.rows).Count) {
-        $unTop3 = @($usNight.top.rows | Sort-Object { [math]::Abs([double]$_.c) } -Descending | Select-Object -First 3)
+        $unTop3 = @($usNight.top.rows | Sort-Object { [math]::Abs([double]$_.d1) } -Descending | Select-Object -First 3 | Sort-Object { [double]$_.d1 } -Descending)
         # 배열 안에서는 쉼표가 + 보다 먼저 묶이므로 두 번째 칸은 통째로 괄호에 넣는다.
-        $unTopTxt = ((@($unTop3 | ForEach-Object { "$(& $unEnc $_.name) <span style='color:$(& $unCol $_.c);'>$(& $unEnc $_.ct)</span>" })) -join ", ") +
-            ". 비중 상위 $($usNight.top.n)개 합 $(& $unEnc $usNight.top.sumT), 나머지 종목 $(& $unEnc $usNight.top.restT)"
-        [void]$unKv.Add(@("대형주 기여도", $unTopTxt))
+        $unTopTxt = ((@($unTop3 | ForEach-Object { "$(& $unEnc $_.name) <span style='color:$(& $unCol $_.d1);'>$(& $unEnc $_.t)</span>" })) -join ", ") +
+            ". 미국 시가총액 상위 $($usNight.top.n)개 중 $($usNight.top.nUp)개 상승"
+        [void]$unKv.Add(@("대형주", $unTopTxt))
     }
     if ($usNight.breadth) {
         $unB = $usNight.breadth
@@ -298,7 +299,7 @@ if ($usNight -and @($usNight.idx).Count) {
     $unAi = if ($usNight.ai -and $usNight.ai.text) { $usNight.ai } else { $null }
     $unFacts = if (@($usNight.brief).Count) { @($usNight.brief) } else { @($usNight.facts | Select-Object -Skip 1) }
     if ($unAi) {
-        $unRows += "<div style='font-size:13.5px;color:#0b0b0b;line-height:1.7;margin-top:8px;word-break:keep-all;'><span style='display:inline-block;font-size:11.5px;font-weight:700;color:#0f766e;background:#e3f1ef;border-radius:4px;padding:0 6px;margin-right:6px;'>AI 요약</span>$(& $unEnc $unAi.text)</div>"
+        $unRows += "<div style='font-size:13.5px;color:#0b0b0b;line-height:1.7;margin-top:8px;word-break:keep-all;'><span style='display:inline-block;font-size:12px;font-weight:700;color:#0f766e;background:#e3f1ef;border-radius:4px;padding:0 6px;margin-right:6px;'>AI 요약</span>$(& $unEnc $unAi.text)</div>"
     } elseif ($unFacts.Count -and -not $unKv.Count) {
         $unRows += "<div style='font-size:13.5px;color:#0b0b0b;line-height:1.7;margin-top:8px;word-break:keep-all;'>$(& $unEnc ($unFacts -join ' '))</div>"
     }
