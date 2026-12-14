@@ -174,17 +174,17 @@
     "crypto": 13.63
   },
   "2026-12-14": {
-    "total": 614,
+    "total": 603,
     "v": 2,
     "nSym": 16,
-    "ai": 16.03,
-    "memory": 3.07,
-    "earnings": 1.44,
-    "target": 4.0,
-    "rates": 3.41,
-    "policy": 0.0,
-    "fx": 0.24,
-    "flow": 3.41,
+    "ai": 15.28,
+    "memory": 3.53,
+    "earnings": 1.54,
+    "target": 4.03,
+    "rates": 3.3,
+    "policy": 0.07,
+    "fx": 0.26,
+    "flow": 3.36,
     "crypto": 13.78
   }
 }
