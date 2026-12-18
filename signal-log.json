@@ -459,24 +459,34 @@
     }
   ],
   "episodes": {
-    "SPCX": {
-      "start": "2026-11-27",
-      "maxLevel": 3,
-      "end": null
-    },
-    "^GSPC": {
-      "start": "2026-12-10",
+    "QQQ": {
+      "start": "2026-12-04",
       "maxLevel": 1,
-      "end": "2026-12-17"
+      "end": null
     },
     "PLTR": {
       "start": "2026-11-06",
       "maxLevel": 3,
       "end": "2026-12-17"
     },
-    "^IXIC": {
-      "start": "2026-11-16",
+    "SPY": {
+      "start": "2026-12-14",
       "maxLevel": 1,
+      "end": "2026-12-17"
+    },
+    "^KS11": {
+      "start": "2026-11-06",
+      "maxLevel": 3,
+      "end": null
+    },
+    "GOOGL": {
+      "start": "2026-11-06",
+      "maxLevel": 3,
+      "end": null
+    },
+    "BTC-KRW": {
+      "start": "2026-11-08",
+      "maxLevel": 3,
       "end": null
     },
     "NVDA": {
@@ -489,6 +499,21 @@
       "maxLevel": 3,
       "end": null
     },
+    "^IXIC": {
+      "start": "2026-11-16",
+      "maxLevel": 1,
+      "end": null
+    },
+    "SPCX": {
+      "start": "2026-11-27",
+      "maxLevel": 3,
+      "end": null
+    },
+    "^GSPC": {
+      "start": "2026-12-10",
+      "maxLevel": 1,
+      "end": "2026-12-17"
+    },
     "MU": {
       "start": "2026-11-06",
       "maxLevel": 3,
@@ -499,38 +524,8 @@
       "maxLevel": 3,
       "end": null
     },
-    "QLD": {
-      "start": "2026-11-06",
-      "maxLevel": 3,
-      "end": null
-    },
-    "SPY": {
-      "start": "2026-12-14",
-      "maxLevel": 1,
-      "end": "2026-12-17"
-    },
-    "MSFT": {
-      "start": "2026-11-19",
-      "maxLevel": 2,
-      "end": null
-    },
-    "GOOGL": {
-      "start": "2026-11-06",
-      "maxLevel": 3,
-      "end": null
-    },
-    "^KS11": {
-      "start": "2026-11-06",
-      "maxLevel": 3,
-      "end": null
-    },
     "SNDK": {
       "start": "2026-11-06",
-      "maxLevel": 3,
-      "end": null
-    },
-    "BTC-KRW": {
-      "start": "2026-11-08",
       "maxLevel": 3,
       "end": null
     },
@@ -539,9 +534,14 @@
       "maxLevel": 3,
       "end": null
     },
-    "QQQ": {
-      "start": "2026-12-04",
-      "maxLevel": 1,
+    "MSFT": {
+      "start": "2026-11-19",
+      "maxLevel": 2,
+      "end": null
+    },
+    "QLD": {
+      "start": "2026-11-06",
+      "maxLevel": 3,
       "end": null
     }
   }
