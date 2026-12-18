@@ -459,8 +459,43 @@
     }
   ],
   "episodes": {
-    "GOOGL": {
+    "^KS11": {
       "start": "2026-11-06",
+      "maxLevel": 3,
+      "end": null
+    },
+    "^GSPC": {
+      "start": "2026-12-10",
+      "maxLevel": 1,
+      "end": "2026-12-17"
+    },
+    "QQQ": {
+      "start": "2026-12-04",
+      "maxLevel": 1,
+      "end": null
+    },
+    "QLD": {
+      "start": "2026-11-06",
+      "maxLevel": 3,
+      "end": null
+    },
+    "SPCX": {
+      "start": "2026-11-27",
+      "maxLevel": 3,
+      "end": null
+    },
+    "MSFT": {
+      "start": "2026-11-19",
+      "maxLevel": 2,
+      "end": null
+    },
+    "SNDK": {
+      "start": "2026-11-06",
+      "maxLevel": 3,
+      "end": null
+    },
+    "BTC-KRW": {
+      "start": "2026-11-08",
       "maxLevel": 3,
       "end": null
     },
@@ -474,7 +509,12 @@
       "maxLevel": 3,
       "end": "2026-12-17"
     },
-    "005930.KS": {
+    "SPY": {
+      "start": "2026-12-14",
+      "maxLevel": 1,
+      "end": "2026-12-17"
+    },
+    "NVDA": {
       "start": "2026-11-06",
       "maxLevel": 3,
       "end": null
@@ -484,13 +524,18 @@
       "maxLevel": 3,
       "end": null
     },
-    "^KS11": {
+    "MU": {
       "start": "2026-11-06",
       "maxLevel": 3,
       "end": null
     },
-    "SPCX": {
-      "start": "2026-11-27",
+    "GOOGL": {
+      "start": "2026-11-06",
+      "maxLevel": 3,
+      "end": null
+    },
+    "005930.KS": {
+      "start": "2026-11-06",
       "maxLevel": 3,
       "end": null
     },
@@ -498,51 +543,6 @@
       "start": "2026-11-08",
       "maxLevel": 3,
       "end": null
-    },
-    "QLD": {
-      "start": "2026-11-06",
-      "maxLevel": 3,
-      "end": null
-    },
-    "NVDA": {
-      "start": "2026-11-06",
-      "maxLevel": 3,
-      "end": null
-    },
-    "QQQ": {
-      "start": "2026-12-04",
-      "maxLevel": 1,
-      "end": null
-    },
-    "SPY": {
-      "start": "2026-12-14",
-      "maxLevel": 1,
-      "end": "2026-12-17"
-    },
-    "SNDK": {
-      "start": "2026-11-06",
-      "maxLevel": 3,
-      "end": null
-    },
-    "BTC-KRW": {
-      "start": "2026-11-08",
-      "maxLevel": 3,
-      "end": null
-    },
-    "MU": {
-      "start": "2026-11-06",
-      "maxLevel": 3,
-      "end": null
-    },
-    "MSFT": {
-      "start": "2026-11-19",
-      "maxLevel": 2,
-      "end": null
-    },
-    "^GSPC": {
-      "start": "2026-12-10",
-      "maxLevel": 1,
-      "end": "2026-12-17"
     }
   }
 }
