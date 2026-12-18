@@ -233,14 +233,14 @@
     "total": 698,
     "v": 2,
     "nSym": 16,
-    "ai": 12.32,
-    "memory": 4.58,
-    "earnings": 5.25,
-    "target": 4.34,
-    "rates": 2.08,
-    "policy": 0.09,
-    "fx": 0.32,
-    "flow": 1.76,
-    "crypto": 15.4
+    "ai": 12.4,
+    "memory": 4.99,
+    "earnings": 5.56,
+    "target": 3.97,
+    "rates": 1.54,
+    "policy": 0.0,
+    "fx": 0.31,
+    "flow": 1.75,
+    "crypto": 15.09
   }
 }
