@@ -289,14 +289,14 @@
     "total": 678,
     "v": 2,
     "nSym": 16,
-    "ai": 9.58,
-    "memory": 4.32,
-    "earnings": 5.88,
-    "target": 3.44,
+    "ai": 9.7,
+    "memory": 4.22,
+    "earnings": 6.04,
+    "target": 3.42,
     "rates": 0.56,
-    "policy": 0.57,
-    "fx": 0.19,
-    "flow": 1.79,
-    "crypto": 15.6
+    "policy": 0.58,
+    "fx": 0.2,
+    "flow": 1.75,
+    "crypto": 15.5
   }
 }
