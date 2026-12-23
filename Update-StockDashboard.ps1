@@ -260,6 +260,10 @@ function Test-ClickbaitTitle {
 
 # 요즘 이슈(고도화 3단계, 2026-11-29): 종목마다 받은 최근 7일 기사 제목을 모두 모은다(화면에는 종목마다 4건만 남김).
 $script:newsPool = New-Object System.Collections.ArrayList
+# 구글 뉴스가 연달아 막히면 남은 검색을 건너뛴다(2026-12-23, work-dashboard 와 같은 방식). 12/18 아침 07:30 실행에서 모든 검색이 503 이라
+# 검색마다 세 번씩 기다리느라 뉴스에만 23분이 걸려 08:00 메일 준비가 07:56 에야 끝났다. 간밤 미국 증시 마감 기사 검색은 따로 묻는다(아래).
+$script:newsConsecThrottle = 0
+$script:newsBreaker = $false
 function Get-NewsHeadlines {
     # Google News RSS 는 관련도순이고 기간을 묻지 않으면 기간을 따지지 않는다. 그래서 앞에서
     # N건을 자르면 "역대 가장 잘 맞는 기사"가 나온다 - work-dashboard 에서 322일, 1,569일 전
@@ -273,18 +277,28 @@ function Get-NewsHeadlines {
     # one bounce emptied a ticker's news for the day. Retry only throttling - other errors will
     # not improve by asking again.
     $content = Get-Prefetched $uri
+    # 연달아 세 검색이 막혔으면 남은 검색은 기다리지 않고 건너뛴다(미리 받아 둔 것은 그대로 쓴다).
+    if (-not $content -and $script:newsBreaker) { return @() }
     for ($try = 1; $try -le 3 -and -not $content; $try++) {
         try {
             $content = (Invoke-WebRequest -Uri $uri -Headers $headers -UseBasicParsing -TimeoutSec 25).Content
         } catch {
             $status = if ($_.Exception.Response) { [int]$_.Exception.Response.StatusCode } else { 0 }
             if (($status -ne 503 -and $status -ne 429) -or $try -eq 3) {
+                if ($status -eq 503 -or $status -eq 429) {
+                    $script:newsConsecThrottle++
+                    if ($script:newsConsecThrottle -ge 3 -and -not $script:newsBreaker) {
+                        $script:newsBreaker = $true
+                        Write-Warning "구글 뉴스가 연달아 응답하지 않아(HTTP $status) 남은 종목 뉴스 검색을 건너뜁니다."
+                    }
+                }
                 Write-Warning "News fetch failed for '$query' (HTTP $status): $($_.Exception.Message)"
                 return @()
             }
             Start-Sleep -Seconds ($try * 4)
         }
     }
+    if ($content) { $script:newsConsecThrottle = 0 }
     try {
         [xml]$rss = $content
         $items = @($rss.rss.channel.item)
