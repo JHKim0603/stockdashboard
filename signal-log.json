@@ -459,29 +459,24 @@
     }
   ],
   "episodes": {
-    "MSFT": {
-      "start": "2026-11-19",
-      "maxLevel": 2,
-      "end": null
-    },
-    "005930.KS": {
-      "start": "2026-11-06",
-      "maxLevel": 3,
-      "end": null
-    },
-    "PLTR": {
-      "start": "2026-11-06",
-      "maxLevel": 3,
-      "end": "2026-12-17"
-    },
     "ETH-USD": {
       "start": "2026-11-08",
       "maxLevel": 3,
       "end": null
     },
-    "^IXIC": {
-      "start": "2026-11-16",
-      "maxLevel": 1,
+    "SNDK": {
+      "start": "2026-11-06",
+      "maxLevel": 3,
+      "end": null
+    },
+    "MSFT": {
+      "start": "2026-11-19",
+      "maxLevel": 2,
+      "end": null
+    },
+    "^KS11": {
+      "start": "2026-11-06",
+      "maxLevel": 3,
       "end": null
     },
     "QQQ": {
@@ -489,8 +484,8 @@
       "maxLevel": 1,
       "end": null
     },
-    "SPCX": {
-      "start": "2026-11-27",
+    "BTC-KRW": {
+      "start": "2026-11-08",
       "maxLevel": 3,
       "end": null
     },
@@ -499,12 +494,27 @@
       "maxLevel": 1,
       "end": "2026-12-17"
     },
-    "BTC-KRW": {
-      "start": "2026-11-08",
+    "SPY": {
+      "start": "2026-12-14",
+      "maxLevel": 1,
+      "end": "2026-12-17"
+    },
+    "MU": {
+      "start": "2026-11-06",
       "maxLevel": 3,
       "end": null
     },
-    "^KS11": {
+    "^IXIC": {
+      "start": "2026-11-16",
+      "maxLevel": 1,
+      "end": null
+    },
+    "NVDA": {
+      "start": "2026-11-06",
+      "maxLevel": 3,
+      "end": null
+    },
+    "005930.KS": {
       "start": "2026-11-06",
       "maxLevel": 3,
       "end": null
@@ -514,13 +524,13 @@
       "maxLevel": 3,
       "end": null
     },
-    "SNDK": {
+    "GOOGL": {
       "start": "2026-11-06",
       "maxLevel": 3,
       "end": null
     },
-    "NVDA": {
-      "start": "2026-11-06",
+    "SPCX": {
+      "start": "2026-11-27",
       "maxLevel": 3,
       "end": null
     },
@@ -529,20 +539,10 @@
       "maxLevel": 3,
       "end": null
     },
-    "MU": {
+    "PLTR": {
       "start": "2026-11-06",
       "maxLevel": 3,
-      "end": null
-    },
-    "SPY": {
-      "start": "2026-12-14",
-      "maxLevel": 1,
       "end": "2026-12-17"
-    },
-    "GOOGL": {
-      "start": "2026-11-06",
-      "maxLevel": 3,
-      "end": null
     }
   }
 }
