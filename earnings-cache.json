@@ -1,6 +1,6 @@
 {
   "GOOGL": {
-    "fetched": "2026-12-17",
+    "fetched": "2026-12-24",
     "data": {
       "date": "2027-02-03",
       "confirmed": false,
@@ -14,7 +14,7 @@
     ]
   },
   "MSFT": {
-    "fetched": "2026-12-17",
+    "fetched": "2026-12-24",
     "data": {
       "date": "2027-01-27",
       "confirmed": false,
@@ -28,22 +28,27 @@
     ]
   },
   "MU": {
-    "fetched": "2026-12-17",
+    "fetched": "2026-12-24",
     "data": {
-      "date": "2026-12-17",
-      "confirmed": true,
-      "timing": "장 마감 후"
+      "date": "2027-03-24",
+      "confirmed": false,
+      "timing": null
     },
     "past": [
       "2025-12-17",
       "2026-03-18",
       "2026-06-24",
-      "2026-09-30"
+      "2026-09-30",
+      "2026-12-17"
     ]
   },
   "NVDA": {
-    "fetched": "2026-12-17",
-    "data": null,
+    "fetched": "2026-12-24",
+    "data": {
+      "date": "2027-02-24",
+      "confirmed": false,
+      "timing": null
+    },
     "past": [
       "2026-02-25",
       "2026-05-20",
@@ -52,7 +57,7 @@
     ]
   },
   "PLTR": {
-    "fetched": "2026-12-17",
+    "fetched": "2026-12-24",
     "data": {
       "date": "2027-02-01",
       "confirmed": false,
@@ -66,9 +71,9 @@
     ]
   },
   "SNDK": {
-    "fetched": "2026-12-17",
+    "fetched": "2026-12-24",
     "data": {
-      "date": "2027-02-04",
+      "date": "2027-02-10",
       "confirmed": false,
       "timing": null
     },
@@ -80,13 +85,14 @@
     ]
   },
   "SPCX": {
-    "fetched": "2026-12-17",
+    "fetched": "2026-12-24",
     "data": {
-      "date": "2027-01-19",
+      "date": "2027-02-09",
       "confirmed": false,
       "timing": null
     },
     "past": [
+      "2026-05-07",
       "2026-08-04",
       "2026-10-20"
     ]
