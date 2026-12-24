@@ -35,7 +35,7 @@ Local stock-summary dashboard. No backend, no build step — just PowerShell + a
   a "최근 이슈" news list (real article titles/links, not AI-written summaries), 실적/목표주가
   popups. See "What's on the page" below.
 - `earnings-cache.json` — next earnings dates as fetched by the day's (KST) first run; later runs
-  that day reuse them instead of asking Nasdaq again. Committed back by the workflow.
+  that day reuse them instead of asking Yahoo again (Nasdaq until 2026-12-24). Committed back by the workflow.
 - `signal-log.json` — 신호 실전 기록부(신호가 켜진 날짜·종가·시장 지수 값, 분할 단계 구간). 스크립트가 쓰고 workflow 가 커밋합니다.
 - `news-filter.ps1` — 뉴스 제목 거르기(`Test-SpamHeadline`). work-dashboard 와 같은 파일이며 워크플로가 서로 비교합니다.
 - `target-cache.json` — 증권사 목표주가 평균의 날짜별 기록(종목마다 한 줄, 400일치). 전 기록과 비교해 바뀐 날을 알리는 데
@@ -144,7 +144,7 @@ Local stock-summary dashboard. No backend, no build step — just PowerShell + a
   전 기록보다 1% 넘게 바뀌면 그날 지금 주목할 점에 올립니다. 카드의 목표주가 옆에는 2주 안에 바뀐 날과 폭을 적습니다
   (예: `10/30 5.4% 상향`). 기록이 60일 넘게 쌓이면 '기록을 모은 N일 중 가장 높습니다'도 붙습니다. 기록은 첫 실행부터 쌓이므로
   첫날에는 비교할 값이 없습니다.
-- **다가오는 일정 (120일)**: 미국 종목 실적 발표일(Nasdaq/Zacks)과 `market-calendar.json` 의 시장 일정(FOMC, 미국 CPI,
+- **다가오는 일정 (120일)**: 미국 종목 실적 발표일(Yahoo Finance, 2026-12-23까지는 Nasdaq/Zacks)과 `market-calendar.json` 의 시장 일정(FOMC, 미국 CPI,
   한국은행 금통위, 미국·한국 증시 휴장일)을 날짜순 한 목록으로 보여 줍니다. **`market-calendar.json` 은 매년 초에 그해 일정을
   더해야 합니다**(2027년 한국 증시 설 연휴는 한국거래소 발표 뒤 추가).
 - **카드 구역과 바로가기**: 카드를 분야별 구역으로 나누고, 위에 [한눈 요약]·[수익률 비교]·[일정]·분야별 바로가기가 따라옵니다.
@@ -809,6 +809,31 @@ Local stock-summary dashboard. No backend, no build step — just PowerShell + a
   - 같은 날 업무 대시보드 메일에 '자동 실행 점검' 상자를 넣어, 이 대시보드의 마지막 실행이 실패했거나 메일이 빠진 날, AI 요약 토큰(2027-12-12 무렵 만료) 만료 30일 안에는
     업무 메일 맨 위에 적힙니다.
 
+- **간밤 숫자 바로잡기, 실적 발표일, 빚투, 체크아웃 (2026-12-24)**: 사용자 요청: "또 개선해야할 부분있는지 찾아봐" → 점검 결과 4가지를 보고했고
+  "적용해줘"에 따라 넣었습니다.
+  - 찾은 것 1, 12/24(목) 08:00 메일의 간밤 미국 증시 숫자가 틀렸습니다. 그날 07:30 에 받은 Yahoo 일봉에 12/22(화)가 모든 미국 종목에서 빠져 있어
+    12/23 을 12/21 과 비교했습니다. 메일에는 나스닥 보합(실제 +1.1%), S&P 500 +0.4%(실제 +0.8%), 엔비디아 −0.5%(실제 +4.4%), 정보기술 업종 −1.1%
+    (실제 +1.3%)가 나갔고 AI 요약도 이 숫자로 쓰였습니다. 빠진 날을 찾던 `Get-MissedDay` 는 다른 종목에 그날 봉이 있을 때만 알아채서 모두 함께 빠진 날은
+    못 봤습니다. 숫자가 바로잡힌 뒤 실행도 07:30 에 쓴 AI 요약을 그대로 다시 써서, 화면에서는 요약이 바로 위 숫자와 반대 말을 했습니다.
+    12/16 이후 메일 7통 중 처음입니다.
+  - 고친 것 1: 종목마다 마지막 봉의 앞 거래일(주말과 `market-calendar.json` 의 휴장일을 뺀 날, 조기 폐장은 거래일)이 있는지 직접 보고, 없으면 range=1d
+    응답의 앞 거래일 종가(`chartPreviousClose`)로 그날 봉을 채웁니다(`Repair-PrevSession`, 카드와 시장 띠, 간밤 미국 증시가 받는 모든 시세). 그 값이 남은 앞 봉과
+    같으면 달력에 없는 휴장으로 보고 그대로 둡니다. 채우지 못하면 카드와 시장 띠는 전처럼 '2일 치'로 적고, 간밤 미국 증시는 그 등락을 쓰지 않습니다.
+    마감 기사 넷 이상이 같은 지수를 비슷한 숫자로 적었는데 이 칸의 숫자와 다르면 시세 자료를 의심해 AI 요약을 쓰지 않고 칸 아래에 그렇게 적습니다.
+    AI 요약을 다시 쓸 때는 근거 숫자(지수, 업종, 대형주, 같이 본 시장)가 그때와 같은지 보고(`basis`, usnight-ai.json), 다르면 새로 씁니다.
+  - 찾은 것 2, 실적 발표일이 12/17 값에 멈춰 있었습니다. Nasdaq 공개 엔드포인트가 연결만 되고 답을 주지 않아(GitHub 실행과 이 PC 모두) 실행마다
+    종목 7개 × 두 번 × 15초를 기다렸고, 마이크론의 12/17 발표가 지난 발표일 기록에서 빠졌으며 엔비디아는 다음 발표일이 비어 있었습니다.
+  - 고친 것 2: Yahoo quoteSummary 로 바꿨습니다(세션 쿠키와 crumb 를 실행마다 한 번 받음). 다음 발표일과 지난 4번 발표일을 한 번에 받습니다.
+    확정된 날짜만 시각이 맞아(JPM 동부시간 08:30, 페덱스 16:00 으로 확인) 그때만 '장 시작 전'·'장 마감 후'를 붙입니다. Yahoo 인증부터 막힌 실행은 나머지 종목을
+    묻지 않고 저장값을 씁니다. 이 PC 에서 9종목을 2.8초에 받았고 마이크론 12/17 이 기록에 들어갔습니다.
+  - 찾은 것 3, 빚투(신용융자)가 12/3 값에 멈춰 있었습니다. 금융투자협회가 11/27 부터 GitHub 실행에 응답하지 않아서입니다. 12/11 에는 네이버 값이
+    1.6~1.7% 적게 집계돼 잇지 않기로 했는데, 그사이 네이버 기준으로 5.5% 늘어난 것을 화면이 보여 주지 못했습니다.
+  - 고친 것 3: 예탁금을 받는 네이버 응답의 creditLoan 에 두 값이 함께 있는 마지막 날(12/3)의 비율(1.0168, funds-cache.json 의 creditRatio)을 곱해 잇고,
+    화면의 증시 자금 설명에 그렇게 적습니다. 금융투자협회가 다시 응답하면 그쪽 3년치가 통째로 덮습니다. 미수금과 선물예수금은 다른 출처가 없어 그대로입니다.
+    협회가 막힌 것처럼 꾸며 돌려 보니 12/3 245,676억 원 다음 날이 246,018억 원으로 끊김 없이 이어졌습니다.
+  - 찾은 것 4, 08시 메일 실행이 끝나기를 기다린 다음 실행의 캐시 커밋이 충돌로 버려졌습니다(12/14 이후 3번). 예약 실행은 예약이 걸린 때의 커밋을 받아
+    앞 실행의 커밋을 못 본 채 시작했기 때문입니다. 체크아웃이 시작할 때의 최신 커밋을 받게 했습니다(`ref: ${{ github.ref_name }}`, 부동산·업무 대시보드도 같음).
+
 ## Usage
 
 Double-click `run.bat`, or:
@@ -855,11 +880,15 @@ Add `AlertBelow` and/or `AlertAbove` to an entry, in the ticker's own currency:
 
 ### Next earnings date (다음 실적 발표일)
 
-US listings get their next report date from Nasdaq's public analyst endpoint (Zacks data):
-`확정` when the company has announced it, `추정` when Zacks projects it from past reporting dates
-(that one can move). Dates are US local. Within 3 days it goes into the email subject. Korean
+US listings get their next report date from Yahoo Finance's quoteSummary (`calendarEvents`, and the
+last four report dates from `earnings.earningsChart.quarterly[].reportedDate`). It answers only with a
+session cookie (from fc.yahoo.com) and a crumb (`/v1/test/getcrumb`), fetched once per run.
+`확정` when the company has announced it, `추정` when it is projected from past reporting dates
+(that one can move). Only a confirmed date carries a meaningful time, so `장 시작 전` / `장 마감 후`
+is shown only then. Dates are US local. Within 3 days it goes into the email subject. Korean
 listings have no free source for 잠정실적 dates, so they keep showing the next quarter only.
-Yahoo's calendar endpoints were tried first and answer 401 without a session crumb.
+Until 2026-12-23 this came from Nasdaq's public analyst endpoint (Zacks data); from 12/17 it accepted
+the connection but never answered (from GitHub and from a home PC alike), so it was replaced.
 
 The date is fetched **once a day** (the first run, KST) and cached in `earnings-cache.json` —
 the endpoint takes 1–3 s per ticker, which was a quarter of a run, and a date moves every few

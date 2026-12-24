@@ -576,35 +576,64 @@ function Get-ConsensusSnapshot {
     }
 }
 
-# Next earnings date for US listings, from Nasdaq's public analyst endpoint (Zacks data). Yahoo's
-# calendar endpoints now answer 401 without a session crumb, so they are not an option for a
-# scheduled script. The response distinguishes a date the company has announced ("is expected")
-# from one Zacks projects off past reporting dates ("is estimated ... derived from an algorithm"),
-# and the page keeps that difference visible - an estimate can move by weeks.
+# 미국 종목의 다음 실적 발표일과 지난 발표일(2026-12-24 Nasdaq 에서 Yahoo 로 바꿈).
+# 전에는 Nasdaq 공개 엔드포인트(Zacks 자료)를 썼는데, 12/17 부터 연결만 되고 답을 주지 않아(GitHub 실행과 이 PC 모두)
+# 실행마다 종목 7개 x 두 번 x 15초를 기다렸고 발표일이 12/17 값에 멈췄다(마이크론 12/17 발표가 기록에서 빠짐).
+# Yahoo 의 quoteSummary 는 세션 쿠키와 crumb 가 있어야 답한다(없으면 401). fc.yahoo.com 에서 쿠키를 받고(404 가 정상)
+# /v1/test/getcrumb 로 crumb 를 받아 한 번만 쓴다. calendarEvents 에 다음 발표일(추정 여부 isEarningsDateEstimate),
+# earnings.earningsChart.quarterly 에 지난 4번의 발표일(reportedDate)이 있다. 회사가 날짜를 발표한(확정) 경우만
+# 시각이 의미 있어(JPM 08:30, 페덱스 16:00 동부시간으로 확인) 그때만 '장 시작 전'·'장 마감 후'를 붙인다.
 #
 # Korean listings have no free equivalent: 잠정실적 dates are not published ahead of the filing,
 # so those cards keep showing the next quarter only.
-function Get-EarningsDate {
-    # 실패하면 던진다 - 아래 캐시가 '발표일 없음'과 '조회 실패'를 구분해야 해서다.
+$script:yhSession = $null; $script:yhCrumb = $null; $script:yhDown = $false
+$script:yhNy = $null
+foreach ($tzId in @("America/New_York", "Eastern Standard Time")) { try { $script:yhNy = [TimeZoneInfo]::FindSystemTimeZoneById($tzId); break } catch {} }
+function Get-YahooCrumb {
+    if ($script:yhCrumb) { return $script:yhCrumb }
+    if ($script:yhDown) { throw "이번 실행은 Yahoo 인증 값(crumb)을 받지 못했습니다" }
+    try {
+        $script:yhSession = New-Object Microsoft.PowerShell.Commands.WebRequestSession
+        # 쿠키만 받는다. 이 주소는 404 를 돌려주는 것이 정상이라 오류는 넘긴다.
+        try { $null = Invoke-WebRequest -Uri "https://fc.yahoo.com" -WebSession $script:yhSession -Headers $headers -UseBasicParsing -TimeoutSec 15 } catch { }
+        $c = [string](Invoke-WebRequest -Uri "https://query2.finance.yahoo.com/v1/test/getcrumb" -WebSession $script:yhSession -Headers $headers -UseBasicParsing -TimeoutSec 15).Content
+        if (-not $c -or $c.Length -gt 40 -or $c -match '[\s<{]') { throw "crumb 응답이 이상합니다" }
+        $script:yhCrumb = $c.Trim()
+    } catch { $script:yhDown = $true; throw }
+    $script:yhCrumb
+}
+function Get-EarningsYahoo {
+    # 실패하면 던진다 - 아래 캐시가 '발표일 없음'과 '조회 실패'를 구분해야 해서다. next 는 없을 수 있다($null).
     param($symbol)
-    $nasdaqHeaders = @{
-        "User-Agent"      = $headers["User-Agent"]
-        "Accept"          = "application/json, text/plain, */*"
-        "Accept-Language" = "en-US,en;q=0.9"
+    $crumb = Get-YahooCrumb
+    $resp = Invoke-RestMethod -Uri "https://query2.finance.yahoo.com/v10/finance/quoteSummary/$([uri]::EscapeDataString($symbol))?modules=calendarEvents,earnings&crumb=$([uri]::EscapeDataString($crumb))" -WebSession $script:yhSession -Headers $headers -TimeoutSec 15
+    $res = @($resp.quoteSummary.result)[0]
+    if (-not $res) { throw "quoteSummary 결과가 비어 있습니다" }
+    $ce = $res.calendarEvents.earnings
+    $next = $null
+    $ed = @($ce.earningsDate)[0]
+    if ($ed -and $ed.raw) {
+        $et = [DateTimeOffset]::FromUnixTimeSeconds([long]$ed.raw)
+        if ($script:yhNy) { $et = [TimeZoneInfo]::ConvertTime($et, $script:yhNy) }
+        $confirmed = -not [bool]$ce.isEarningsDateEstimate
+        $timing = $null
+        if ($confirmed -and $script:yhNy) {
+            if ($et.TimeOfDay -lt [TimeSpan]::FromMinutes(570)) { $timing = "장 시작 전" } elseif ($et.TimeOfDay -ge [TimeSpan]::FromHours(16)) { $timing = "장 마감 후" }
+        }
+        $nd = $et.ToString("yyyy-MM-dd")
+        # 지난 날짜가 남아 있으면(발표 직후 Yahoo 가 아직 다음 날짜로 바꾸지 않음) 다음 발표일로 쓰지 않는다.
+        if ($nd -ge ($(if ($script:yhNy) { [TimeZoneInfo]::ConvertTime([DateTimeOffset]::UtcNow, $script:yhNy) } else { [DateTimeOffset]::UtcNow })).ToString("yyyy-MM-dd")) {
+            $next = [PSCustomObject]@{ date = $nd; confirmed = $confirmed; timing = $timing }
+        }
     }
-    $resp = Invoke-RestMethod -Uri "https://api.nasdaq.com/api/analyst/$([uri]::EscapeDataString($symbol))/earnings-date" -Headers $nasdaqHeaders -TimeoutSec 15
-    $text = [string]$resp.data.reportText
-    $m = [regex]::Match($text, 'on\s+(\d{2})/(\d{2})/(\d{4})')
-    if (-not $m.Success) { return $null }
-    $timing = if ($text -match 'after market close') { "장 마감 후" } elseif ($text -match 'before market open') { "장 시작 전" } else { $null }
-    [PSCustomObject]@{
-        date      = "$($m.Groups[3].Value)-$($m.Groups[1].Value)-$($m.Groups[2].Value)"
-        confirmed = ($text -match 'is expected')
-        timing    = $timing
-    }
+    $past = @(foreach ($q in @($res.earnings.earningsChart.quarterly)) {
+        $f = [string]$q.reportedDate.fmt
+        if ($f -match '^\d{4}-\d{2}-\d{2}$') { $f }
+    })
+    [PSCustomObject]@{ next = $next; past = $past }
 }
 
-# 실적 발표일은 하루 한 번만 묻는다. 종목당 1~3초인 이 엔드포인트가 실행 시간의 4분의 1 이었는데,
+# 실적 발표일은 하루 한 번만 묻는다. 종목당 1~3초인 발표일 조회(그때는 Nasdaq)가 실행 시간의 4분의 1 이었는데,
 # 발표일은 며칠에 한 번 바뀔 뿐이고 실행은 아침마다 네 번이다. 그날(KST) 첫 실행이 받아
 # earnings-cache.json 에 두고(워크플로가 커밋) 나머지 실행은 그것을 쓴다. 조회가 실패한 날에는
 # 아직 지나지 않은 예전 발표일을 그대로 보여 준다 - 빈칸보다 하루 묵은 날짜가 낫다.
@@ -621,38 +650,22 @@ if (Test-Path $earningsCachePath) {
 }
 $script:earningsCacheOriginal = if (Test-Path $earningsCachePath) { [System.IO.File]::ReadAllText($earningsCachePath) } else { "" }
 
-function Get-EarningsPast {
-    # 지난 실적 발표일(최근 4번). Nasdaq 공개 엔드포인트의 실적 서프라이즈 표에 발표일(dateReported)이 있다(인증키 없음, 2026-11-29 확인).
-    param($symbol)
-    $nasdaqHeaders = @{ "User-Agent" = $headers["User-Agent"]; "Accept" = "application/json, text/plain, */*"; "Accept-Language" = "en-US,en;q=0.9" }
-    $resp = Invoke-RestMethod -Uri "https://api.nasdaq.com/api/company/$([uri]::EscapeDataString($symbol))/earnings-surprise" -Headers $nasdaqHeaders -TimeoutSec 15
-    @(foreach ($r in @($resp.data.earningsSurpriseTable.rows)) {
-        $m = [regex]::Match([string]$r.dateReported, '^(\d{1,2})/(\d{1,2})/(\d{4})$')
-        if ($m.Success) { "{0}-{1:00}-{2:00}" -f [int]$m.Groups[3].Value, [int]$m.Groups[1].Value, [int]$m.Groups[2].Value }
-    })
-}
-
 function Get-EarningsDateCached {
     # 다음 발표일과 함께 지난 발표일(past, 최근 12번까지)을 쌓는다. '실적 발표 전후 이틀' 반응(과거와 비교, 일정의 볼 점)에 쓴다(2026-11-29).
+    # 받지 못한 날은 저장값을 그대로 두고, 아직 지나지 않은 예전 다음 발표일을 보여 준다.
     param($symbol)
     $hit = $script:earningsCache[$symbol]
-    $hasPast = $hit -and $hit.PSObject.Properties['past']
-    if ($hit -and $hit.fetched -eq $todayKstStr -and $hasPast) { return $hit.data }
-    $past = @(if ($hasPast) { @($hit.past) })
-    try { $past = @(@($past) + @(Get-EarningsPast -symbol $symbol) | Where-Object { $_ } | Sort-Object -Unique | Select-Object -Last 12) }
-    catch { Write-Warning "지난 실적 발표일 '$symbol' 을 받지 못했습니다: $($_.Exception.Message)" }
-    if ($hit -and $hit.fetched -eq $todayKstStr) {
-        # 다음 발표일은 오늘 이미 받았고 지난 발표일만 처음 받는 경우(이 기능을 넣은 날)
-        $script:earningsCache[$symbol] = [PSCustomObject]@{ fetched = $hit.fetched; data = $hit.data; past = $past }
-        return $hit.data
-    }
+    if ($hit -and $hit.fetched -eq $todayKstStr -and $hit.PSObject.Properties['past']) { return $hit.data }
+    $past = @(if ($hit -and $hit.PSObject.Properties['past']) { @($hit.past) })
     try {
-        $data = Get-EarningsDate -symbol $symbol
-        $script:earningsCache[$symbol] = [PSCustomObject]@{ fetched = $todayKstStr; data = $data; past = $past }
-        return $data
+        $y = Get-EarningsYahoo -symbol $symbol
+        $past = @(@($past) + @($y.past) | Where-Object { $_ } | Sort-Object -Unique | Select-Object -Last 12)
+        $script:earningsCache[$symbol] = [PSCustomObject]@{ fetched = $todayKstStr; data = $y.next; past = $past }
+        return $y.next
     } catch {
-        Write-Warning "Earnings date fetch failed for '$symbol': $($_.Exception.Message)"
-        if ($hit) { $script:earningsCache[$symbol] = [PSCustomObject]@{ fetched = $hit.fetched; data = $hit.data; past = $past } }
+        # Yahoo 인증부터 막힌 실행은 종목마다 같은 경고를 남기지 않는다.
+        if (-not $script:yhWarned) { Write-Warning "실적 발표일 '$symbol' 을 받지 못했습니다(저장값을 씀): $($_.Exception.Message)" }
+        if ($script:yhDown) { $script:yhWarned = $true }
         if ($hit -and $hit.data -and [string]$hit.data.date -ge $todayKstStr) { return $hit.data }
         return $null
     }
@@ -669,6 +682,76 @@ function Save-EarningsCache {
     if ($json -ne $script:earningsCacheOriginal) {
         [System.IO.File]::WriteAllText($earningsCachePath, $json, (New-Object System.Text.UTF8Encoding $false))
     }
+}
+
+function Get-MarketOf {
+    param([string]$sym, [string]$kind)
+    if ($sym -match '\.K[SQ]$|^\^K[SQ]11$') { "kr" } elseif ($kind -eq "crypto" -or $sym -match '-(KRW|USD)$|=X$') { "" } else { "us" }
+}
+
+# 앞 거래일 봉이 빠진 날 채우기(2026-12-24). 그날 07:30 실행에서 Yahoo 일봉에 12/22(화)가 모든 미국 종목에서 빠져 있어
+# 12/23 을 12/21 과 비교했다. 메일의 간밤 미국 증시에 나스닥 '보합'(실제 +1.1%), 엔비디아 −0.5%(실제 +4.4%)가 나갔다.
+# 아래 Get-MissedDay 는 다른 종목에 그날 봉이 있을 때만 빠진 날을 찾아서, 모든 종목이 함께 빠지면 알아채지 못한다.
+# 그래서 종목마다 마지막 봉의 앞 거래일(주말과 market-calendar.json 의 휴장일을 뺀 날)이 있는지 직접 본다.
+# 없으면 range=1d 응답의 chartPreviousClose(앞 거래일 종가, 일봉 배열과 따로 온다)로 그날 봉을 채운다.
+# 그 값이 남은 앞 봉 종가와 같으면 달력에 없는 휴장으로 보고 그대로 둔다. 받지 못하면 그 종목의 빠진 날($script:gapUnfilled)로 남겨
+# 하루 등락 대신 '이틀 치'로 적거나(카드, 시장 띠) 그날 등락을 쓰지 않는다(간밤 미국 증시).
+$script:mktClosed = @{ us = @{}; kr = @{} }
+try {
+    $calG = Get-Content -Raw -Encoding UTF8 (Join-Path $root "market-calendar.json") | ConvertFrom-Json
+    foreach ($e in @($calG.events | Where-Object { [string]$_.kind -eq "휴장" -and [string]$_.title -notmatch '조기' })) {
+        if ([string]$e.market -match '미국') { $script:mktClosed.us[[string]$e.date] = $true }
+        if ([string]$e.market -match '한국') { $script:mktClosed.kr[[string]$e.date] = $true }
+    }
+} catch { Write-Warning "market-calendar.json 을 읽지 못해 휴장일 없이 앞 거래일을 셉니다: $($_.Exception.Message)" }
+$script:gapUnfilled = @{}
+$script:gapClosed = @{}
+$script:gapFilled = 0
+function Get-PrevSessionDate {
+    param([string]$d, [string]$mk)
+    $dt = [datetime]::ParseExact($d, "yyyy-MM-dd", [Globalization.CultureInfo]::InvariantCulture)
+    for ($k = 1; $k -le 10; $k++) {
+        $p = $dt.AddDays(-$k)
+        if ($p.DayOfWeek -eq [DayOfWeek]::Saturday -or $p.DayOfWeek -eq [DayOfWeek]::Sunday) { continue }
+        $ps = $p.ToString("yyyy-MM-dd")
+        if ($script:mktClosed[$mk] -and $script:mktClosed[$mk].ContainsKey($ps)) { continue }
+        return $ps
+    }
+    $null
+}
+function Repair-PrevSession {
+    # $pairs: Date·Close(카드는 Low·Vol 도) 목록. 고친 목록을 내보낸다(부르는 쪽에서 @() 로 받는다).
+    param($pairs, [string]$sym, [string]$mk)
+    $script:gapUnfilled.Remove($sym)
+    $ps = @($pairs)
+    if (-not $mk -or $ps.Count -lt 2) { return $ps }
+    $exp = Get-PrevSessionDate ([string]$ps[-1].Date) $mk
+    if (-not $exp -or $exp -le [string]$ps[-2].Date) { return $ps }
+    # 같은 날을 두 종목이 휴장으로 확인했으면 나머지는 묻지 않는다(달력에 없는 휴장일에 종목마다 한 번씩 묻지 않게).
+    if ([int]$script:gapClosed["$mk|$exp"] -ge 2) { return $ps }
+    try {
+        $m = (Invoke-RestMethod -Uri "https://query1.finance.yahoo.com/v8/finance/chart/$([uri]::EscapeDataString($sym))?interval=1d&range=1d" -Headers $headers -TimeoutSec 15).chart.result[0].meta
+    } catch {
+        Write-Warning "${sym}: $exp 봉이 빠졌는데 앞 거래일 종가를 받지 못했습니다: $($_.Exception.Message)"
+        $script:gapUnfilled[$sym] = $exp
+        return $ps
+    }
+    $md = if ($m.regularMarketTime) { [DateTimeOffset]::FromUnixTimeSeconds([long]$m.regularMarketTime).ToOffset([TimeSpan]::FromSeconds([int]$m.gmtoffset)).ToString("yyyy-MM-dd") } else { "" }
+    $pc = [double]$m.chartPreviousClose
+    if ($md -ne [string]$ps[-1].Date -or $pc -le 0) {
+        Write-Warning "${sym}: $exp 봉이 빠졌는데 앞 거래일 종가가 마지막 봉($([string]$ps[-1].Date))과 맞지 않아 채우지 않습니다"
+        $script:gapUnfilled[$sym] = $exp
+        return $ps
+    }
+    $pc = [math]::Round($pc, 2)
+    if ([math]::Abs($pc - [double]$ps[-2].Close) -le [math]::Max(0.005, [math]::Abs($pc) * 0.00002)) {
+        $script:gapClosed["$mk|$exp"] = 1 + [int]$script:gapClosed["$mk|$exp"]
+        return $ps
+    }
+    $add = if ($ps[-1].PSObject.Properties['Low']) { [PSCustomObject]@{ Date = $exp; Close = $pc; Low = $pc; Vol = 0 } } else { [PSCustomObject]@{ Date = $exp; Close = $pc } }
+    Write-Host "  (${sym}: $exp 봉이 일봉에 빠져 있어 앞 거래일 종가로 채움: $pc)"
+    $script:gapFilled++
+    @($ps[0..($ps.Count - 2)]) + $add + $ps[-1]
 }
 
 function Get-StockSnapshot {
@@ -723,6 +806,8 @@ function Get-StockSnapshot {
                 Vol = $(if ($meta.regularMarketVolume) { [double]$meta.regularMarketVolume } else { 0 }) }
         }
     }
+    # 앞 거래일 봉이 빠졌으면 채운다(2026-12-24, 위 Repair-PrevSession 설명). 채운 날의 거래량은 0 으로 둔다.
+    $pairs = @(Repair-PrevSession $pairs $cfg.Symbol (Get-MarketOf $cfg.Symbol $(if ($cfg.IsCrypto) { "crypto" } else { "" })))
 
     $fullSeries = @($pairs.Close)
     $fullLows   = @($pairs.Low)
@@ -1379,7 +1464,9 @@ function Get-StripSeries {
             $md = [DateTimeOffset]::FromUnixTimeSeconds($r.meta.regularMarketTime).ToOffset($off).ToString("yyyy-MM-dd")
             if ($pairs.Count -eq 0 -or $md -gt $pairs[-1].Date) { $pairs += [PSCustomObject]@{ Date = $md; Close = [math]::Round([double]$r.meta.regularMarketPrice, 2) } }
         }
-        [PSCustomObject]@{ dates = @($pairs.Date); series = @($pairs.Close) }
+        $pairs = @(Repair-PrevSession $pairs $sym (Get-MarketOf $sym ""))
+        # gap: 채우지 못한 앞 거래일(간밤 미국 증시가 그날 등락을 쓰지 않는 기준).
+        [PSCustomObject]@{ dates = @($pairs.Date); series = @($pairs.Close); gap = [string]$script:gapUnfilled[$sym] }
     } catch {
         Write-Warning "시장 띠 '$sym' 을 받지 못했습니다: $($_.Exception.Message)"
         $null
@@ -1387,10 +1474,7 @@ function Get-StripSeries {
 }
 # 시세가 빠진 날: Yahoo 가 어떤 날 봉의 종가를 비워 보내면(2026-11-10 코스피) 그날을 건너뛰어, 이틀 치 변화를 '하루 4.6%'로 적었다.
 # 같은 시장 종목들의 최근 날짜를 모아, 마지막 두 봉 사이에 다른 종목은 거래한 날이 있으면 그날을 남긴다(d1Gap).
-function Get-MarketOf {
-    param([string]$sym, [string]$kind)
-    if ($sym -match '\.K[SQ]$|^\^K[SQ]11$') { "kr" } elseif ($kind -eq "crypto" -or $sym -match '-(KRW|USD)$|=X$') { "" } else { "us" }
-}
+# 앞 거래일 봉을 받는 단계(Repair-PrevSession)에서 채우지 못한 날도 같이 남긴다(Get-MarketOf 는 그 함수 앞에 있다).
 $sessionDays = @{ kr = @{}; us = @{} }
 foreach ($s0 in $stocks) {
     $mk0 = Get-MarketOf $s0.symbol $s0.kind
@@ -1405,6 +1489,7 @@ function Get-MissedDay {
 }
 foreach ($s0 in $stocks) {
     $miss = Get-MissedDay $s0.dates (Get-MarketOf $s0.symbol $s0.kind)
+    if (-not $miss -and $script:gapUnfilled[$s0.symbol]) { $miss = [string]$script:gapUnfilled[$s0.symbol] }
     $s0 | Add-Member -NotePropertyName d1Gap -NotePropertyValue ([string]$miss) -Force
     if ($miss) { Write-Warning "$($s0.name): $miss 시세가 빠져 하루 등락이 이틀 치입니다." }
 }
@@ -1632,12 +1717,17 @@ try {
                 [System.IO.File]::WriteAllText($fundsCachePath, (ConvertTo-Json -InputObject $fundsCache -Depth 4 -Compress), (New-Object System.Text.UTF8Encoding $false))
             } catch { Write-Warning "funds-cache.json 에 실패 시작일을 적지 못했습니다: $($_.Exception.Message)" }
         }
-        # 금융투자협회 값의 마지막 날: 예탁금 말고 다른 항목에 값이 있는 마지막 날짜. 저장값 뒤에는 전에 이어 붙인 네이버 날짜(다른 항목은 빈칸)가
-        # 있을 수 있어 맨 끝 날짜를 쓰면 안 된다(2026-12-12: 두 번째 실행에서 '마지막으로 받은 12/9 값'이라고 잘못 적었음, 실제 빚투 등은 12/3).
-        $kofiaLast = @(for ($i = $fundsD.Count - 1; $i -ge 0; $i--) { if (@($fundDefs | Where-Object { $_.key -ne "deposit" -and $null -ne @($fundVals[$_.key])[$i] }).Count) { $fundsD[$i]; break } }) | Select-Object -First 1
+        # 금융투자협회 값의 마지막 날: 네이버로 잇지 않는 항목(미수금, 선물예수금)에 값이 있는 마지막 날짜. 저장값 뒤에는 전에 이어 붙인
+        # 네이버 날짜(그 항목은 빈칸)가 있을 수 있어 맨 끝 날짜를 쓰면 안 된다(2026-12-12: 두 번째 실행에서 '마지막으로 받은 12/9 값'이라고
+        # 잘못 적었음, 실제 빚투 등은 12/3). 빚투도 네이버로 잇게 되어(2026-12-24) 빚투는 이 기준에서 뺐다.
+        $kofiaLast = @(for ($i = $fundsD.Count - 1; $i -ge 0; $i--) { if (@($fundDefs | Where-Object { ($_.key -eq "unpaid" -or $_.key -eq "futures") -and $null -ne @($fundVals[$_.key])[$i] }).Count) { $fundsD[$i]; break } }) | Select-Object -First 1
         if (-not $kofiaLast) { $kofiaLast = $fundsD[-1] }
-        # 투자자예탁금만은 네이버 증권에서 최근 40거래일을 받아 저장값 뒤에 잇는다(2026-12-11). 네이버 값은 금융투자협회 자료를 옮긴 것이라
-        # 겹치는 날(11/27~12/3)의 값이 원 단위까지 같았다. 빚투는 네이버 값의 기준이 달라(약 4천억 원 적음) 잇지 않고, 미수금·선물예수금은 네이버에 없다.
+        # 투자자예탁금은 네이버 증권에서 최근 40거래일을 받아 저장값 뒤에 잇는다(2026-12-11). 네이버 값은 금융투자협회 자료를 옮긴 것이라
+        # 겹치는 날(11/27~12/3)의 값이 원 단위까지 같았다. 미수금·선물예수금은 네이버에 없다.
+        # 빚투(신용융자)는 처음에 잇지 않았다. 같은 응답의 creditLoan 이 금융투자협회 값보다 1.6~1.7% 적게 집계돼(약 4천억 원) 그대로 이으면
+        # 그날 갑자기 줄어든 것처럼 보여서다. 그러다 12/3 값에 3주 넘게 멈춰, 그사이 5% 넘게 늘어난 것을 보여 주지 못했다.
+        # 2026-12-24 사용자 승인으로, 두 값이 함께 있는 마지막 날(12/3)의 비율(금융투자협회 ÷ 네이버, creditRatio)을 네이버 값에 곱해 잇고
+        # 화면에 그렇게 적는다. 비율은 funds-cache.json 에 남겨, 네이버의 40거래일 창이 그날을 지나간 뒤에도 같은 비율을 쓴다.
         # 이어 붙인 날은 다른 항목을 빈칸(null)으로 두고 funds-cache.json 에도 남겨, 40거래일보다 오래 막혀도 기록이 끊기지 않게 한다.
         # 금융투자협회가 다시 응답하면 그쪽 3년치가 저장값을 통째로 덮는다.
         $depTo = ""
@@ -1648,26 +1738,47 @@ try {
             $lists = @{}
             foreach ($fd in $fundDefs) { $lists[$fd.key] = New-Object System.Collections.Generic.List[object]; foreach ($y in @($fundVals[$fd.key])) { $lists[$fd.key].Add($y) } }
             $dList = New-Object System.Collections.Generic.List[string]; foreach ($y in $fundsD) { $dList.Add([string]$y) }
+            $crRatio = if ($fundsCache.creditRatio) { [double]$fundsCache.creditRatio } else { $null }
+            $crRatioDate = [string]$fundsCache.creditRatioDate
+            if (-not $crRatio) {
+                $iK = $dList.IndexOf([string]$kofiaLast)
+                $nvK = @($nvRows | Where-Object { [string]$_.bizdate -eq ([string]$kofiaLast -replace '-', '') })[0]
+                $kV = if ($iK -ge 0) { $lists["credit"][$iK] } else { $null }
+                if ($nvK -and [double]$nvK.creditLoan -gt 0 -and $null -ne $kV) { $crRatio = [math]::Round([double]$kV / [double]$nvK.creditLoan, 5); $crRatioDate = [string]$kofiaLast }
+            }
+            $crTo = ""
             foreach ($x in $nvRows) {
                 $s0 = [string]$x.bizdate
                 if ($s0 -notmatch '^\d{8}$') { continue }
                 $dd = "$($s0.Substring(0, 4))-$($s0.Substring(4, 2))-$($s0.Substring(6, 2))"
-                if ($dd -le $dList[$dList.Count - 1]) { continue }
+                $crV = if ($crRatio -and [double]$x.creditLoan -gt 0) { [double][math]::Round([double]$x.creditLoan * $crRatio) } else { $null }
+                if ($dd -le $dList[$dList.Count - 1]) {
+                    # 전에 예탁금만 이어 붙인 날의 빚투 빈칸을 채운다(금융투자협회 값이 있는 날은 건드리지 않는다).
+                    if ($null -ne $crV -and $dd -gt [string]$kofiaLast) { $j = $dList.IndexOf($dd); if ($j -ge 0 -and $null -eq $lists["credit"][$j]) { $lists["credit"][$j] = $crV; $crTo = $dd } }
+                    continue
+                }
                 $dList.Add($dd)
-                foreach ($fd in $fundDefs) { $lists[$fd.key].Add($(if ($fd.key -eq "deposit") { [double]$x.customerDeposit } else { $null })) }
+                foreach ($fd in $fundDefs) { $lists[$fd.key].Add($(if ($fd.key -eq "deposit") { [double]$x.customerDeposit } elseif ($fd.key -eq "credit") { $crV } else { $null })) }
                 $depTo = $dd
+                if ($null -ne $crV) { $crTo = $dd }
             }
-            if ($depTo) {
+            if ($depTo -or $crTo) {
                 $fundsD = $dList.ToArray()
                 foreach ($fd in $fundDefs) { $fundVals[$fd.key] = $lists[$fd.key].ToArray() }
-                $fcObj = [ordered]@{ fetched = [string]$fundsCache.fetched; failSince = $since; depositVia = "naver"; dates = $fundsD }
+                $fcObj = [ordered]@{ fetched = [string]$fundsCache.fetched; failSince = $since; depositVia = "naver"; creditRatio = $crRatio; creditRatioDate = $crRatioDate; dates = $fundsD }
                 foreach ($fd in $fundDefs) { $fcObj[$fd.key] = $fundVals[$fd.key] }
                 [System.IO.File]::WriteAllText($fundsCachePath, (ConvertTo-Json -InputObject $fcObj -Depth 4 -Compress), (New-Object System.Text.UTF8Encoding $false))
             }
-            Write-Host "투자자예탁금 네이버 $($nvRows.Count)일치 받음, $(if ($depTo) { "$depTo 까지 이어 붙임" } else { '새 날짜 없음' })"
+            Write-Host "투자자예탁금 네이버 $($nvRows.Count)일치 받음, $(if ($depTo) { "$depTo 까지 이어 붙임" } else { '새 날짜 없음' }), 빚투 비율 $(if ($crRatio) { "$crRatio($crRatioDate)" } else { '없음' })$(if ($crTo) { ", 빚투 $crTo 까지 채움" })"
         } catch { Write-Warning "투자자예탁금(네이버 증권)도 받지 못했습니다: $($_.Exception.Message)" }
         $depLast = @(for ($i = $fundsD.Count - 1; $i -ge 0; $i--) { if ($null -ne @($fundVals["deposit"])[$i]) { $fundsD[$i]; break } }) | Select-Object -First 1
-        $fundsNote = if ($depLast -and $depLast -gt $kofiaLast) {
+        $crLast = @(for ($i = $fundsD.Count - 1; $i -ge 0; $i--) { if ($null -ne @($fundVals["credit"])[$i]) { $fundsD[$i]; break } }) | Select-Object -First 1
+        $crRatioUse = if ($crRatio) { $crRatio } elseif ($fundsCache.creditRatio) { [double]$fundsCache.creditRatio } else { $null }
+        $crRatioDay = if ($crRatioDate) { $crRatioDate } else { [string]$fundsCache.creditRatioDate }
+        $fundsNote = if ($depLast -and $depLast -gt $kofiaLast -and $crLast -and $crLast -gt $kofiaLast -and $crRatioUse) {
+            "국내 증시 자금은 금융투자협회 서버가 $(Format-IndDate $since)부터 이 대시보드의 자동 실행에 응답하지 않아, 투자자예탁금과 빚투는 네이버 증권에서 받은 $(Format-IndDate $depLast) 값을, 미수금·선물예수금은 마지막으로 받은 $(Format-IndDate $kofiaLast) 값을 보여 줍니다. " +
+            "빚투는 네이버 값이 금융투자협회 값보다 $((([double]$crRatioUse - 1) * 100).ToString('0.0', [Globalization.CultureInfo]::InvariantCulture))%쯤 적게 집계돼, 두 값이 함께 있는 마지막 날인 $(Format-IndDate $crRatioDay)의 비율을 곱해 이었습니다."
+        } elseif ($depLast -and $depLast -gt $kofiaLast) {
             "국내 증시 자금은 금융투자협회 서버가 $(Format-IndDate $since)부터 이 대시보드의 자동 실행에 응답하지 않아, 투자자예탁금은 네이버 증권에서 받은 $(Format-IndDate $depLast) 값을, 빚투·미수금·선물예수금은 마지막으로 받은 $(Format-IndDate $kofiaLast) 값을 보여 줍니다."
         } else {
             "국내 증시 자금은 금융투자협회 서버가 $(Format-IndDate $since)부터 이 대시보드의 자동 실행에 응답하지 않아, 마지막으로 받은 $(Format-IndDate $kofiaLast) 값을 보여 줍니다."
@@ -1860,7 +1971,7 @@ Write-Host "관련 지표: 받지 못한 것 $($indFailed.Count)건$(if ($indFai
 $stripSrc = @{}
 $marketStrip = @(foreach ($d in $stripDefs) {
     $inWatch = @($stocks | Where-Object { $_.symbol -eq $d.sym })[0]
-    $src = if ($inWatch) { [PSCustomObject]@{ dates = $inWatch.dates; series = $inWatch.series } }
+    $src = if ($inWatch) { [PSCustomObject]@{ dates = $inWatch.dates; series = $inWatch.series; gap = [string]$inWatch.d1Gap } }
         elseif ($d.sym -eq "KRW=X") { $usdKrwSeries }
         elseif ($d.sym -eq "^VIX" -and $vixLong) { $vixLong }
         else { Get-StripSeries $d.sym }
@@ -1891,7 +2002,7 @@ $marketStrip = @(foreach ($d in $stripDefs) {
         rate   = [bool]$d.rate
         bp     = if ($d.rate) { [math]::Round(($sr[$n - 1] - $sr[$n - 2]) * 100, 1) } else { $null }
         # [string] 으로 감싼다. 누락이 없을 때 함수가 아무것도 내보내지 않으면 JSON 에 {} 로 들어가 화면 스크립트가 '누락 있음'으로 읽고 멈췄다.
-        gap    = [string](Get-MissedDay $ds (Get-MarketOf $d.sym ""))
+        gap    = [string]$(if ($inWatch) { $inWatch.d1Gap } else { $g0 = Get-MissedDay $ds (Get-MarketOf $d.sym ""); if ($g0) { $g0 } else { $src.gap } })
     }
 })
 Write-Host "시장 띠 $($marketStrip.Count)/$($stripDefs.Count)개"
@@ -2013,7 +2124,7 @@ try {
         $w = @($stocks | Where-Object { $_.symbol -eq $u.sym })[0]
         # 시장 띠에서 이미 받은 것(^SOX, ^TNX, DX-Y.NYB)은 다시 받지 않는다.
         # 다우는 평소 하루 변동폭(1년)을 재려고 2년 치를 받는다.
-        $src = if ($w) { [PSCustomObject]@{ dates = $w.dates; series = $w.series } } elseif ($stripSrc.ContainsKey($u.sym)) { $stripSrc[$u.sym] } else { Get-StripSeries $u.sym $(if ($u.sym -eq "^DJI") { "2y" } else { "1mo" }) }
+        $src = if ($w) { [PSCustomObject]@{ dates = $w.dates; series = $w.series; gap = [string]$w.d1Gap } } elseif ($stripSrc.ContainsKey($u.sym)) { $stripSrc[$u.sym] } else { Get-StripSeries $u.sym $(if ($u.sym -eq "^DJI") { "2y" } else { "1mo" }) }
         if ($src -and @($src.series).Count -ge 2) { $usSer[$u.sym] = $src }
     }
     if (-not $usSer["^GSPC"]) { throw "S&P 500 시세가 없습니다" }
@@ -2031,6 +2142,9 @@ try {
         $i = [array]::LastIndexOf($ds, $day)
         # 그날 봉이 없으면(휴장이 다른 시장, 시세 누락) 쓰지 않는다. 다른 날 등락을 그날 것처럼 적지 않기 위해서다.
         if ($i -lt 1) { return $null }
+        # 앞 거래일 봉이 빠졌는데 채우지 못했으면(gap) 이틀 치 변화라 쓰지 않는다(2026-12-24).
+        $g0 = [string]$src.gap
+        if ($g0 -and $g0 -gt [string]$ds[$i - 1] -and $g0 -lt $day) { return $null }
         $a = $sr[$i - 1]; $b = $sr[$i]
         if ($rate -and $b -gt 20) { $a /= 10; $b /= 10 }
         if ($a -eq 0) { return $null }
@@ -2046,10 +2160,11 @@ try {
         $mu = ($rs | Measure-Object -Average).Average
         [math]::Sqrt((($rs | ForEach-Object { ($_ - $mu) * ($_ - $mu) }) | Measure-Object -Sum).Sum / ($rs.Count - 1))
     }
+    $usGapped = New-Object System.Collections.ArrayList
     $usIdx = @(foreach ($u in $usDefs[0..2]) {
         if (-not $usSer[$u.sym]) { continue }
         $c = & $chgOf $usSer[$u.sym] $usSession $false
-        if (-not $c) { continue }
+        if (-not $c) { if ($usSer[$u.sym].gap) { [void]$usGapped.Add($u.name); $usGapDay = [string]$usSer[$u.sym].gap }; continue }
         $sg = & $sigOf $usSer[$u.sym] $usSession
         [PSCustomObject]@{ sym = $u.sym; name = $u.name; d1 = $c.d1; t = (Get-UsWrapPctText $c.d1)
             sd = $(if ($sg) { [math]::Round($sg, 2) } else { $null }); x = $(if ($sg) { [math]::Round([math]::Abs($c.d1) / $sg, 1) } else { $null }) }
@@ -2079,7 +2194,7 @@ try {
         param([string]$sym, [string]$range = "1mo")
         if ($usSer.ContainsKey($sym)) { return $usSer[$sym] }
         $w = @($stocks | Where-Object { $_.symbol -eq $sym })[0]
-        $src = if ($w) { [PSCustomObject]@{ dates = $w.dates; series = $w.series } } elseif ($stripSrc.ContainsKey($sym)) { $stripSrc[$sym] } else { Get-StripSeries $sym $range }
+        $src = if ($w) { [PSCustomObject]@{ dates = $w.dates; series = $w.series; gap = [string]$w.d1Gap } } elseif ($stripSrc.ContainsKey($sym)) { $stripSrc[$sym] } else { Get-StripSeries $sym $range }
         if ($src -and @($src.series).Count -ge 2) { $usSer[$sym] = $src; return $src }
         $null
     }
@@ -2272,11 +2387,17 @@ try {
     $tier3 = '^(연합뉴스|연합인포맥스|뉴시스|뉴스1)$'
     $tier2 = '연합뉴스TV|한국경제|한경|매일경제|매경|머니투데이|이데일리|서울경제|이투데이|헤럴드경제|아시아경제|파이낸셜뉴스|조선비즈|조선일보|중앙일보|동아일보|한국일보|경향신문|한겨레|국민일보|세계일보|문화일보|SBS|MBC|KBS|YTN|JTBC|뉴스핌|머니S|비즈니스포스트|글로벌이코노믹|인포스탁'
     $nDrop = 0
+    $dropNums = @{}; $dropDirs = @{}
     $wraps = @(foreach ($r in $raw.Values) {
         if (Test-SpamHeadline -title $r.title -source $r.source) { continue }
         if ($r.title -notmatch '[가-힣]' -or $r.title -notmatch $reMkt -or $r.title -notmatch $reDir -or $r.title -match $reSkip) { continue }
         $why = Get-UsWrapCheck $r.title $d1Of
-        if ($why) { $nDrop++; Write-Host "    (간밤 미국 증시: 뺀 제목 - $why | $($r.source) | $($r.title))"; continue }
+        if ($why) {
+            $nDrop++; Write-Host "    (간밤 미국 증시: 뺀 제목 - $why | $($r.source) | $($r.title))"
+            if ($why -match '^(\S+) (\d+(?:\.\d+)?)% 가 실제') { if (-not $dropNums[$matches[1]]) { $dropNums[$matches[1]] = New-Object System.Collections.ArrayList }; [void]$dropNums[$matches[1]].Add([double]$matches[2]) }
+            elseif ($why -match '^(\S+) 방향이 실제와 반대') { $dropDirs[$matches[1]] = 1 + [int]$dropDirs[$matches[1]] }
+            continue
+        }
         $clean = (($r.title -replace '^\s*((\[[^\]]{1,20}\]|【[^】]{1,20}】)\s*)+', '') -replace '\s*[\(\[](종합|상보|속보|\d보|마감)[\)\]]\s*', ' ' -replace '\.\.\.', '…' -replace '\s*[|│]\s*$', '' -replace '\s{2,}', ' ').Trim()
         $terms = @($causeDefs | Where-Object { $clean -match $_.re } | ForEach-Object { $_.t })
         $tier = if ($r.source -match $tier3) { 3 } elseif ($r.source -match $tier2) { 2 } else { 1 }
@@ -2313,6 +2434,23 @@ try {
         $termsOut = @($cnt.GetEnumerator() | Where-Object { $_.Value -ge 3 -and $_.Value / $wraps.Count -ge 0.15 } | Sort-Object @{ Expression = { $_.Value }; Descending = $true }, @{ Expression = { $_.Key } } |
             Select-Object -First 4 | ForEach-Object { [PSCustomObject]@{ t = [string]$_.Key; n = [int]$_.Value } })
     }
+    # 자료를 의심할 날(2026-12-24): 마감 기사 넷 이상이 같은 지수를 비슷한 숫자(0.3%p 안)로 적었는데 이 칸의 숫자와 다르면
+    # 기사가 아니라 시세 자료가 덜 들어온 것으로 본다(그날 기사 15건이 나스닥 1.1% 안팎을 적었고 자료는 0.05%였다).
+    # 앞 거래일 봉을 채우지 못해 지수 등락을 뺀 날($usGapped)도 같다. 그런 날은 AI 요약을 부르지도 다시 쓰지도 않고 칸 아래에 적는다.
+    $usDoubt = ""
+    foreach ($k in @($dropNums.Keys)) {
+        $ns = @($dropNums[$k] | Sort-Object)
+        if ($ns.Count -lt 4) { continue }
+        $med = [double]$ns[[int][math]::Floor(($ns.Count - 1) / 2)]
+        $near = @($ns | Where-Object { [math]::Abs($_ - $med) -le 0.3 }).Count
+        if ($near -ge 4) { $usDoubt = "마감 기사 $($near)건이 $k 등락을 $($med.ToString('0.0#', $ivc))% 안팎으로 적어 이 칸의 숫자와 다릅니다."; break }
+    }
+    if (-not $usDoubt) { foreach ($k in @($dropDirs.Keys)) { if ([int]$dropDirs[$k] -ge 4) { $usDoubt = "마감 기사 $($dropDirs[$k])건이 $k 방향을 이 칸의 숫자와 반대로 적었습니다."; break } } }
+    if (-not $usDoubt -and $usGapped.Count) {
+        $gdT = [datetime]::ParseExact($usGapDay, "yyyy-MM-dd", $ivc)
+        $usDoubt = "$($gdT.Month)/$($gdT.Day)($("일월화수목금토"[[int]$gdT.DayOfWeek])) 시세가 빠져 $(@($usGapped) -join ', ') 등락은 적지 않았습니다."
+    }
+    if ($usDoubt) { Write-Warning "간밤 미국 증시: $usDoubt AI 요약을 쓰지 않습니다." }
     # AI 요약(2026-12-12 사용자 결정 '데이터 분석 + AI 요약'): 위 숫자와 마감 기사 제목만 주고 Claude 가 3~4문장으로 쓴다.
     # 부르는 것은 scripts/usnight_ai.py(Claude Code, 사용자의 Claude 구독). 자료에 없는 숫자, 앞날 예상, 매수·매도 말이 있으면 버리고 사실 문장을 보여 준다.
     # 같은 장은 한 번만 부른다(usnight-ai.json, 봇이 커밋). 처음 부를 때 마감 기사가 8건 미만이었고 지금 8건 넘게 늘었으면 다시 부른다.
@@ -2326,16 +2464,24 @@ try {
     if (Test-Path $aiPath) { try { $aiCache = Get-Content -Raw -Encoding UTF8 $aiPath | ConvertFrom-Json } catch { $aiCache = $null } }
     # 지시문(scripts/usnight_ai.py)이 바뀌면 같은 장이라도 새로 쓴다. 2026-12-14 기여도 표현을 뺐을 때 12/11 요약이 옛 지시문으로 남아 있었다.
     $aiVer = try { (Get-FileHash (Join-Path $root "scripts/usnight_ai.py") -Algorithm SHA256).Hash.Substring(0, 12) } catch { "" }
-    $aiSame = $aiCache -and [string]$aiCache.session -eq $usSession -and [string]$aiCache.ver -eq $aiVer
+    # 근거 숫자(basis): 요약을 쓸 때 준 지수·업종·대형주·같이 본 시장 등락. 다음 실행에서 이 숫자가 달라졌으면(시세가 늦게 바로잡힌 날)
+    # 같은 장이라도 새로 쓴다. 12/24 에는 07:30 에 틀린 숫자로 쓴 요약을, 숫자가 바로잡힌 뒤 실행도 그대로 써서 바로 위 숫자와 반대 말을 했다.
+    $aiBasisTxt = (@($usIdx | ForEach-Object { "$($_.sym) $($_.t)" }) + @($usSec | ForEach-Object { "$($_.sym) $($_.t)" }) +
+        @(if ($usTop) { $usTop.rows | ForEach-Object { "$($_.sym) $($_.t)" } }) + @($usCross | ForEach-Object { "$($_.name) $($_.t)" })) -join "|"
+    $aiBasis = -join ([Security.Cryptography.SHA256]::Create().ComputeHash([Text.Encoding]::UTF8.GetBytes($aiBasisTxt)) | Select-Object -First 6 | ForEach-Object { $_.ToString("x2") })
+    $aiSame = $aiCache -and [string]$aiCache.session -eq $usSession -and [string]$aiCache.ver -eq $aiVer -and [string]$aiCache.basis -eq $aiBasis
     $aiFresh = $aiSame -and $aiCache.text -and ([int]$aiCache.nWrap -ge 8 -or $wraps.Count -lt [int]$aiCache.nWrap + 8)
     $aiTries = if ($aiSame -and -not $aiCache.text) { [int]$aiCache.tries } else { 0 }
     $aiRest = $aiTries -ge 2 -and $wraps.Count -lt [int]$aiCache.nWrap + 8
-    if ($aiFresh) {
+    if ($usDoubt) {
+        Write-Host "    (간밤 미국 증시 AI 요약: 자료를 의심할 날이라 쓰지 않음)"
+    } elseif ($aiFresh) {
         $usAi = $aiCache
         Write-Host "    (간밤 미국 증시 AI 요약: $($aiCache.made) 에 쓴 것을 그대로 씀)"
     } elseif ($aiRest) {
         Write-Host "    (간밤 미국 증시 AI 요약: 이 장에서 $($aiTries)번 실패해 기사가 더 늘 때까지 부르지 않음)"
     } elseif ($env:CLAUDE_CODE_OAUTH_TOKEN -and $picked.Count) {
+        if ($aiCache -and [string]$aiCache.session -eq $usSession -and $aiCache.text -and [string]$aiCache.basis -ne $aiBasis) { Write-Host "    (간밤 미국 증시 AI 요약: 근거 숫자가 바뀌어 새로 씀)" }
         $sdA = [datetime]::ParseExact($usSession, "yyyy-MM-dd", $ivc)
         $aiIn = [PSCustomObject]@{
             session = "$($sdA.Month)/$($sdA.Day)($("일월화수목금토"[[int]$sdA.DayOfWeek])) 마감"
@@ -2357,11 +2503,11 @@ try {
         if (Test-Path $outF) {
             $aiR = Get-Content -Raw -Encoding UTF8 $outF | ConvertFrom-Json
             if ($aiR.ok) {
-                $usAi = [PSCustomObject]@{ session = $usSession; ver = $aiVer; nWrap = $wraps.Count; text = [string]$aiR.text; model = [string]$aiR.model; made = $nowKst.ToString("yyyy-MM-dd HH:mm") }
+                $usAi = [PSCustomObject]@{ session = $usSession; ver = $aiVer; basis = $aiBasis; nWrap = $wraps.Count; text = [string]$aiR.text; model = [string]$aiR.model; made = $nowKst.ToString("yyyy-MM-dd HH:mm") }
                 [IO.File]::WriteAllText($aiPath, (ConvertTo-Json -InputObject $usAi -Depth 3), (New-Object System.Text.UTF8Encoding $false))
             } else {
                 Write-Warning "간밤 미국 증시 AI 요약을 쓰지 않습니다: $($aiR.reason)"
-                $aiFail = [PSCustomObject]@{ session = $usSession; ver = $aiVer; nWrap = $wraps.Count; text = ""; tries = $aiTries + 1; reason = [string]$aiR.reason; made = $nowKst.ToString("yyyy-MM-dd HH:mm") }
+                $aiFail = [PSCustomObject]@{ session = $usSession; ver = $aiVer; basis = $aiBasis; nWrap = $wraps.Count; text = ""; tries = $aiTries + 1; reason = [string]$aiR.reason; made = $nowKst.ToString("yyyy-MM-dd HH:mm") }
                 [IO.File]::WriteAllText($aiPath, (ConvertTo-Json -InputObject $aiFail -Depth 3), (New-Object System.Text.UTF8Encoding $false))
             }
         } else { Write-Warning "간밤 미국 증시 AI 요약: 결과 파일이 없습니다(파이썬 실행 실패)" }
@@ -2370,6 +2516,7 @@ try {
     $kstOf = { param([datetime]$u) $u.AddHours(9) }
     $sd = [datetime]::ParseExact($usSession, "yyyy-MM-dd", $ivc)
     $usNote = if (-not $fetchOk) { "기사 제목을 받지 못해 숫자만 적었습니다." } elseif (-not $picked.Count) { "장 마감 뒤 26시간 안에 나온 국내 마감 기사를 찾지 못해 숫자만 적었습니다." } else { "" }
+    if ($usDoubt) { $usNote = "$usDoubt 시세 자료가 덜 들어왔을 수 있어 AI 요약은 쓰지 않았습니다. $(if ($usNote) { $usNote } else { "기사 제목은 국내 언론의 마감 기사를 그대로 옮긴 것이며, 이유는 기사의 설명입니다." })" }
     $usNight = [PSCustomObject]@{
         session = $usSession
         label   = "$($sd.Month)/$($sd.Day)($("일월화수목금토"[[int]$sd.DayOfWeek]))"
