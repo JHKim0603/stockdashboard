@@ -459,12 +459,12 @@
     }
   ],
   "episodes": {
-    "MSFT": {
-      "start": "2026-11-19",
-      "maxLevel": 2,
+    "BTC-KRW": {
+      "start": "2026-11-08",
+      "maxLevel": 3,
       "end": null
     },
-    "NVDA": {
+    "QLD": {
       "start": "2026-11-06",
       "maxLevel": 3,
       "end": null
@@ -474,9 +474,19 @@
       "maxLevel": 3,
       "end": null
     },
-    "BTC-KRW": {
-      "start": "2026-11-08",
+    "QQQ": {
+      "start": "2026-12-04",
+      "maxLevel": 1,
+      "end": null
+    },
+    "GOOGL": {
+      "start": "2026-11-06",
       "maxLevel": 3,
+      "end": null
+    },
+    "MSFT": {
+      "start": "2026-11-19",
+      "maxLevel": 2,
       "end": null
     },
     "^IXIC": {
@@ -484,28 +494,23 @@
       "maxLevel": 1,
       "end": "2026-12-23"
     },
-    "SPY": {
-      "start": "2026-12-14",
-      "maxLevel": 1,
-      "end": "2026-12-17"
-    },
-    "ETH-USD": {
-      "start": "2026-11-08",
-      "maxLevel": 3,
-      "end": null
-    },
     "SNDK": {
       "start": "2026-11-06",
       "maxLevel": 3,
       "end": null
     },
-    "QLD": {
+    "PLTR": {
       "start": "2026-11-06",
       "maxLevel": 3,
-      "end": null
+      "end": "2026-12-17"
     },
-    "GOOGL": {
-      "start": "2026-11-06",
+    "^GSPC": {
+      "start": "2026-12-10",
+      "maxLevel": 1,
+      "end": "2026-12-17"
+    },
+    "SPCX": {
+      "start": "2026-11-27",
       "maxLevel": 3,
       "end": null
     },
@@ -514,32 +519,27 @@
       "maxLevel": 3,
       "end": null
     },
-    "QQQ": {
-      "start": "2026-12-04",
-      "maxLevel": 1,
-      "end": null
-    },
-    "SPCX": {
-      "start": "2026-11-27",
-      "maxLevel": 3,
-      "end": null
-    },
-    "MU": {
+    "NVDA": {
       "start": "2026-11-06",
       "maxLevel": 3,
       "end": null
-    },
-    "^GSPC": {
-      "start": "2026-12-10",
-      "maxLevel": 1,
-      "end": "2026-12-17"
-    },
-    "PLTR": {
-      "start": "2026-11-06",
-      "maxLevel": 3,
-      "end": "2026-12-17"
     },
     "^KS11": {
+      "start": "2026-11-06",
+      "maxLevel": 3,
+      "end": null
+    },
+    "ETH-USD": {
+      "start": "2026-11-08",
+      "maxLevel": 3,
+      "end": null
+    },
+    "SPY": {
+      "start": "2026-12-14",
+      "maxLevel": 1,
+      "end": "2026-12-17"
+    },
+    "MU": {
       "start": "2026-11-06",
       "maxLevel": 3,
       "end": null
