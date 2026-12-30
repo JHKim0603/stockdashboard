@@ -511,13 +511,8 @@
     }
   ],
   "episodes": {
-    "PLTR": {
+    "005930.KS": {
       "start": "2026-11-06",
-      "maxLevel": 3,
-      "end": "2026-12-17"
-    },
-    "ETH-USD": {
-      "start": "2026-11-08",
       "maxLevel": 3,
       "end": null
     },
@@ -526,37 +521,7 @@
       "maxLevel": 3,
       "end": null
     },
-    "SPCX": {
-      "start": "2026-11-27",
-      "maxLevel": 3,
-      "end": null
-    },
-    "005930.KS": {
-      "start": "2026-11-06",
-      "maxLevel": 3,
-      "end": null
-    },
-    "QQQ": {
-      "start": "2026-12-04",
-      "maxLevel": 1,
-      "end": null
-    },
-    "GOOGL": {
-      "start": "2026-11-06",
-      "maxLevel": 3,
-      "end": null
-    },
-    "^IXIC": {
-      "start": "2026-12-29",
-      "maxLevel": 1,
-      "end": null
-    },
-    "SPY": {
-      "start": "2026-12-14",
-      "maxLevel": 1,
-      "end": "2026-12-17"
-    },
-    "000660.KS": {
+    "^KS11": {
       "start": "2026-11-06",
       "maxLevel": 3,
       "end": null
@@ -566,7 +531,12 @@
       "maxLevel": 3,
       "end": null
     },
-    "NVDA": {
+    "SNDK": {
+      "start": "2026-11-06",
+      "maxLevel": 3,
+      "end": null
+    },
+    "GOOGL": {
       "start": "2026-11-06",
       "maxLevel": 3,
       "end": null
@@ -574,6 +544,11 @@
     "MSFT": {
       "start": "2026-11-19",
       "maxLevel": 2,
+      "end": null
+    },
+    "QQQ": {
+      "start": "2026-12-04",
+      "maxLevel": 1,
       "end": null
     },
     "^GSPC": {
@@ -586,13 +561,38 @@
       "maxLevel": 3,
       "end": null
     },
-    "SNDK": {
+    "000660.KS": {
       "start": "2026-11-06",
       "maxLevel": 3,
       "end": null
     },
-    "^KS11": {
+    "NVDA": {
       "start": "2026-11-06",
+      "maxLevel": 3,
+      "end": null
+    },
+    "^IXIC": {
+      "start": "2026-12-29",
+      "maxLevel": 1,
+      "end": null
+    },
+    "PLTR": {
+      "start": "2026-11-06",
+      "maxLevel": 3,
+      "end": "2026-12-17"
+    },
+    "SPY": {
+      "start": "2026-12-14",
+      "maxLevel": 1,
+      "end": "2026-12-17"
+    },
+    "SPCX": {
+      "start": "2026-11-27",
+      "maxLevel": 3,
+      "end": null
+    },
+    "ETH-USD": {
+      "start": "2026-11-08",
       "maxLevel": 3,
       "end": null
     }
