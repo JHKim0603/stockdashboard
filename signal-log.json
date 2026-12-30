@@ -508,34 +508,22 @@
       "bench": "^IXIC",
       "benchPrice": 24973.2,
       "atStart": false
+    },
+    {
+      "symbol": "BTC-KRW",
+      "name": "비트코인",
+      "kind": "crypto",
+      "signal": "이평선 매수 기준(20일선)",
+      "level": 0,
+      "date": "2026-12-30",
+      "price": 66249188.0,
+      "currency": "₩",
+      "bench": null,
+      "benchPrice": null,
+      "atStart": false
     }
   ],
   "episodes": {
-    "QLD": {
-      "start": "2026-11-06",
-      "maxLevel": 3,
-      "end": null
-    },
-    "NVDA": {
-      "start": "2026-11-06",
-      "maxLevel": 3,
-      "end": null
-    },
-    "BTC-KRW": {
-      "start": "2026-11-08",
-      "maxLevel": 3,
-      "end": null
-    },
-    "000660.KS": {
-      "start": "2026-11-06",
-      "maxLevel": 3,
-      "end": null
-    },
-    "SNDK": {
-      "start": "2026-11-06",
-      "maxLevel": 3,
-      "end": null
-    },
     "^KS11": {
       "start": "2026-11-06",
       "maxLevel": 3,
@@ -546,27 +534,22 @@
       "maxLevel": 1,
       "end": null
     },
-    "SPY": {
-      "start": "2026-12-14",
-      "maxLevel": 1,
-      "end": "2026-12-17"
-    },
-    "SPCX": {
-      "start": "2026-11-27",
-      "maxLevel": 3,
-      "end": null
-    },
     "MU": {
       "start": "2026-11-06",
       "maxLevel": 3,
       "end": null
     },
-    "^IXIC": {
-      "start": "2026-12-29",
-      "maxLevel": 1,
-      "end": null
+    "PLTR": {
+      "start": "2026-11-06",
+      "maxLevel": 3,
+      "end": "2026-12-17"
     },
-    "005930.KS": {
+    "^GSPC": {
+      "start": "2026-12-10",
+      "maxLevel": 1,
+      "end": "2026-12-17"
+    },
+    "NVDA": {
       "start": "2026-11-06",
       "maxLevel": 3,
       "end": null
@@ -576,22 +559,52 @@
       "maxLevel": 2,
       "end": null
     },
-    "^GSPC": {
-      "start": "2026-12-10",
+    "GOOGL": {
+      "start": "2026-11-06",
+      "maxLevel": 3,
+      "end": null
+    },
+    "^IXIC": {
+      "start": "2026-12-29",
       "maxLevel": 1,
-      "end": "2026-12-17"
+      "end": null
+    },
+    "SPCX": {
+      "start": "2026-11-27",
+      "maxLevel": 3,
+      "end": null
+    },
+    "SNDK": {
+      "start": "2026-11-06",
+      "maxLevel": 3,
+      "end": null
+    },
+    "005930.KS": {
+      "start": "2026-11-06",
+      "maxLevel": 3,
+      "end": null
     },
     "ETH-USD": {
       "start": "2026-11-08",
       "maxLevel": 3,
       "end": null
     },
-    "PLTR": {
-      "start": "2026-11-06",
-      "maxLevel": 3,
+    "SPY": {
+      "start": "2026-12-14",
+      "maxLevel": 1,
       "end": "2026-12-17"
     },
-    "GOOGL": {
+    "000660.KS": {
+      "start": "2026-11-06",
+      "maxLevel": 3,
+      "end": null
+    },
+    "BTC-KRW": {
+      "start": "2026-11-08",
+      "maxLevel": 3,
+      "end": null
+    },
+    "QLD": {
       "start": "2026-11-06",
       "maxLevel": 3,
       "end": null
