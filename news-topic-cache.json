@@ -426,17 +426,17 @@
     "crypto": 13.96
   },
   "2027-01-01": {
-    "total": 659,
+    "total": 660,
     "v": 2,
     "nSym": 16,
-    "ai": 12.43,
-    "memory": 5.75,
-    "earnings": 3.29,
-    "target": 3.22,
-    "rates": 1.68,
-    "policy": 1.34,
-    "fx": 0.35,
-    "flow": 2.62,
-    "crypto": 13.96
+    "ai": 12.94,
+    "memory": 5.4,
+    "earnings": 3.3,
+    "target": 3.25,
+    "rates": 1.66,
+    "policy": 1.35,
+    "fx": 0.42,
+    "flow": 2.54,
+    "crypto": 13.93
   }
 }
