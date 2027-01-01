@@ -443,14 +443,14 @@
     "total": 663,
     "v": 2,
     "nSym": 16,
-    "ai": 13.45,
-    "memory": 5.47,
-    "earnings": 2.44,
-    "target": 3.58,
-    "rates": 2.32,
-    "policy": 1.26,
-    "fx": 0.35,
-    "flow": 2.82,
+    "ai": 13.35,
+    "memory": 5.77,
+    "earnings": 2.57,
+    "target": 3.49,
+    "rates": 2.26,
+    "policy": 1.1,
+    "fx": 0.14,
+    "flow": 2.95,
     "crypto": 14.05
   }
 }
